@@ -4,6 +4,11 @@
 #   Daten:          /srv/docker/portainer/data
 #   Update:         cd /srv/docker/portainer && docker compose pull && docker compose up -d
 # Aenderungen hier im Repo danach manuell nach /srv/docker/portainer kopieren.
+#
+# Eigener Projektname, damit der alte Portainer-Stack "portainer" (Selbst-
+# verwaltungs-Versuch 2025-11) diesen Container nicht als seinen betrachtet.
+name: portainer-host
+
 services:
   portainer:
     image: portainer/portainer-ee:latest
