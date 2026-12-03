@@ -96,7 +96,11 @@ cat "$R_TS/versions.txt"
 TS_IMAGE="$(sed -n 's/^image=//p' "$R_TS/versions.txt")"
 DUMP_START="$(sed -n 's/^dump_start=//p' "$R_TS/versions.txt")"
 
+# timescaledb-tune erkennt im Container auf dem Pi den Speicher nicht (kein
+# cgroup memory.max) und bricht ab -> Tuning aus bzw. Werte vorgeben wie im
+# Produktiv-Stack (TS_TUNE_MEMORY/TS_TUNE_NUM_CPUS)
 docker run -d --name "$TS_C" --network none -e POSTGRES_PASSWORD=restoretest \
+  -e NO_TS_TUNE=true -e TS_TUNE_MEMORY=1GB -e TS_TUNE_NUM_CPUS=2 \
   -v "$R_TS:/restore:ro" "$TS_IMAGE" >/dev/null
 wait_until 180 sh -c "docker logs $TS_C 2>&1 | grep -q 'PostgreSQL init process complete'" \
   || { warn "Container startet nicht"; docker logs --tail 30 "$TS_C"; exit 1; }
