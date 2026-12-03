@@ -152,7 +152,7 @@ copy_small_state() {
     stopped=()
   }
   trap restart EXIT
-  trap 'exit 143' TERM INT
+  trap 'exit 143' TERM INT HUP
 
   for c in "${STOP_FOR_COPY[@]}"; do
     if [[ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" == true ]]; then
