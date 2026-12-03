@@ -1,0 +1,43 @@
+name: timescaledb
+
+# TimescaleDB (PostgreSQL 17) als Langzeit-Speicher fuer telegraf-haus.
+# - Kein Port-Publish: nur Container im "homelab"-Netz (telegraf-haus, grafana,
+#   adminer) brauchen Zugriff. Fuer Zugriff aus dem LAN bei Bedarf
+#   "ports: ['5432:5432']" ergaenzen.
+# - Init-Skripte in ./init laufen NUR beim allerersten Start (leeres Datenverzeichnis).
+# - Image-Tag bewusst fix: ein TimescaleDB-Update braucht danach
+#   "ALTER EXTENSION timescaledb UPDATE;" - also nur gezielt aktualisieren.
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:2.32.2-pg17
+    container_name: timescaledb
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: home
+      # Passwoerter der Anwendungsrollen (werden von init/00_rollen_schemas.sh gesetzt)
+      TELEGRAF_DB_PASSWORD: "${TELEGRAF_DB_PASSWORD}"
+      GRAFANA_DB_PASSWORD: "${GRAFANA_DB_PASSWORD}"
+      # timescaledb-tune beim Erst-Start: nur einen Teil des RAMs einplanen,
+      # da auf dem Pi noch InfluxDB2, Grafana usw. laufen.
+      TS_TUNE_MEMORY: 2GB
+      TS_TUNE_NUM_CPUS: 4
+      TZ: Europe/Vienna
+    volumes:
+      - /srv/docker/timescaledb/data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d:ro
+    shm_size: 256mb
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d home"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

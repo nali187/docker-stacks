@@ -1,7 +1,13 @@
+name: telegraf-haus
+
+# Datenerfassung Haustechnik -> TimescaleDB (Stack "timescaledb").
+# Nachfolger von "telegraf3". Der alte Stack "telegraf" (-> InfluxDB2) bleibt
+# davon unberuehrt und laeuft parallel weiter.
+
 services:
   telegraf:
     image: telegraf:1.39.1
-    container_name: telegraf3
+    container_name: telegraf-haus
     command: >
       telegraf
       --config /etc/telegraf/telegraf.conf
@@ -10,12 +16,14 @@ services:
       - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
       - ./telegraf.d:/etc/telegraf/telegraf.d:ro
     environment:
-      INFLUXDB3_TOKEN: "${INFLUXDB3_TOKEN}"
+      TELEGRAF_DB_PASSWORD: "${TELEGRAF_DB_PASSWORD}"
       CMI_USERNAME: "${CMI_USERNAME}"
       CMI_PASSWORD: "${CMI_PASSWORD}"
+      TZ: Europe/Vienna
     restart: unless-stopped
     networks:
       - homelab
+
 networks:
   homelab:
     external: true

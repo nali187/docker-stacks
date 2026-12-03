@@ -1,0 +1,474 @@
+quelle;alt_bucket;alt_measurement;alt_origin;alt_feld;adresse;register_oder_pfad;neu_tabelle;neu_spalte;anmerkung
+modbus;Fronius;modbus;Gen24;SID (Well-known value. Uniquely identifies this as a SunSpec Modbus Map);40000;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model common (1));40002;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model common (1));40003;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Mn (Manufacturer);40004;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Md (Device);40020;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Vr (SW version of inverter);40044;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;SN (Serialnumber of the inverter);40052;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DA (Modbus Device Address);40068;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model inverter (10x));40069;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model inverter (10x));40070;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;A (AC Current);40071;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;AphA (Phase A Current);40072;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;AphB (Phase B Current);40073;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;AphC (Phase C Current);40074;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;A_SF ();40075;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PPVphAB (Phase Voltage AB);40076;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PPVphBC (Phase Voltage BC);40077;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PPVphCA (Phase Voltage CA);40078;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PhVphA (Phase Voltage AN);40079;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PhVphB (Phase Voltage BN);40080;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PhVphC (Phase Voltage CN);40081;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;V_SF ();40082;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;W (AC Power);40083;holding;raw.gen24;ac_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;W_SF ();40084;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;Hz (Line Frequency);40085;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Hz_SF ();40086;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VA (AC Apparent Power);40087;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VA_SF ();40088;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VAr (AC Reactive Power);40089;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VAr_SF ();40090;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PF (AC Power Factor);40091;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PF_SF ();40092;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WH (AC Energy);40093;holding;raw.gen24;ac_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;WH_SF ();40095;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;DCA (DC Current);40096;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DCV (DC Voltage);40098;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DCW (DC Power);40100;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DCW_SF ();40101;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;TmpCab (Cabinet Temperature);40102;holding;raw.gen24;temperatur_gehaeuse;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;Tmp_SF ();40106;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;St (Enumerated value.  Operating state);40107;holding;raw.gen24;betriebsstatus;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;StVnd (Vendor specific operating state code);40108;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Evt1 (Bitmask value. Event fields);40109;holding;raw.gen24;ereignis_bitmaske;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;Evt2 (Reserved for future use);40111;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;EvtVnd1 (Vendor defined events);40113;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;EvtVnd2 (Vendor defined events);40115;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model nameplate (120));40121;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model nameplate (120));40122;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DERTyp (Type of DER device. Default value is 4 to indicate PV device.);40123;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WRtg (Continuous power output capability of the inverter.);40124;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WRtg_SF (Scale factor);40125;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VARtg (Continuous Volt-Ampere capability of the inverter.);40126;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VARtg_SF (Scale factor);40127;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArRtgQ1 (Continuous VAR capability of the inverter in quadrant 1.);40128;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArRtgQ2 (Continuous VAR capability of the inverter in quadrant 2.);40129;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArRtgQ3 (Continuous VAR capability of the inverter in quadrant 3.);40130;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArRtgQ4 (Continuous VAR capability of the inverter in quadrant 4.);40131;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArRtg_SF (Scale factor);40132;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ARtg (Maximum RMS AC current level capability of the inverter.);40133;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ARtg_SF (Scale factor);40134;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFRtgQ1 (Minimum power factor capability of the inverter in quadrant 1.);40135;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFRtgQ2 (Minimum power factor capability of the inverter in quadrant 2.);40136;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFRtgQ3 (Minimum power factor capability of the inverter in quadrant 3.);40137;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFRtgQ4 (Minimum power factor capability of the inverter in quadrant 4.);40138;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFRtg_SF (Scale factor);40139;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WHRtg (Nominal energy rating of storage device.);40140;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WHRtg_SF (Scale factor);40141;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;MaxChaRte (Maximum rate of energy transfer into the storage device.);40144;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;MaxChaRte_SF (Scale factor);40145;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;MaxDisChaRte (Maximum rate of energy transfer out of the storage device.);40146;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;MaxDisChaRte_SF (Scale factor);40147;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Pad (Pad register.);40148;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model settings (121));40149;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model settings (121));40150;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMax (Setting for maximum power output. Default to WRtg.);40151;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VRef (Voltage at the PCC.);40152;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VRefOfs (Offset  from PCC to inverter.);40153;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VAMax (Setpoint for maximum apparent power. Default to VARtg.);40156;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArMaxQ1 (Setting for maximum reactive power in quadrant 1. Default to VArRtgQ1.);40157;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArMaxQ2 (Setting for maximum reactive power in quadrant 2. Default to VArRtgQ2.);40158;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArMaxQ3 (Setting for maximum reactive power in quadrant 3. Default to VArRtgQ3.);40159;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArMaxQ4 (Setting for maximum reactive power in quadrant 4. Default to VArRtgQ4.);40160;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFMinQ1 (Setpoint for minimum power factor value in quadrant 1. Default to PFRtgQ1.);40162;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFMinQ2 (Setpoint for minimum power factor value in quadrant 2. Default to PFRtgQ2.);40163;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFMinQ3 (Setpoint for minimum power factor value in quadrant 3. Default to PFRtgQ3.);40164;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFMinQ4 (Setpoint for minimum power factor value in quadrant 4. Default to PFRtgQ4.);40165;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMax_SF (Scale factor for real power.);40171;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VRef_SF (Scale factor for voltage at the PCC.);40172;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VRefOfs_SF (Scale factor for offset voltage.);40173;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VAMax_SF (Scale factor for apparent power.);40175;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArMax_SF (Scale factor for reactive power.);40176;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PFMin_SF (Scale factor for minimum power factor.);40178;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model status (122));40181;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model status (122));40182;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;PVConn (PV inverter present/available status. Enumerated value.);40183;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;StorConn (Storage inverter present/available status. Enumerated value.);40184;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ECPConn (ECP connection status: disconnected=0  connected=1.);40185;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ActWh (AC lifetime active (real) energy output.);40186;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;StActCtl (Bit Mask indicating which inverter controls are currently active.);40216;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;TmSrc (Source of time synchronization.);40218;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Tms (Seconds since 01-01-2000 00:00 UTC);40222;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Ris (Isolation resistance.);40225;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Ris_SF (Scale factor for isolation resistance.);40226;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model controls (123));40227;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model controls (123));40228;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Conn_WinTms (Time window for connect/disconnect.);40229;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Conn_RvrtTms (Timeout period for connect/disconnect.);40230;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;Conn (Enumerated valued.  Connection control.);40231;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMaxLimPct (Set power output to specified level.);40232;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMaxLimPct_WinTms (Time window for power limit change.);40233;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMaxLimPct_RvrtTms (Timeout period for power limit.);40234;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMaxLimPct_RmpTms (Ramp time for moving from current setpoint to new setpoint.);40235;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMaxLim_Ena (Enumerated valued.  Throttle enable/disable control.);40236;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;OutPFSet (Set power factor to specific value - cosine of angle.);40237;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;OutPFSet_WinTms (Time window for power factor change.);40238;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;OutPFSet_RvrtTms (Timeout period for power factor.);40239;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;OutPFSet_RmpTms (Ramp time for moving from current setpoint to new setpoint.);40240;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;OutPFSet_Ena (Enumerated valued.  Fixed power factor enable/disable control.);40241;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArMaxPct (Reactive power in percent of VArMax.);40243;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArPct_WinTms (Time window for VAR limit change.);40245;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArPct_RvrtTms (Timeout period for VAR limit.);40246;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArPct_RmpTms (Ramp time for moving from current setpoint to new setpoint.);40247;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArPct_Mod (Enumerated value. VAR percent limit mode.);40248;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArPct_Ena (Enumerated valued.  Percent limit VAr enable/disable control.);40249;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WMaxLimPct_SF (Scale factor for power output percent.);40250;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;OutPFSet_SF (Scale factor for power factor.);40251;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VArPct_SF (Scale factor for reactive power percent.);40252;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model mppt (160));40253;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model mppt (160));40254;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DCA_SF (Current Scale Factor);40255;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;DCV_SF (Voltage Scale Factor);40256;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;DCW_SF (Power Scale Factor);40257;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;DCWH_SF (Energy Scale Factor);40258;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;N (Number of Modules);40261;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/1/ID (Input ID);40263;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/1/IDStr (Input ID Sting);40264;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/1/DCA (DC Current);40272;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/1/DCV (DC Voltage);40273;holding;raw.gen24;string_1_dc_spannung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/1/DCW (DC Power);40274;holding;raw.gen24;string_1_dc_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/1/DCWH (Lifetime Energy);40275;holding;raw.gen24;string_1_dc_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/1/Tms (Timestamp);40277;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/2/ID (Input ID);40283;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/2/IDStr (Input ID Sting);40284;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/2/DCA (DC Current);40292;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/2/DCV (DC Voltage);40293;holding;raw.gen24;string_2_dc_spannung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/2/DCW (DC Power);40294;holding;raw.gen24;string_2_dc_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/2/DCWH (Lifetime Energy);40295;holding;raw.gen24;string_2_dc_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/2/Tms (Timestamp);40297;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/3/ID (Input ID);40303;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/3/IDStr (Input ID Sting);40304;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/3/DCA (DC Current);40312;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/3/DCV (DC Voltage);40313;holding;raw.gen24;batterie_laden_dc_spannung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/3/DCW (DC Power);40314;holding;raw.gen24;batterie_laden_dc_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/3/DCWH (Lifetime Energy);40315;holding;raw.gen24;batterie_laden_dc_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/3/Tms (Timestamp);40317;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/4/ID (Input ID);40323;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/4/IDStr (Input ID Sting);40324;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/4/DCA (DC Current);40332;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;module/4/DCV (DC Voltage);40333;holding;raw.gen24;batterie_entladen_dc_spannung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/4/DCW (DC Power);40334;holding;raw.gen24;batterie_entladen_dc_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/4/DCWH (Lifetime Energy);40335;holding;raw.gen24;batterie_entladen_dc_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;module/4/Tms (Timestamp);40337;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Well-known value. Uniquely identifies this as a sunspec model storage (124));40343;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of sunspec model storage (124));40344;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WChaMax (Setpoint for maximum charge. See Fronius notes);40345;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WChaGra (Setpoint for maximum charging rate. Default is MaxChaRte.);40346;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WDisChaGra (Setpoint for maximum discharge rate. Default is MaxDisChaRte.);40347;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;StorCtl_Mod (Activate hold/discharge/charge storage control mode. See Fronius notes);40348;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;VAChaMax (Setpoint for maximum charging VA.);40349;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;MinRsvPct (Setpoint for minimum reserve for storage as % of nominal max storage.);40350;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ChaState (Currently available energy as a percent of the capacity rating.);40351;holding;raw.gen24;batterie_ladezustand;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;ChaSt (Charge status of storage device. Enumerated value.);40354;holding;raw.gen24;batterie_status;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Gen24;OutWRte (Percent of max discharge rate. See Fronius notes);40355;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;InWRte (Percent of max charging rate. See Fronius notes);40356;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;InOutWRte_RvrtTms (Timeout period for charge/discharge rate.);40358;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ChaGriSet ();40360;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WChaMax_SF (Scale factor for maximum charge.);40361;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;WChaDisChaGra_SF (Scale factor for max charge and discharge rate.);40362;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;MinRsvPct_SF (Scale factor for minimum reserve percentage.);40364;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ChaState_SF (Scale factor for available energy percent.);40365;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Gen24;InOutWRte_SF (Scale factor for percent charge/discharge rate.);40368;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;ID (Identifies this as End block);40369;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Gen24;L (Length of model block);40370;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;SID (Well-known value. Uniquely identifies this as a SunSpec Modbus Map);40000;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;ID (Well-known value. Uniquely identifies this as a sunspec model common (1));40002;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;L (Length of sunspec model common (1));40003;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Mn (Smart Meter Manufacturer);40004;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Md (Smart Meter Model);40020;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Opt (Smart Meter Name);40036;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Vr (SW version of );40044;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;SN (Smart Meter Serialnumber);40052;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;DA (Modbus Device Address);40068;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;ID (Well-known value. Uniquely identifies this as a sunspec model ac_meter (20x));40069;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;L (Length of sunspec model ac_meter (20x));40070;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;A (Total AC Current);40071;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;AphA (Phase A Current);40072;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;AphB (Phase B Current);40073;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;AphC (Phase C Current);40074;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;A_SF (Current scale factor);40075;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhV (Line to Neutral AC Voltage (average of active phases));40076;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhVphA (Phase Voltage AN);40077;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhVphB (Phase Voltage BN);40078;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhVphC (Phase Voltage CN);40079;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PPV (Line to Line AC Voltage (average of active phases));40080;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhVphAB (Phase Voltage AB);40081;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhVphBC (Phase Voltage BC);40082;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PhVphCA (Phase Voltage CA);40083;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;V_SF (Voltage scale factor);40084;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Hz (Frequency);40085;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Hz_SF (Frequency scale factor);40086;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;W (Total Real Power);40087;holding;raw.gen24_smartmeter;wirkleistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Smart Meter TS 65A-3;WphA (Watts phase A);40088;holding;raw.gen24_smartmeter;l1_wirkleistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Smart Meter TS 65A-3;WphB (Watts phase B);40089;holding;raw.gen24_smartmeter;l2_wirkleistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Smart Meter TS 65A-3;WphC (Watts phase C);40090;holding;raw.gen24_smartmeter;l3_wirkleistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Smart Meter TS 65A-3;W_SF (Real Power scale factor);40091;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VA (AC Apparent Power);40092;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VAphA (VA phase A);40093;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VAphB (VA phase B);40094;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VAphC (VA phase C);40095;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VA_SF (Apparent Power scale factor);40096;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VAR (Reactive Power);40097;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VARphA (VAR phase A);40098;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VARphB (VAR phase B);40099;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VARphC (VAR phase C);40100;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;VAR_SF (Reactive Power scale factor);40101;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PF (Power Factor);40102;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PFphA (PF phase A);40103;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PFphB (PF phase B);40104;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PFphC (PF phase C);40105;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;PF_SF (Power Factor scale factor);40106;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;TotWhExp (Total Real Energy Exported);40107;holding;raw.gen24_smartmeter;export_gesamtenergie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Smart Meter TS 65A-3;TotWhImp (Total Real Energy Imported);40115;holding;raw.gen24_smartmeter;import_gesamtenergie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Smart Meter TS 65A-3;TotWh_SF (Real Energy scale factor);40123;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Smart Meter TS 65A-3;TotVAhExp (Total Apparent Energy Exported);40124;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;TotVAhImp (Total Apparent Energy Imported);40132;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;TotVAh_SF (Apparent Energy scale factor);40140;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;Evt (Meter Event Flags);40174;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;ID (Identifies this as End block);40176;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Smart Meter TS 65A-3;L (Length of model block);40177;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;SID (Well-known value. Uniquely identifies this as a SunSpec Modbus Map);40000;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;ID (Well-known value. Uniquely identifies this as a sunspec model common (1));40002;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;L (Length of sunspec model common (1));40003;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;Mn (Manufacturer);40004;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;Md (Device);40020;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;Vr (SW version of inverter);40044;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;SN (Serialnumber of the inverter);40052;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;DA (Modbus Device Address);40068;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;ID (Well-known value. Uniquely identifies this as a sunspec model inverter (10x));40069;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;L (Length of sunspec model inverter (10x));40070;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;A (AC Current);40071;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;AphA (Phase A Current);40072;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;AphB (Phase B Current);40073;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;AphC (Phase C Current);40074;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;A_SF ();40075;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PPVphAB (Phase Voltage AB);40076;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PPVphBC (Phase Voltage BC);40077;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PPVphCA (Phase Voltage CA);40078;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PhVphA (Phase Voltage AN);40079;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PhVphB (Phase Voltage BN);40080;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PhVphC (Phase Voltage CN);40081;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;V_SF ();40082;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;W (AC Power);40083;holding;raw.symo;ac_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;W_SF ();40084;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Symo;Hz (Line Frequency);40085;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;Hz_SF ();40086;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;VA (AC Apparent Power);40087;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;VA_SF ();40088;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;VAr (AC Reactive Power);40089;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;VAr_SF ();40090;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PF (AC Power Factor);40091;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;PF_SF ();40092;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;WH (AC Energy);40093;holding;raw.symo;ac_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;WH_SF ();40095;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Symo;DCA (DC Current);40096;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;DCV (DC Voltage);40098;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;DCW (DC Power);40100;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;DCW_SF ();40101;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;TmpCab (Cabinet Temperature);40102;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;Tmp_SF ();40106;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;St (Enumerated value.  Operating state);40107;holding;raw.symo;betriebsstatus;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;StVnd (Vendor specific operating state code);40108;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;Evt1 (Bitmask value. Event fields);40109;holding;raw.symo;ereignis_bitmaske;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;Evt2 (Reserved for future use);40111;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;EvtVnd1 (Vendor defined events);40113;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;EvtVnd2 (Vendor defined events);40115;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;ID (Well-known value. Uniquely identifies this as a sunspec model mppt (160));40253;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;L (Length of sunspec model mppt (160));40254;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;DCA_SF (Current Scale Factor);40255;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;DCV_SF (Voltage Scale Factor);40256;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Symo;DCW_SF (Power Scale Factor);40257;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Symo;DCWH_SF (Energy Scale Factor);40258;holding;;;SF-Feld: neu nur noch zur Skalierung gelesen, nicht gespeichert
+modbus;Fronius;modbus;Symo;N (Number of Modules);40261;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/1/ID (Input ID);40263;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/1/IDStr (Input ID Sting);40264;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/1/DCA (DC Current);40272;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/1/DCV (DC Voltage);40273;holding;raw.symo;string_1_dc_spannung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;module/1/DCW (DC Power);40274;holding;raw.symo;string_1_dc_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;module/1/DCWH (Lifetime Energy);40275;holding;raw.symo;string_1_dc_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;module/1/Tms (Timestamp);40277;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/2/ID (Input ID);40283;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/2/IDStr (Input ID Sting);40284;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/2/DCA (DC Current);40292;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Fronius;modbus;Symo;module/2/DCV (DC Voltage);40293;holding;raw.symo;string_2_dc_spannung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;module/2/DCW (DC Power);40294;holding;raw.symo;string_2_dc_leistung;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;module/2/DCWH (Lifetime Energy);40295;holding;raw.symo;string_2_dc_energie;"alt: Rohwert + separates *_SF-Feld; neu: bereits skaliert (x 10^SF)"
+modbus;Fronius;modbus;Symo;module/2/Tms (Timestamp);40297;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Total current, A;1011;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Total active power, W;1013;input;raw.shelly_heizraum;wirkleistung;
+modbus;Shelly;modbus;Shelly Pro3EM;Total apparent power, VA;1015;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase A voltage, V;1020;input;raw.shelly_heizraum;l1_spannung;
+modbus;Shelly;modbus;Shelly Pro3EM;Phase A current, A;1022;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase A active power, W;1024;input;raw.shelly_heizraum;l1_wirkleistung;
+modbus;Shelly;modbus;Shelly Pro3EM;Phase A apparent power, VA;1026;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase A power factor;1028;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase B voltage, V;1040;input;raw.shelly_heizraum;l2_spannung;
+modbus;Shelly;modbus;Shelly Pro3EM;Phase B current, A;1042;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase B active power, W;1044;input;raw.shelly_heizraum;l2_wirkleistung;
+modbus;Shelly;modbus;Shelly Pro3EM;Phase B apparent power, VA;1046;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase B power factor;1048;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase C voltage, V;1060;input;raw.shelly_heizraum;l3_spannung;
+modbus;Shelly;modbus;Shelly Pro3EM;Phase C current, A;1062;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase C active power, W;1064;input;raw.shelly_heizraum;l3_wirkleistung;
+modbus;Shelly;modbus;Shelly Pro3EM;Phase C apparent power, VA;1066;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;Shelly;modbus;Shelly Pro3EM;Phase C power factor;1068;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Alarmnummer von Außenluftwärmepumpe (EB101);400;input;raw.wp;alarm_aussenluftwp;
+modbus;KNV;modbus;Wärmepumpe;Ventilatordrehzahl (EB101);401;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Max. Ventilatordrehzahl (EB101);402;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Min. Ventilatordrehzahl (EB101);403;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Max. Verdichterdrehzahl (EB101);404;input;raw.wp;max_verdichterdrehzahl;
+modbus;KNV;modbus;Wärmepumpe;Min. Verdichterdrehzahl (EB101);405;input;raw.wp;min_verdichterdrehzahl;
+modbus;KNV;modbus;Wärmepumpe;Erzeugte Leistung Wärme (EB101);406;input;raw.wp;waermeleistung_nibe;
+modbus;KNV;modbus;Wärmepumpe;Zeit bis Enteisung (EB101);407;input;raw.wp;zeit_bis_enteisung;
+modbus;KNV;modbus;Wärmepumpe;Enteisung Index (EB101);408;input;raw.wp;enteisung_index;
+modbus;KNV;modbus;Wärmepumpe;Überhitzung Referenz EEV (EB101);409;input;raw.wp;ueberhitzung_ref_eev;
+modbus;KNV;modbus;Wärmepumpe;Überhitzung EEV (EB101);410;input;raw.wp;ueberhitzung_eev;
+modbus;KNV;modbus;Wärmepumpe;EEV-ssh-error (EB101);411;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Überhitzung Temp. Referenz EEV (EB101);412;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Sollwert EEV (EB101);413;input;raw.wp;sollwert_eev;
+modbus;KNV;modbus;Wärmepumpe;EEV PV (EB101);414;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EEV-te-error durchschnittl. geöffnet (EB101);415;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Öffnungsgrad EEV (EB101);416;input;raw.wp;oeffnung_eev;
+modbus;KNV;modbus;Wärmepumpe;Überhitzung Referenz EVI (EB101);417;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Überhitzung EVI (EB101);418;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EEV-ssh-error (EVI)(EB101);419;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Überhitzung Temp. Referenz EVI (EB101);420;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Sollwert EVI (EB101);421;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EVI PV (EB101);422;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EEV-te-error durchschnittl. geöffnet in (EVI)(EB101);423;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Öffnungsgrad EVI (EB101);424;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Niederdruck (EB101 BP8 dew);550;input;raw.wp;niederdruck_bp8_dew;
+modbus;KNV;modbus;Wärmepumpe;Hochdruck (EB101 BP9 dew);551;input;raw.wp;hochdruck_bp9_dew;
+modbus;KNV;modbus;Wärmepumpe;Einspritzung (EB101-BT81);552;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Druckgeber, Einspritzung (EB101-BP11);553;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EVI-Druck (EB101-EP14-BP11 dew);554;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Verdampfer (EB101-BT84);555;input;raw.wp;verdampfer_bt84;
+modbus;KNV;modbus;Wärmepumpe;Ventilatorstatus (EB101-EP14);556;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Ventilator U/min (EB101-EP14);557;input;raw.wp;ventilator_upm;
+modbus;KNV;modbus;Wärmepumpe;(EB101-EP15) zulassen;698;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;(EB101-EP14) zulassen;707;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Überhitzung Temp. Referenz EEV 2 (EB101);922;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Hat eine Phase (EB101);1008;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Serieller Index (EB101);1009;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Version (EB101);1451;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Wärmepumpentyp (EB101);1452;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Verdichtergröße (EB101);1453;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Heißgas (EB101-BT14);1479;input;raw.wp;heissgas_bt14;
+modbus;KNV;modbus;Wärmepumpe;Flüssigkeitsleitung (EB101-BT15);1480;input;raw.wp;fluessigkeit_bt15;
+modbus;KNV;modbus;Wärmepumpe;Sauggas (EB101-BT17);1481;input;raw.wp;sauggas_bt17;
+modbus;KNV;modbus;Wärmepumpe;Verdichterfühler (EB101-BT29);1482;input;raw.wp;verdichterfuehler_bt29;
+modbus;KNV;modbus;Wärmepumpe;Verdichterstatus (EB101);1484;input;raw.wp;verdichterstatus;
+modbus;KNV;modbus;Wärmepumpe;Verdichter, Zeit bis Start (EB101-EP14);1485;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Relaisstatus (EB101-EP14);1486;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Verdichter, Anzahl Starts (EB101-EP14);1489;input;raw.wp;verdichter_starts;
+modbus;KNV;modbus;Wärmepumpe;Verdichter, Gesamtbetriebszeit (EB101-EP14);1491;input;raw.wp;verdichter_betriebszeit;
+modbus;KNV;modbus;Wärmepumpe;Verdichter, Betriebszeit Brauchwasser (EB101-EP14);1493;input;raw.wp;verdichter_betriebszeit_ww;
+modbus;KNV;modbus;Wärmepumpe;Außenlufttemperatur (EB101-BT28);1621;input;raw.wp;aussenluft_bt28;
+modbus;KNV;modbus;Wärmepumpe;Verdampfer (EB101-BT16);1622;input;raw.wp;verdampfer_bt16;
+modbus;KNV;modbus;Wärmepumpe;Ladepumpendrehzahl (EB101-GP12);1636;input;raw.wp;ladepumpe_gp12;
+modbus;KNV;modbus;Wärmepumpe;BP4, unbearbeitet (EB101-EP15);1793;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Niederdruck (EB101-EP15-BP8);1795;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Schutzstatus (EB101-EP15);1797;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Enteisung (EB101-EP15);1798;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Leistung (EB101-EP15);1799;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;BP4, unbearbeitet (EB101-EP14);1800;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Niederdruck (EB101-BP8);1802;input;raw.wp;niederdruck_bp8;
+modbus;KNV;modbus;Wärmepumpe;Aktuelle Verdichterfrequenz (EB101);1803;input;raw.wp;verdichterfrequenz;
+modbus;KNV;modbus;Wärmepumpe;Schutzmodus (EB101);1804;input;raw.wp;schutzmodus;
+modbus;KNV;modbus;Wärmepumpe;Enteisung (EB101);1805;input;raw.wp;enteisung;
+modbus;KNV;modbus;Wärmepumpe;Leistung (EB101-EP14);1806;input;raw.wp;leistung_ep14;
+modbus;KNV;modbus;Wärmepumpe;Angeforderte Verdichterfrequenz (EB101-EP15);1853;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Angeforderte Verdichterfrequenz (EB101);1854;input;raw.wp;verdichterfrequenz_soll;
+modbus;KNV;modbus;Wärmepumpe;Niederdrucksensor, unbearbeitet (EB101-EP14);1902;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Aktueller Sensor (EB101-EP14);1903;input;raw.wp;verdichterstrom;
+modbus;KNV;modbus;Wärmepumpe;Temperatur, Wechselrichter (EB101-EP14);1967;input;raw.wp;temp_inverter;
+modbus;KNV;modbus;Wärmepumpe;Ventilatordrehzahl (EB101-EP14);1968;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Version Inverter (EB101);2147;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EEV Control Mode (EB101);2413;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;EEV State (EB101);2421;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Istleistung_1;2176;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Durchschn. Gesamtleistung (EME 20);2178;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Gesamtenergie;2180;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Wärmepumpe;Istleistung;2727;input;raw.wp;istleistung;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Erzeugte Energie für Heizung in der letzten Stunde;2283;input;raw.wp;energielog_waerme_heizen_h;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Erzeugte Energie für Brauchwasser in der letzten Stunde;2285;input;raw.wp;energielog_waerme_ww_h;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Energieverbrauch für Heizung in der letzten Stunde;2291;input;raw.wp;energielog_strom_heizen_h;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Energieverbrauch für Brauchwasser in der letzten Stunde;2293;input;raw.wp;energielog_strom_ww_h;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Energieverbrauch der Zusatzheizung für Heizung in der letzten Stunde;2299;input;raw.wp;energielog_strom_zh_heizen_h;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Energieverbrauch der Zusatzheizung für Brauchwasser in der letzten Stunde;2301;input;raw.wp;energielog_strom_zh_ww_h;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Tatsächlicher Energieverbrauch;2305;input;raw.wp;stromaufnahme;
+modbus;KNV;modbus;Wärmepumpe;Energieprotokoll – Tatsächlicher Energieverbrauch, Komponenten;2408;input;raw.wp;stromaufnahme_komponenten;
+modbus;KNV;modbus;Wärmepumpe;Heizung, nur Verdichter;1585;input;raw.wp;waerme_heizen_verdichter;
+modbus;KNV;modbus;Wärmepumpe;Brauchwasser, nur Verdichter;1583;input;raw.wp;waerme_ww_verdichter;
+modbus;KNV;modbus;Wärmepumpe;Brauchwasser, einschl. interner ZH;1575;input;raw.wp;waerme_ww_inkl_zh;
+modbus;KNV;modbus;Wärmepumpe;Alarmnummer;1975;input;raw.wp;alarmnummer;
+modbus;KNV;modbus;Wärmepumpe;Alarm Klasse 1;2195;input;raw.wp;alarm_klasse_1;
+modbus;KNV;modbus;SMO S40;Aktuelle Außentemperatur (BT1);1;input;raw.wp;aussentemp_bt1;
+modbus;KNV;modbus;SMO S40;Brauchwasserbereitung (BT6);9;input;raw.wp;ww_bt6;
+modbus;KNV;modbus;SMO S40;Mittlere Temperatur (BT1);37;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;SMO S40;Externer Vorlauf (BT25);39;input;raw.wp;ext_vorlauf_bt25;
+modbus;KNV;modbus;SMO S40;Volumenstrommesser (BF1);40;input;raw.wp;volumenstrom_bf1;
+modbus;KNV;modbus;SMO S40;Zusatzheizung (BT63);72;input;raw.wp;zusatzheizung_bt63;
+modbus;KNV;modbus;SMO S40;Energiezähler Impuls (BE6);398;input;raw.wp;energiezaehler_be6;
+modbus;KNV;modbus;SMO S40;Berechneter Vorlauf Klimatisierungssystem 1;1017;input;raw.wp;ber_vorlauf_ks1;
+modbus;KNV;modbus;SMO S40;Gesamtbetriebszeit Zusatzheizung;1025;input;raw.wp;zh_betriebszeit;
+modbus;KNV;modbus;SMO S40;Prio;1028;input;raw.wp;prio;
+modbus;KNV;modbus;SMO S40;Rücklauf (EB101-BT3);1475;input;raw.wp;ruecklauf_bt3;
+modbus;KNV;modbus;SMO S40;Vorlauf (EB101-BT12);1478;input;raw.wp;vorlauf_bt12;
+modbus;KNV;modbus;SMO S40;Gradminuten;11;holding;raw.wp;gradminuten;
+modbus;KNV;modbus;SMO S40;Sperrbereich 2 unten;5297;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;SMO S40;Sperrbereich 1 unten;5298;holding;raw.wp;hz_cap_regler;
+modbus;KNV;modbus;SMO S40;Sperrbereich 2 oben;5299;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;SMO S40;Sperrbereich 1 oben;5300;holding;raw.wp;sperrbereich_1_oben;
+modbus;KNV;modbus;SMO S40;Elektropatronenleistung Reservebetrieb;3028;holding;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Klimatisierungssystem 2;Vorlauf (EP21-BT2);4;input;raw.heizkreis;vorlauf;Filter kreis = '2'
+modbus;KNV;modbus;Klimatisierungssystem 2;Rücklauf (EP21-BT2);77;input;raw.heizkreis;ruecklauf;Filter kreis = '2'
+modbus;KNV;modbus;Klimatisierungssystem 2;Betriebsmodus Mischventil Klimatisierungssystem 2;1032;input;raw.heizkreis;mischer_modus;Filter kreis = '2'
+modbus;KNV;modbus;Klimatisierungssystem 2;Klimatisierungssystem 2;1825;input;raw.heizkreis;status;Filter kreis = '2'
+modbus;KNV;modbus;Klimatisierungssystem 2;id:7122 - Regelsignal Mischer;2401;input;raw.heizkreis;mischer_signal;Filter kreis = '2'
+modbus;KNV;modbus;Klimatisierungssystem 2;Externe Justierung Klimatisierungssystem 2;1056;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Klimatisierungssystem 2;Berechneter Vorlauf Klimatisierungssystem 2;1016;input;raw.heizkreis;ber_vorlauf;Filter kreis = '2'
+modbus;KNV;modbus;Klimatisierungssystem 3;Vorlauf (EP22-BT2);3;input;raw.heizkreis;vorlauf;Filter kreis = '3'
+modbus;KNV;modbus;Klimatisierungssystem 3;Rücklauf (EP22-BT2);76;input;raw.heizkreis;ruecklauf;Filter kreis = '3'
+modbus;KNV;modbus;Klimatisierungssystem 3;Betriebsmodus Mischventil Klimatisierungssystem 3;1031;input;raw.heizkreis;mischer_modus;Filter kreis = '3'
+modbus;KNV;modbus;Klimatisierungssystem 3;Klimatisierungssystem 3;1824;input;raw.heizkreis;status;Filter kreis = '3'
+modbus;KNV;modbus;Klimatisierungssystem 3;id:7123 - Regelsignal Mischer;2402;input;raw.heizkreis;mischer_signal;Filter kreis = '3'
+modbus;KNV;modbus;Klimatisierungssystem 3;Externe Justierung Klimatisierungssystem 3;1055;input;;;entfaellt (siehe docs/telegraf-haus-registerauswahl.md)
+modbus;KNV;modbus;Klimatisierungssystem 3;Berechneter Vorlauf Klimatisierungssystem 3;1015;input;raw.heizkreis;ber_vorlauf;Filter kreis = '3'
+http;TA;http;UVR1611;Kollektor_1;;Data.Inputs.0.Value.Value;raw.uvr1611;kollektor_1;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Kollektor_1_VL_nach_WT;;Data.Inputs.1.Value.Value;raw.uvr1611;kollektor_1_vl_nach_wt;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Kollektor_1_VL_vor_WT;;Data.Inputs.2.Value.Value;raw.uvr1611;kollektor_1_vl_vor_wt;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Puffer_Oben;;Data.Inputs.3.Value.Value;raw.uvr1611;puffer_oben;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Puffer_Mitte;;Data.Inputs.4.Value.Value;raw.uvr1611;puffer_mitte;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Puffer_Unten;;Data.Inputs.5.Value.Value;raw.uvr1611;puffer_unten;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Kollektor_2;;Data.Inputs.6.Value.Value;raw.uvr1611;kollektor_2;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Puffer_-_FlexMaster_VL;;Data.Inputs.7.Value.Value;raw.uvr1611;puffer_flexmaster_vl;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Puffer_-_FlexMaster_RL;;Data.Inputs.8.Value.Value;raw.uvr1611;puffer_flexmaster_rl;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;FlexMaster_Oben;;Data.Inputs.9.Value.Value;raw.uvr1611;flexmaster_oben;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;FlexMaster_Mitte;;Data.Inputs.10.Value.Value;raw.uvr1611;flexmaster_mitte;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Kollektor_2_VL;;Data.Inputs.11.Value.Value;raw.uvr1611;kollektor_2_vl;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Kollektor_2_RL;;Data.Inputs.12.Value.Value;raw.uvr1611;kollektor_2_rl;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;FlexMaster_Unten;;Data.Inputs.13.Value.Value;raw.uvr1611;flexmaster_unten;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Puffer_-_FlexMaster_Volumenstrom;;Data.Inputs.14.Value.Value;raw.uvr1611;puffer_flexmaster_volumenstrom;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Kollektor_2_Volumenstrom;;Data.Inputs.15.Value.Value;raw.uvr1611;kollektor_2_volumenstrom;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Pumpe_Solar_1_Analog;;Data.Outputs.0.Value.Value;raw.uvr1611;pumpe_solar_1_analog;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Pumpe_Solar_1_Digital;;Data.Outputs.0.Value.State;raw.uvr1611;pumpe_solar_1_digital;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Pumpe_Solar_2_Analog;;Data.Outputs.1.Value.Value;raw.uvr1611;pumpe_solar_2_analog;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Pumpe_Solar_2_Digital;;Data.Outputs.1.Value.State;raw.uvr1611;pumpe_solar_2_digital;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Ladepumpe_FlexMaster_Analog;;Data.Outputs.5.Value.Value;raw.uvr1611;ladepumpe_flexmaster_analog;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Ladepumpe_FlexMaster_Digital;;Data.Outputs.5.Value.State;raw.uvr1611;ladepumpe_flexmaster_digital;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Ladepumpe_Speicher_Analog;;Data.Outputs.6.Value.Value;raw.uvr1611;ladepumpe_speicher_analog;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Ladepumpe_Speicher_Digital;;Data.Outputs.6.Value.State;raw.uvr1611;ladepumpe_speicher_digital;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Umschaltventil_FlexMaster_Mitte;;Data.Outputs.7.Value.Value;raw.uvr1611;ventil_flexmaster_mitte;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
+http;TA;http;UVR1611;Umschaltventil_FlexMaster_Oben;;Data.Outputs.8.Value.Value;raw.uvr1611;ventil_flexmaster_oben;alter Feldname in InfluxDB2 mit _ statt Leerzeichen
