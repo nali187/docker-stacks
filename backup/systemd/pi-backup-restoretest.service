@@ -4,6 +4,9 @@ After=docker.service pi-backup.service
 
 [Service]
 Type=oneshot
+# restic braucht HOME fuer seinen Cache (/root/.cache/restic), sonst liest es
+# bei jedem Lauf alle Metadaten neu von der Storage Box
+Environment=HOME=/root
 ExecStart=/bin/bash /home/nali/docker-stacks/backup/restore-test.sh
 Nice=10
 IOSchedulingClass=idle
