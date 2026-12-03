@@ -29,7 +29,8 @@ STOP_FOR_COPY=(grafana portainer)
 
 # shellcheck source=/dev/null
 source "$CONF_DIR/backup.env"
-: "${INFLUX_TOKEN:?INFLUX_TOKEN fehlt in $CONF_DIR/backup.env}"
+# Leer = InfluxDB2 wird nicht (mehr) gesichert, z. B. nach Abschaltung
+INFLUX_TOKEN="${INFLUX_TOKEN:-}"
 export INFLUX_TOKEN
 STAGING="${STAGING:-/srv/backup-staging}"
 KEEP_DAILY="${KEEP_DAILY:-7}"
@@ -204,7 +205,12 @@ main() {
   log "Start"
 
   step timescaledb dump_timescaledb
-  step influxdb2   backup_influxdb
+  if [[ -n "$INFLUX_TOKEN" ]]; then
+    step influxdb2 backup_influxdb
+  else
+    log "InfluxDB2: uebersprungen (INFLUX_TOKEN leer)"
+    rm -rf "$STAGING/influxdb2"
+  fi
   step grafana+portainer copy_small_state
 
   shopt -s nullglob

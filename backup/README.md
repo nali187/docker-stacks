@@ -157,3 +157,16 @@ Danach Stack `duplicati` in Portainer löschen, `/srv/docker/duplicati` entferne
    docker exec influxdb influx restore /tmp/restore --full -t <Token aus dem Setup>
    ```
    Danach gilt wieder das alte Operator-Token, und Telegraf schreibt ohne Änderung weiter.
+
+## Wenn InfluxDB2 abgeschaltet wird
+
+Solange die Altdaten nicht nach TimescaleDB migriert und geprüft sind, ist InfluxDB2 die
+einzige Kopie der Historie und muss mitgesichert werden. Vor dem Abschalten:
+
+1. Einen dauerhaften Archiv-Snapshot anlegen. Das Tag `influx-archiv` wird von `forget`
+   (filtert auf `pi-backup`) nie gelöscht:
+   ```bash
+   sudo bash -c 'set -a; . /etc/pi-backup/repo-offsite.env; restic backup /srv/backup-staging/influxdb2 --tag influx-archiv'
+   ```
+2. `INFLUX_TOKEN` in `/etc/pi-backup/backup.env` leeren. `backup.sh` und `restore-test.sh`
+   überspringen InfluxDB2 dann automatisch.

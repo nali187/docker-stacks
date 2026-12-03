@@ -75,8 +75,7 @@ for p in \
   "$STAGING/grafana/grafana.db" \
   "$STAGING/portainer/portainer.db" \
   "$STAGING/timescaledb/home.dump" \
-  "$STAGING/timescaledb/globals.sql" \
-  "$STAGING/influxdb2"; do
+  "$STAGING/timescaledb/globals.sql"; do
   if restic ls latest --tag pi-backup "$p" 2>/dev/null | grep -qxF "$p"; then
     echo "ok      $p"
   else
@@ -157,7 +156,11 @@ echo "calc-Objekte im Backup: $(docker exec "$TS_C" psql -U postgres -d home -XA
   "SELECT count(*) FROM timescaledb_information.continuous_aggregates")"
 
 # --- 3. InfluxDB2 -------------------------------------------------------
-if (( SKIP_INFLUX )); then
+if [[ -z "${INFLUX_TOKEN:-}" && ! -d "$R_IN" ]]; then
+  log "InfluxDB2 nicht im Backup (INFLUX_TOKEN leer) - uebersprungen"
+elif [[ ! -d "$R_IN" ]]; then
+  warn "InfluxDB2-Backup fehlt im Snapshot, obwohl INFLUX_TOKEN gesetzt ist"
+elif (( SKIP_INFLUX )); then
   log "InfluxDB2 uebersprungen (--skip-influx)"
 else
   log "InfluxDB2"
