@@ -1,7 +1,14 @@
 # =====================================================================
+# DEAKTIVIERT (Dateiendung .aus -> wird von Telegraf ignoriert)
+#
+# Die C.M.I. erlaubt laut TA-Doku nur EINE Abfrage pro Minute (sonst
+# Status-Code 4 "TOO MANY REQUESTS" ohne Data-Objekt). Solange der alte
+# telegraf-Stack (-> InfluxDB2) die CMI abfragt, wuerde ein zweiter Client
+# dessen Daten zusaetzlich ausduennen.
+# Aktivieren erst NACH Abschalten des alten telegraf:
+#   git mv 10_uvr1611.conf.aus 10_uvr1611.conf
+#
 # TA UVR1611 ueber C.M.I. JSON-API -> Tabelle raw.uvr1611
-# 30 s: die CMI vertraegt keine zu dichten Abfragen, solange der alte
-# telegraf-Stack parallel ebenfalls abfragt.
 # Alle Werte als float (stabile Spaltentypen in der DB).
 # Alte Feldnamen (InfluxDB2, Bucket TA): siehe docs/feldmapping-influx2.csv
 # =====================================================================
@@ -9,7 +16,7 @@
   urls = ["http://192.168.50.132/INCLUDE/api.cgi?jsonnode=1&jsonparam=I,O"]
   username = "${CMI_USERNAME}"
   password = "${CMI_PASSWORD}"
-  interval = "30s"
+  interval = "60s"
   timeout = "10s"
   name_override = "uvr1611"
   data_format = "json_v2"

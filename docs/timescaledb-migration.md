@@ -34,11 +34,11 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 1 | Stack `timescaledb` | im Repo |
 | 2 | `telegraf-haus` (Registerauswahl, Output Postgres) | im Repo |
 | 3 | `timescaledb/verify.sh` | im Repo |
-| 4 | Deploy + verify (Paul) | offen |
+| 4 | Deploy + verify (Paul) | timescaledb läuft; telegraf-haus in Arbeit |
 | 5 | Continuous Aggregates **Stufe A** (Tasks 1.1–2.1 1:1) + Kompression/Aufbewahrung + Vergleich gegen InfluxDB2 | offen |
 | 6 | Abnahme Ziel 3: 2–3 Tage Vergleich alt/neu | offen |
 | 7 | Grafana-Datasource + Dashboard v2 (Stufe A, dann **Stufe B**) | offen |
-| 8 | Alten `telegraf`, `influxdb3-core`, `influxdb3-explorer` abschalten | offen |
+| 8 | Alten `telegraf`, `influxdb3-core`, `influxdb3-explorer` abschalten, danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
 | 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`) | später |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)

@@ -158,12 +158,14 @@ Hinweis: Symo schläft nachts → Modbus-Timeouts sind normal und erzeugen dann 
 | 1013 | `wirkleistung` | ✅ | D |
 | 1024 / 1044 / 1064 | `l1/l2/l3_wirkleistung` | ✅ | Pumpen-Zuordnung |
 | 1020 / 1040 / 1060 | `l1/l2/l3_spannung` | ✅ | billig, Netzqualität |
-| **1162** | `energie_bezug` (Wh, perpetual) | ➕ **neu** | P – exakte System-Arbeitszahl über Zählerdifferenz |
-| **1164** | `energie_rueck` (Wh, perpetual) | ➕ **neu** | P – sollte ≈ 0 bleiben (Plausibilität) |
+| ~~1162 / 1164~~ | – | ❌ | Gerät antwortet „illegal function“ → Zähler stattdessen per HTTP `EMData.GetStatus` (`total_act`, `total_act_ret`) in `raw.shelly_heizraum_energie`, 60 s |
 | 1011, 1015 | Gesamtstrom, -scheinleistung | ❌ | X |
 | Ströme, Scheinleistung, cos φ je Phase | | ❌ | X |
 
-## 5. TA UVR1611 / CMI – Measurement `uvr1611` (30 s)
+## 5. TA UVR1611 / CMI – Measurement `uvr1611` (60 s, vorerst deaktiviert)
+
+CMI erlaubt laut TA-Doku nur 1 Abfrage/Minute. Aktivierung erst nach Abschalten des alten telegraf
+(`telegraf-haus/telegraf.d/10_uvr1611.conf.aus` → `.conf`).
 
 Ein einziger HTTP-Request – jedes Feld kostet praktisch nichts. **Alle bisherigen Kanäle bleiben**
 (16 Eingänge, Ausgänge 0/1/5/6 analog+digital, Umschaltventile 7/8), Namen snake_case:
