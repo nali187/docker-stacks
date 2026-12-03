@@ -151,16 +151,21 @@ String 1/2 (V, W, Wh), Batterie laden/entladen (W, Wh), SoC, Batteriestatus + zu
 
 Hinweis: Symo schläft nachts → Modbus-Timeouts sind normal und erzeugen dann bewusst keine Zeilen.
 
-## 4. Shelly Pro 3EM – Measurement `shelly_heizraum`
+## 4. Shelly Pro 3EM – `shelly_heizraum` + `shelly_heizraum_energie` (HTTP statt Modbus)
 
-| Adr. (Input) | Feld | Entsch. | Grund |
+Firmware 1.0.7 beantwortet Modbus-Funktion 4 mit „illegal function“ (Modbus laut
+`Modbus.GetConfig` aktiv, unabhängig vom Lesemuster). Daher komplett über HTTP-RPC:
+
+| Quelle | Feld | Spalte | Takt |
 |---|---|---|---|
-| 1013 | `wirkleistung` | ✅ | D |
-| 1024 / 1044 / 1064 | `l1/l2/l3_wirkleistung` | ✅ | Pumpen-Zuordnung |
-| 1020 / 1040 / 1060 | `l1/l2/l3_spannung` | ✅ | billig, Netzqualität |
-| ~~1162 / 1164~~ | – | ❌ | Gerät antwortet „illegal function“ → Zähler stattdessen per HTTP `EMData.GetStatus` (`total_act`, `total_act_ret`) in `raw.shelly_heizraum_energie`, 60 s |
-| 1011, 1015 | Gesamtstrom, -scheinleistung | ❌ | X |
-| Ströme, Scheinleistung, cos φ je Phase | | ❌ | X |
+| `EM.GetStatus` | `total_act_power` | `wirkleistung` (W) | 10 s |
+| `EM.GetStatus` | `a/b/c_voltage` | `l1/l2/l3_spannung` (V) | 10 s |
+| `EM.GetStatus` | `a/b/c_act_power` | `l1/l2/l3_wirkleistung` (W) | 10 s |
+| `EMData.GetStatus` | `total_act` | `energie_bezug` (Wh, perpetual) | 60 s |
+| `EMData.GetStatus` | `total_act_ret` | `energie_rueck` (Wh, ≈ 0) | 60 s |
+
+Nebenbefund: Im alten Pfad (InfluxDB2, Bucket Shelly) kommen seit ~2 Monaten keine Daten an;
+der alte telegraf meldet dazu keine Fehler → vermutlich fragt dessen Pi-Config den Shelly nicht mehr ab.
 
 ## 5. TA UVR1611 / CMI – Measurement `uvr1611` (60 s, vorerst deaktiviert)
 
