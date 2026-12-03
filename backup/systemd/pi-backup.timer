@@ -1,0 +1,11 @@
+[Unit]
+Description=Pi-Backup taeglich
+
+[Timer]
+OnCalendar=*-*-* 03:15
+RandomizedDelaySec=15m
+# Verpassten Lauf (Pi war aus) beim naechsten Start nachholen
+Persistent=true
+
+[Install]
+WantedBy=timers.target

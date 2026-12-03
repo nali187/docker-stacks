@@ -1,0 +1,4 @@
+# Echte Konfiguration gehoert nach /etc/pi-backup, nie ins Repo
+*.env
+!*.env.example
+restic-password

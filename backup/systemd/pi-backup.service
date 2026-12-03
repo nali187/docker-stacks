@@ -1,0 +1,11 @@
+[Unit]
+Description=Pi-Backup (DB-Exporte + restic)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/nali/docker-stacks/backup/backup.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=6h

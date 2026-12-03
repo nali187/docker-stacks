@@ -1,0 +1,10 @@
+[Unit]
+Description=Pi-Backup Restore-Test monatlich
+
+[Timer]
+# Am 1. jedes Monats, nach dem naechtlichen Backup
+OnCalendar=*-*-01 05:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

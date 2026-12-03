@@ -1,0 +1,20 @@
+# restic --exclude-file fuer backup.sh
+# Live-Datenbankdateien: werden NICHT als Datei gesichert, sondern konsistent
+# ueber $STAGING (pg_dump, influx backup, Kopie im Stillstand).
+/srv/docker/timescaledb/data
+/srv/docker/influxdb2/lib/engine
+/srv/docker/influxdb2/lib/influxd.bolt
+/srv/docker/influxdb2/lib/influxd.sqlite
+/srv/docker/grafana/data
+/srv/docker/portainer/data
+
+# Ohne Wert fuer einen Restore
+#   adguard/work: Query-Log, Statistik, Filterlisten (werden neu geladen).
+#   Die Konfiguration liegt in adguard/conf und wird gesichert.
+/srv/docker/adguard/work
+#   duplicati: lokale Datenbank des alten Backups (entfaellt nach Umstieg)
+/srv/docker/duplicati
+
+# Optional: Logs des Waermepumpen-Reglers (vermutlich ein Grossteil der 630 MB).
+# Auskommentiert lassen, wenn die Logs fuer die Regler-Abstimmung wertvoll sind.
+# /srv/docker/nibe-frequenz-regler/log
