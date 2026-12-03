@@ -53,6 +53,14 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 Reihenfolge wichtig – nie `telegraf3` und `telegraf-haus` gleichzeitig laufen lassen
 (sonst 4 Modbus-Clients auf der SMO).
 
+**Beide Stacks brauchen in Portainer „Enable relative path volumes“** (Git-Optionen,
+Local filesystem path z.B. `/mnt`). Ohne diese Option zeigen `./telegraf.conf` bzw.
+`./init` auf Portainers internen Klon-Pfad `/data/compose/...`, den der Docker-Host
+nicht kennt:
+- `telegraf-haus` scheitert dann mit „not a directory“,
+- `timescaledb` startet zwar, **aber ohne Init-Skript** (keine Rollen telegraf/grafana).
+  Kontrolle: `docker logs timescaledb 2>&1 | grep "init: Rollen"`.
+
 1. **Portainer → Stack `telegraf3` stoppen und löschen.**
 2. **Neuer Stack `timescaledb`** (Repository, Compose-Pfad `timescaledb/docker-compose.yml`).
    Env: `POSTGRES_PASSWORD`, `TELEGRAF_DB_PASSWORD`, `GRAFANA_DB_PASSWORD`
