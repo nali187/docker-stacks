@@ -37,7 +37,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 4 | Deploy + verify (Paul) | erledigt 2026-12-03 |
 | 5 | Continuous Aggregates Stufe A+B, Kompression/Aufbewahrung (`timescaledb/sql/10_calc.sql`), Vergleich `timescaledb/vergleich_influx2.py` – Abfragen: `docs/calc-abfragen.md` | im Repo |
 | 6 | Abnahme Ziel 3: 2–3 Tage Vergleich alt/neu | offen |
-| 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboard „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
+| 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboards „thermische Energie aktuell (TimescaleDB)“ (1:1) und „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
 | 8 | Alten `telegraf` abschalten (influxdb3/explorer bereits entfernt 2026-12-03), danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
 | 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`) | später |
 
@@ -87,5 +87,22 @@ Rollback: Stack `telegraf-haus` stoppen. InfluxDB2 ist davon nie betroffen.
 5. Rollback: Stack entfernen, `sudo rm -rf /srv/docker/grafana/data && sudo tar xzf ~/grafana-data-<datum>.tgz -C /srv/docker/grafana`,
    alten Stand deployen.
 
-Dashboard ändern: `grafana/dashboards-src/wp_timescale.py` anpassen, ausführen, JSON committen.
+Dashboard ändern: Generator in `grafana/dashboards-src/` anpassen, ausführen, JSON committen.
 Grafana lädt Änderungen binnen 60 s (kein Redeploy nötig – Portainer-Klon aber per „Pull and redeploy“ aktualisieren).
+
+### Dashboards im Ordner „Haustechnik (TimescaleDB)“
+
+| Dashboard | Generator | Zweck |
+|---|---|---|
+| thermische Energie aktuell (TimescaleDB) | `thermische_energie.py` | 1:1-Nachbau des Influx-Dashboards (Quelle: Export `thermische_energie_influx2.v2.json`) |
+| Wärmepumpe & Solar (TimescaleDB) | `wp_timescale.py` | Stufe-B-Kennzahlen (Partition, Offset, Arbeitszahl System) |
+
+Nachbau-Regeln (bewusst wie Flux, Kandidaten für spätere Optimierung):
+
+- Zeitstempel = **Fensterende** (Flux `aggregateWindow` ohne `timeSrc`), Tages-/Monatswerte = Fensteranfang.
+- Leistungen/COP = Stufe A (alte Task-Logik), COP je Temperatur = Mittel der Minuten-COP (verzerrt, siehe Stufe B).
+- Seriennamen = alter Influx-Feldname ohne Tags; Overrides/Canvas-Felder entsprechend umbenannt.
+- COP je Temperatur: `labelsToFields` → `rowsToFields`, Anzeigename `${__field.name}°C`.
+- Abweichungen: Tagesgrenzen überall Europe/Vienna (Flux teils UTC: Starts/Betriebszeit);
+  Balken 30 d / 1 Jahr als eine Abfrage statt sechs (gleiches Bild, Summe identisch).
+- Solar-Panels (UVR1611) bleiben leer, bis die CMI in telegraf-haus aktiv ist.
