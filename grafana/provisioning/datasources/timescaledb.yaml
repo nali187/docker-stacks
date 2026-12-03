@@ -1,0 +1,22 @@
+# TimescaleDB (Stack "timescaledb"), nur lesend ueber Rolle "grafana".
+# Passwort kommt aus der Container-Variable GRAFANA_DB_PASSWORD.
+apiVersion: 1
+
+datasources:
+  - name: TimescaleDB
+    uid: timescaledb-home
+    type: postgres
+    access: proxy
+    url: timescaledb:5432
+    user: grafana
+    editable: false
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD
+    jsonData:
+      database: home
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: true
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetime: 14400

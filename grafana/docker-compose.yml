@@ -1,5 +1,12 @@
+# Grafana
+# - Daten (Dashboards, Datenquellen, Benutzer, Alerting = grafana.db, Plugins):
+#   /srv/docker/grafana/data  -> VOR jedem Update sichern (DB-Migration nur vorwaerts):
+#   docker stop grafana && sudo tar czf ~/grafana-data-$(date +%F).tgz -C /srv/docker/grafana data && docker start grafana
+# - ./provisioning: TimescaleDB-Datenquelle + Dashboards aus dem Repo.
+#   Braucht in Portainer "Enable relative path volumes" (Pfad /srv/docker/grafana).
+#   Im UI angelegte Datenquellen/Dashboards (z.B. InfluxDB2) bleiben unberuehrt.
 services:
-   grafana:
+  grafana:
     image: grafana/grafana
     container_name: grafana
     restart: unless-stopped
@@ -8,10 +15,13 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=${grafana_password}  #change the password
       - GF_INSTALL_PLUGINS=
       - GF_PLUGINS_VOLKOVLABS_ECHARTS_PANEL_ENABLEJAVASCRIPT=true
+      # Lese-Passwort der Rolle "grafana" in TimescaleDB (= GRAFANA_DB_PASSWORD im Stack timescaledb)
+      - GRAFANA_DB_PASSWORD=${GRAFANA_DB_PASSWORD}
     ports:
       - '3000:3000'
     volumes:
       - /srv/docker/grafana/data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
     networks:
       - homelab
       - cloudflared-net

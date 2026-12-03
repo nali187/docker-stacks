@@ -1,0 +1,14 @@
+# Dashboards aus dem Repo (grafana/provisioning/dashboards/json/*.json)
+# allowUiUpdates: im UI aenderbar, aber die Datei im Repo gewinnt beim naechsten
+# Update. Gewollte Aenderungen: Dashboard -> Export -> JSON ins Repo uebernehmen.
+apiVersion: 1
+
+providers:
+  - name: repo
+    folder: Haustechnik (TimescaleDB)
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

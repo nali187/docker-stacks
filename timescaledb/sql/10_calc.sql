@@ -271,7 +271,8 @@ SELECT
   sum(b_waerme_kwh) / nullif(sum(heizraum_kwh), 0)                             AS b_az_system,
   sum(nibe_waerme_heizen_kwh)                                                  AS nibe_waerme_heizen_kwh,
   sum(starts)                                                                  AS starts,
-  sum(betriebsstunden)                                                         AS betriebsstunden
+  sum(betriebsstunden)                                                         AS betriebsstunden,
+  sum(waerme_nibe_kwh)                                                         AS waerme_nibe_kwh
 FROM calc.v_wp_1h
 GROUP BY 1;
 

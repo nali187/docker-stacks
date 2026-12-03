@@ -37,7 +37,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 4 | Deploy + verify (Paul) | erledigt 2026-12-03 |
 | 5 | Continuous Aggregates Stufe A+B, Kompression/Aufbewahrung (`timescaledb/sql/10_calc.sql`), Vergleich `timescaledb/vergleich_influx2.py` – Abfragen: `docs/calc-abfragen.md` | im Repo |
 | 6 | Abnahme Ziel 3: 2–3 Tage Vergleich alt/neu | offen |
-| 7 | Grafana-Datasource + Dashboard v2 (Stufe A, dann **Stufe B**) | offen |
+| 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboard „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
 | 8 | Alten `telegraf` abschalten (influxdb3/explorer bereits entfernt 2026-12-03), danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
 | 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`) | später |
 
@@ -75,3 +75,17 @@ nicht kennt:
 5. Ausgabe prüfen bzw. weitergeben.
 
 Rollback: Stack `telegraf-haus` stoppen. InfluxDB2 ist davon nie betroffen.
+
+## Grafana-Umstellung (Schritt 7)
+
+1. Sicherung: `docker stop grafana && sudo tar czf ~/grafana-data-$(date +%F).tgz -C /srv/docker/grafana data && docker start grafana`
+2. In Portainer die Werte von `grafana_admin` / `grafana_password` notieren, Stack `grafana` entfernen
+   (Container weg, Daten in `/srv/docker/grafana/data` bleiben).
+3. Stack `grafana` neu anlegen: Compose-Pfad `grafana/docker-compose.yml`, **Enable relative path volumes**
+   = `/srv/docker/grafana`, Env: `grafana_admin`, `grafana_password`, `GRAFANA_DB_PASSWORD` (= timescaledb).
+4. Kontrolle: altes InfluxDB-Dashboard unverändert; neuer Ordner „Haustechnik (TimescaleDB)“.
+5. Rollback: Stack entfernen, `sudo rm -rf /srv/docker/grafana/data && sudo tar xzf ~/grafana-data-<datum>.tgz -C /srv/docker/grafana`,
+   alten Stand deployen.
+
+Dashboard ändern: `grafana/dashboards-src/wp_timescale.py` anpassen, ausführen, JSON committen.
+Grafana lädt Änderungen binnen 60 s (kein Redeploy nötig – Portainer-Klon aber per „Pull and redeploy“ aktualisieren).
