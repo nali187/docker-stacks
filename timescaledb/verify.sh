@@ -22,18 +22,22 @@ echo "=== Hypertables im Schema raw ==="
                  WHERE hypertable_schema = 'raw' ORDER BY 1;"
 
 echo "=== Takt je Tabelle (letzte ${MIN} min) ==="
-echo "    erwartet: ~10 s (Modbus), ~30 s (uvr1611); symo nachts leer"
+echo "    erwartet: ~10 s (Modbus/Shelly), 60 s (Zaehler, uvr1611); symo nachts leer"
+echo "    zeilen_je_zeitpunkt: 1.00 (heizkreis: 2.00 wegen kreis 2+3) - mehr = Datensatz zerfaellt"
 "${PSQL[@]}" <<SQL
 SELECT string_agg(format(\$f\$
   SELECT %L AS tabelle,
          count(*)                                        AS zeitpunkte,
+         round((SELECT count(*) FROM raw.%I
+                WHERE time > now() - interval '${MIN} minutes')::numeric
+               / nullif(count(*), 0), 2)                 AS zeilen_je_zeitpunkt,
          max(t)                                          AS letzter,
          round(percentile_cont(0.5) WITHIN GROUP (ORDER BY dt)::numeric, 1) AS median_s,
          round(max(dt)::numeric, 1)                      AS max_luecke_s
   FROM (SELECT t, extract(epoch FROM t - lag(t) OVER (ORDER BY t)) AS dt
         FROM (SELECT DISTINCT time AS t FROM raw.%I
               WHERE time > now() - interval '${MIN} minutes') x) y\$f\$,
-  table_name, table_name), E'\nUNION ALL\n') || E'\nORDER BY 1'
+  table_name, table_name, table_name), E'\nUNION ALL\n') || E'\nORDER BY 1'
 FROM information_schema.tables
 WHERE table_schema = 'raw' AND table_type = 'BASE TABLE'
 \gexec

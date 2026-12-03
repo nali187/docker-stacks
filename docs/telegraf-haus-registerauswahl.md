@@ -15,6 +15,16 @@ Dashboard „thermische Energie aktuell“, InfluxDB2-Tasks 1.1–3.1, `pymodbus
 | **X** | Duplikat, ungenutzt oder nicht vorhandene Hardware → streichen |
 | **?** | Bedeutung/Wertebereich am echten Datenbestand prüfen, bevor endgültig entschieden wird |
 
+## Nachtrag 2026-12-03 (nach erstem verify.sh)
+
+- `exclude_register_type_tag = true` in allen Modbus-Plugins: sonst schreibt Telegraf Input- und
+  Holding-Register desselben Slaves als **getrennte Zeilen** (wp hatte 2 Zeilen je Zeitpunkt, je 50 % NULL).
+- Entfernt, da laut Daten leer/konstant: 398 BE6 (=0, kein Zähler), 1482 BT29 (=0), 413 Sollwert EEV (=0),
+  2408 Stromaufnahme Komponenten (=0,01 konstant), 2727 Istleistung (=0).
+- Noch 1 Woche beobachten: 555 BT84 (läuft ~0,3–0,4 K unter BT16), 1806 `leistung_ep14` (8–9, Einheit unklar).
+- Bestätigt: 1903 `verdichterstrom` 4,8–5,2 A bei ~3 kW → plausibel, bleibt.
+- Smartmeter-Vorzeichen geklärt: `wirkleistung` > 0 = Netzbezug (Import-Zähler steigt, Export konstant).
+
 ## Neue Measurement-Struktur (= spätere Tabellen in TimescaleDB)
 
 | Measurement | Inhalt | Warum so |
