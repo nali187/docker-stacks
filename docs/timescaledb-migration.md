@@ -38,7 +38,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 5 | Continuous Aggregates **Stufe A** (Tasks 1.1–2.1 1:1) + Kompression/Aufbewahrung + Vergleich gegen InfluxDB2 | offen |
 | 6 | Abnahme Ziel 3: 2–3 Tage Vergleich alt/neu | offen |
 | 7 | Grafana-Datasource + Dashboard v2 (Stufe A, dann **Stufe B**) | offen |
-| 8 | Alten `telegraf`, `influxdb3-core`, `influxdb3-explorer` abschalten, danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
+| 8 | Alten `telegraf` abschalten (influxdb3/explorer bereits entfernt 2026-12-03), danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
 | 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`) | später |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)
