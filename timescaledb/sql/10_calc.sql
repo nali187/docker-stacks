@@ -329,7 +329,10 @@ BEGIN
                      AND proc_name = 'policy_compression') THEN
       EXECUTE format('CALL add_columnstore_policy(%L, after => INTERVAL ''7 days'')', 'raw.' || t);
     END IF;
-    PERFORM add_retention_policy(format('raw.%I', t)::regclass, INTERVAL '365 days', if_not_exists => true);
+    -- Rohdaten unbegrenzt behalten (Entscheidung Dez 2026): nur sie erlauben, die
+    -- Berechnung spaeter fuer alle Jahre neu zu machen. Eine frueher angelegte
+    -- Loeschregel wird entfernt.
+    PERFORM remove_retention_policy(format('raw.%I', t)::regclass, if_exists => true);
   END LOOP;
 END $$;
 

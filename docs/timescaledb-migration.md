@@ -23,7 +23,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 
 | Stufe | Aufbewahrung |
 |---|---|
-| raw 10 s / 30 s | 1 Jahr, komprimiert nach 7 Tagen |
+| raw 10 s / 30 s | unbegrenzt, komprimiert nach 7 Tagen (Entscheidung Dez 2026: Neuberechnung aller Jahre muss möglich bleiben) |
 | calc 1 min | unbegrenzt |
 | calc 1 h / 1 d | unbegrenzt |
 
