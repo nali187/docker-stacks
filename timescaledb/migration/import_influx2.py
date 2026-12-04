@@ -152,26 +152,33 @@ def flux(q):
 
 
 def lies_tag(j, von, bis):
+    """Ein Tag im Langformat lesen und in Python pivotieren.
+    Feldfilter als ODER-Kette (wird in den Speicher durchgereicht, contains() nicht),
+    kein Flux-pivot/map: beides war am Pi der Grossteil der Laufzeit."""
     felder = sorted({k.split("_", 1)[1] for k in j["felder"]} | set(j["sf_quellen"]))
     origins = " or ".join(f"r.Origin == {json.dumps(o, ensure_ascii=False)}" for o in j["origins"])
+    ffilter = " or ".join(f"r._field == {json.dumps(f, ensure_ascii=False)}" for f in felder)
     q = f'''
 from(bucket: {json.dumps(j["bucket"], ensure_ascii=False)})
   |> range(start: {von:%Y-%m-%dT%H:%M:%SZ}, stop: {bis:%Y-%m-%dT%H:%M:%SZ})
   |> filter(fn: (r) => r._measurement == {json.dumps(j["measurement"], ensure_ascii=False)})
   |> filter(fn: (r) => {origins})
+  |> filter(fn: (r) => {ffilter})
   |> filter(fn: (r) => not exists r.host)
-  |> filter(fn: (r) => contains(value: r._field, set: {json.dumps(felder, ensure_ascii=False)}))
-  |> map(fn: (r) => ({{ r with _value: float(v: r._value) }}))
-  |> drop(columns: ["_start", "_stop", "_measurement", "bucket"])
-  |> pivot(rowKey: ["_time"], columnKey: ["Origin", "_field"], valueColumn: "_value")'''
-    zeilen = defaultdict(dict)     # Serien mit abweichenden Tags kommen als eigene Tabellen -> nach Zeit vereinen
+  |> keep(columns: ["_time", "_value", "_field", "Origin"])'''
+    gesucht = set(j["felder"]) | {s for s, _ in j["sf"]}
+    zeilen = defaultdict(dict)
     for r in flux(q):
-        t = r.get("_time")
-        if not t:
+        t, v = r.get("_time"), r.get("_value")
+        k = f'{r.get("Origin")}_{r.get("_field")}'
+        if not t or v in (None, "") or k not in gesucht:
             continue
-        for k, v in r.items():
-            if v != "" and (k in j["felder"] or any(k == s for s, _ in j["sf"])):
-                zeilen[t][k] = float(v)
+        if v in ("true", "false"):
+            v = 1.0 if v == "true" else 0.0
+        try:
+            zeilen[t][k] = float(v)
+        except ValueError:
+            pass            # Textwerte gibt es in den zugeordneten Feldern nicht
     return zeilen
 
 
