@@ -180,7 +180,14 @@ else
   wait_until 120 docker exec "$IN_C" influx bucket list -t restoretest-token \
     || { warn "InfluxDB-Testcontainer startet nicht"; docker logs --tail 30 "$IN_C"; exit 1; }
 
-  docker exec "$IN_C" influx restore /restore --full -t restoretest-token >/dev/null
+  # Ausgabe (eine Zeile je Shard) nur bei Fehler zeigen
+  if ! docker exec "$IN_C" influx restore /restore --full -t restoretest-token \
+       >"$TMP/influx_restore.log" 2>&1; then
+    warn "influx restore fehlgeschlagen:"
+    tail -20 "$TMP/influx_restore.log"
+    exit 1
+  fi
+  echo "influx restore: $(grep -c 'Restoring TSM snapshot' "$TMP/influx_restore.log") Shards eingespielt"
   # Nach --full gilt das Original-Operator-Token
   export INFLUX_TOKEN
   inflx() { docker exec -e INFLUX_TOKEN "$IN_C" influx "$@"; }
@@ -194,7 +201,7 @@ else
       | while read -r bucket; do
           newest="$(inflx query --org-id "$org_id" --raw \
             "from(bucket: \"$bucket\") |> range(start: -3d) |> group() |> last() |> keep(columns: [\"_time\"])" \
-            2>/dev/null | grep -oE '20[0-9]{2}-[0-9-]+T[0-9:.]+Z' | sort | tail -1)"
+            2>/dev/null | grep -oE '20[0-9]{2}-[0-9-]+T[0-9:.]+Z' | sort | tail -1 || true)"
           printf '  %-30s juengster Punkt (3 Tage): %s\n' "$bucket" "${newest:-keiner}"
         done
   done < <(python3 -c 'import json,sys; [print(o["id"]+"\t"+o["name"]) for o in json.load(sys.stdin)]' <<<"$orgs_json")

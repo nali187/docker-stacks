@@ -128,7 +128,11 @@ backup_influxdb() {
   log "InfluxDB2: influx backup"
   # -e INFLUX_TOKEN ohne Wert: Token kommt aus der Umgebung, nicht aus der Prozessliste
   docker exec -e INFLUX_TOKEN influxdb sh -c \
-    'rm -rf /tmp/pi-backup && influx backup /tmp/pi-backup >/dev/null'
+    'rm -rf /tmp/pi-backup /tmp/pi-backup.log
+     influx backup /tmp/pi-backup >/tmp/pi-backup.log 2>&1 \
+       || { tail -20 /tmp/pi-backup.log >&2; exit 1; }
+     grep WARN /tmp/pi-backup.log >&2 || true
+     rm -f /tmp/pi-backup.log'
   rm -rf "$STAGING/influxdb2.tmp"
   docker cp influxdb:/tmp/pi-backup "$STAGING/influxdb2.tmp" >/dev/null
   docker exec influxdb rm -rf /tmp/pi-backup
