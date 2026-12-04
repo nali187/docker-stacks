@@ -53,7 +53,17 @@ def flux(q):
         raw = urllib.request.urlopen(req, timeout=1800).read().decode()
     except Exception as e:
         sys.exit(f"InfluxDB-Abfrage fehlgeschlagen: {e}")
-    return [r for r in csv.DictReader(io.StringIO(raw)) if r.get("result") not in (None, "result")]
+    # Jede Tabelle im Ergebnis bringt ihre eigene Kopfzeile mit (Leerzeile davor).
+    # Serien mit unterschiedlichen Tags haben unterschiedliche Spalten -> Kopf je Block lesen.
+    rows, header = [], None
+    for zeile in csv.reader(io.StringIO(raw)):
+        if not any(zeile):
+            header = None
+        elif header is None or (len(zeile) > 2 and zeile[1] == "result"):
+            header = zeile
+        else:
+            rows.append(dict(zip(header, zeile)))
+    return rows
 
 
 # ---------------------------------------------------------------- Zuordnung lesen
