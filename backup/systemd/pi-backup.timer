@@ -2,8 +2,8 @@
 Description=Pi-Backup taeglich
 
 [Timer]
-OnCalendar=*-*-* 03:15
-RandomizedDelaySec=15m
+# Taeglich um Mitternacht (Duplicati laeuft zu einer anderen Zeit)
+OnCalendar=*-*-* 00:00
 # Verpassten Lauf (Pi war aus) beim naechsten Start nachholen
 Persistent=true
 

@@ -24,7 +24,7 @@ Grafana/Portainer ─ Kopie (Stop) ┘                          ├─► restic
 | `restore-test.sh` | Prüft den letzten Snapshot in Wegwerf-Containern |
 | `excludes.txt` | Was *nicht* als Datei gesichert wird |
 | `*.env.example` | Vorlagen für `/etc/pi-backup/` (echte Dateien nie committen) |
-| `systemd/` | Timer: Backup täglich 03:15, Restore-Test am 1. jedes Monats |
+| `systemd/` | Timer: Backup täglich 00:00, Restore-Test am 1. jedes Monats |
 
 ## Einrichtung (einmalig)
 
