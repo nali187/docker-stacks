@@ -39,7 +39,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 6 | Abnahme Ziel 3: 2–3 Tage Vergleich alt/neu | offen |
 | 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboards „thermische Energie aktuell (TimescaleDB)“ (1:1) und „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
 | 8 | Alten `telegraf` abschalten (influxdb3/explorer bereits entfernt 2026-12-03), danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
-| 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`) | später |
+| 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | in Arbeit |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)
 - COP je Temperatur-Bin als Σ Wärme / Σ Strom statt Mittelwert der Minuten-COPs
@@ -106,3 +106,27 @@ Nachbau-Regeln (bewusst wie Flux, Kandidaten für spätere Optimierung):
 - Abweichungen: Tagesgrenzen überall Europe/Vienna (Flux teils UTC: Starts/Betriebszeit);
   Balken 30 d / 1 Jahr als eine Abfrage statt sechs (gleiches Bild, Summe identisch).
 - Solar-Panels (UVR1611) bleiben leer, bis die CMI in telegraf-haus aktiv ist.
+
+## Ziel 4: Import der InfluxDB2-Historie
+
+Skripte in `timescaledb/migration/`, InfluxDB2 wird nur gelesen.
+
+Bestand laut `inventar_influx2.py` (Dez 2026): KNV und TA ab 2024-11, Shelly 2024-12 bis 2026-07,
+Fronius ab 2025-03. Intervall durchgehend 10 s (TA 30 s), keine Monatslücken. Später ergänzte
+Felder (Gradminuten, Sperrbereich, Kollektor_1_VL_vor_WT, Ladepumpe_Speicher) sind davor NULL.
+Die TA-Nebenreihe mit Tag `host` (Nov 2024, ein Punkt alle 4 h) wird ignoriert.
+
+| Schritt | Befehl (`import_influx2.py …`) | Ergebnis |
+|---|---|---|
+| 1 | `probe [YYYY-MM-DD]` | liest einen Tag je Quelle, schreibt nichts |
+| 2 | `import` | Rohdaten tageweise bis zur Grenze (erster Zeitpunkt von telegraf-haus) |
+| 3 | `pruefen` | Punkte je Feld und Monat gegen `~/inventar_influx2.csv` |
+| 4 | `aggregate` | calc-Aggregate für die ganze Historie neu rechnen |
+| 5 | `vergleich_tag.py 400` | Tageswerte alt/neu für die ganze Historie |
+| 6 | `nachtrag uvr1611` | nach Abschalten des alten telegraf: Lücke bis CMI in telegraf-haus |
+
+Grenze und Fortschritt je Quelle stehen in `public.import_influx2_stand` (im selben Commit wie die Daten).
+Ein Tag wird vor dem Schreiben gelöscht und neu geschrieben, Wiederholen ist sicher.
+Nicht übernommen: die 2026-12 gestrichenen WP-Register (energiezaehler_be6, istleistung, sollwert_eev,
+stromaufnahme_komponenten, verdichterfuehler_bt29), Symo-TmpCab, der Calc-Bucket (wird neu gerechnet).
+Fronius: Rohwert × 10^SF wie der Starlark-Prozessor, |SF| > 10 → NULL.
