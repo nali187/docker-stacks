@@ -205,9 +205,15 @@ else
     inflx bucket list --org-id "$org_id" --json \
       | python3 -c 'import json,sys; [print(b["name"]) for b in json.load(sys.stdin) if not b["name"].startswith("_")]' \
       | while read -r bucket; do
-          newest="$(inflx query --org-id "$org_id" --raw \
-            "from(bucket: \"$bucket\") |> range(start: -3d) |> group() |> last() |> keep(columns: [\"_time\"])" \
-            2>/dev/null | grep -oE '20[0-9]{2}-[0-9-]+T[0-9:.]+Z' | sort | tail -1 || true)"
+          # last() je Serie, dann nur _time behalten: so stoeren gemischte
+          # Feldtypen (float/int/string) beim Zusammenfassen nicht
+          out="$(inflx query --org-id "$org_id" --raw \
+            "from(bucket: \"$bucket\") |> range(start: -3d) |> last() |> keep(columns: [\"_time\"]) |> group() |> sort(columns: [\"_time\"], desc: true) |> limit(n: 1)" \
+            2>&1 || true)"
+          newest="$(grep -oE '20[0-9]{2}-[0-9-]+T[0-9:.]+Z' <<<"$out" | sort | tail -1 || true)"
+          if [[ -z "$newest" ]] && grep -qi 'error' <<<"$out"; then
+            newest="Abfragefehler: $(grep -i -m1 'error' <<<"$out" | cut -c1-120)"
+          fi
           printf '  %-30s juengster Punkt (3 Tage): %s\n' "$bucket" "${newest:-keiner}"
         done
   done < <(python3 -c 'import json,sys; [print(o["id"]+"\t"+o["name"]) for o in json.load(sys.stdin)]' <<<"$orgs_json")
