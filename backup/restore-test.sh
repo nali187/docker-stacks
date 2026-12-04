@@ -49,8 +49,14 @@ log()  { printf '\n=== %s\n' "$*"; }
 warn() { printf '!!! %s\n' "$*"; problems=$((problems + 1)); }
 
 cleanup() {
+  local rc=$?
   docker rm -f -v "$TS_C" "$IN_C" >/dev/null 2>&1 || true
   rm -rf "$TMP"
+  # Optional: eigener Check auf healthchecks.io (Periode 31 Tage)
+  if [[ -n "${HC_URL_RESTORETEST:-}" ]]; then
+    local suffix=""; (( rc == 0 )) || suffix="/fail"
+    curl -fsS -m 15 --retry 3 -o /dev/null "$HC_URL_RESTORETEST$suffix" || true
+  fi
 }
 trap cleanup EXIT
 
