@@ -331,6 +331,11 @@ def cmd_import(namen, nachtrag=False):
             state[jid] = s
             speichere_grenze(jid, neu)
             lauf(j, von, datetime.fromisoformat(neu), state, jid)
+            # Aggregate fuer den nachgetragenen Zeitraum neu rechnen (liegt meist ausserhalb der Policy-Fenster)
+            ende = datetime.fromisoformat(neu).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+            psql("".join(f"CALL refresh_continuous_aggregate('{c}', '{von.isoformat()}', '{ende.isoformat()}');\n"
+                         for c in CAGGS))
+            log(f"{jid}: calc-Aggregate {von:%Y-%m-%d} bis {ende:%Y-%m-%d} neu gerechnet")
             continue
         if "grenze" not in s:
             g = erster_neuer(j) or datetime.now(UTC).replace(microsecond=0).isoformat()

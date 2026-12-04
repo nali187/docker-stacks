@@ -38,7 +38,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 5 | Continuous Aggregates Stufe A+B, Kompression/Aufbewahrung (`timescaledb/sql/10_calc.sql`), Vergleich `timescaledb/vergleich_influx2.py` – Abfragen: `docs/calc-abfragen.md` | im Repo |
 | 6 | Abnahme Ziel 3: Vergleich alt/neu (`vergleich_tag.py`) | erledigt 2026-12-04 (über die ganze Historie, siehe Ziel 4) |
 | 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboards „thermische Energie aktuell (TimescaleDB)“ (1:1) und „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
-| 8 | Alten `telegraf` abschalten (influxdb3/explorer bereits entfernt 2026-12-03), danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
+| 8 | Alten `telegraf` stoppen (nicht löschen), CMI in telegraf-haus aktiv (`10_uvr1611.conf`, 60 s), Lücke mit `import_influx2.py nachtrag uvr1611` schließen. Rückweg: Stack `telegraf` starten, vorher `10_uvr1611.conf` → `.aus` | in Arbeit 2026-12-04 |
 | 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | Import erledigt 2026-12-04, Nachtrag uvr1611 nach Schritt 8 offen |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)
@@ -139,4 +139,4 @@ Auffällig sind nur 3 Tage:
 - 30.11.2024: Calc fehlt, weil es der erste Tag ist.
 - 10.03.2025 und 16.03.2025: alter Heizwert um 22 bzw. 18 kWh höher, Strom gleich. Ursache offen, vermutlich doppelte Calc-Punkte.
 
-Offen für die Optimierung: Plausibilitätsfilter für die Außentemperatur. Ein Wert von −537 °C erzeugt einen eigenen COP-Bin.
+Plausibilität Außentemperatur (−537 °C in der Historie): neue Werte filtert `telegraf-haus/telegraf.d/91_processor_plausibilitaet.conf` (−40…+50 °C), die Historie bereinigt `timescaledb/sql/20_plausibilitaet_at.sql` einmalig.
