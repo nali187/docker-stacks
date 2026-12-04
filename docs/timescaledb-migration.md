@@ -36,10 +36,10 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 3 | `timescaledb/verify.sh` | im Repo |
 | 4 | Deploy + verify (Paul) | erledigt 2026-12-03 |
 | 5 | Continuous Aggregates Stufe A+B, Kompression/Aufbewahrung (`timescaledb/sql/10_calc.sql`), Vergleich `timescaledb/vergleich_influx2.py` – Abfragen: `docs/calc-abfragen.md` | im Repo |
-| 6 | Abnahme Ziel 3: 2–3 Tage Vergleich alt/neu | offen |
+| 6 | Abnahme Ziel 3: Vergleich alt/neu (`vergleich_tag.py`) | erledigt 2026-12-04 (über die ganze Historie, siehe Ziel 4) |
 | 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboards „thermische Energie aktuell (TimescaleDB)“ (1:1) und „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
 | 8 | Alten `telegraf` abschalten (influxdb3/explorer bereits entfernt 2026-12-03), danach CMI in telegraf-haus aktivieren (`10_uvr1611.conf.aus` → `.conf`, 60 s – CMI erlaubt nur 1 Abfrage/min) | offen |
-| 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | in Arbeit |
+| 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | Import erledigt 2026-12-04, Nachtrag uvr1611 nach Schritt 8 offen |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)
 - COP je Temperatur-Bin als Σ Wärme / Σ Strom statt Mittelwert der Minuten-COPs
@@ -123,7 +123,7 @@ Die TA-Nebenreihe mit Tag `host` (Nov 2024, ein Punkt alle 4 h) wird ignoriert.
 | 2 | `import` | Rohdaten tageweise bis zur Grenze (erster Zeitpunkt von telegraf-haus) |
 | 3 | `pruefen` | Punkte je Feld und Monat gegen `~/inventar_influx2.csv` |
 | 4 | `aggregate` | calc-Aggregate für die ganze Historie neu rechnen |
-| 5 | `vergleich_tag.py 400` | Tageswerte alt/neu für die ganze Historie |
+| 5 | `vergleich_tag.py 734` | Tageswerte alt/neu für die ganze Historie |
 | 6 | `nachtrag uvr1611` | nach Abschalten des alten telegraf: Lücke bis CMI in telegraf-haus |
 
 Grenze und Fortschritt je Quelle stehen in `public.import_influx2_stand` (im selben Commit wie die Daten).
@@ -131,3 +131,12 @@ Ein Tag wird vor dem Schreiben gelöscht und neu geschrieben, Wiederholen ist si
 Nicht übernommen: die 2026-12 gestrichenen WP-Register (energiezaehler_be6, istleistung, sollwert_eev,
 stromaufnahme_komponenten, verdichterfuehler_bt29), Symo-TmpCab, der Calc-Bucket (wird neu gerechnet).
 Fronius: Rohwert × 10^SF wie der Starlark-Prozessor, |SF| > 10 → NULL.
+
+Ergebnis 2026-12-04 (30.11.2024–03.12.2026, 734 Tage, alte Flux-Tasks gegen neues SQL aus denselben Rohdaten):
+Summen Heizen +0,1 %, WW 0,0 %, Enteisen −0,2 %, Strom +0,2 %, Starts und Betriebsstunden exakt gleich.
+COP je Außentemperatur in allen Bins mit vielen Minuten innerhalb ±0,6 %. Ausnahme ist +10 °C mit −2,3 %, vermutlich wegen derselben zwei Tage.
+Auffällig sind nur 3 Tage:
+- 30.11.2024: Calc fehlt, weil es der erste Tag ist.
+- 10.03.2025 und 16.03.2025: alter Heizwert um 22 bzw. 18 kWh höher, Strom gleich. Ursache offen, vermutlich doppelte Calc-Punkte.
+
+Offen für die Optimierung: Plausibilitätsfilter für die Außentemperatur. Ein Wert von −537 °C erzeugt einen eigenen COP-Bin.
