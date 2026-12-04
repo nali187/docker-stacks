@@ -15,6 +15,7 @@ Aufruf auf dem Pi:
     python3 ~/docker-stacks/timescaledb/vergleich_tag.py [tage]       # Default 1 = gestern
 """
 import csv
+from collections import defaultdict
 import io
 import json
 import os
@@ -56,7 +57,7 @@ def flux(q):
         headers={"Authorization": f"Token {TOKEN}", "Content-Type": "application/json",
                  "Accept": "application/csv"}, method="POST")
     try:
-        raw = urllib.request.urlopen(req, timeout=120).read().decode()
+        raw = urllib.request.urlopen(req, timeout=1800).read().decode()
     except Exception as e:
         sys.exit(f"InfluxDB-Abfrage fehlgeschlagen: {e}")
     return [r for r in csv.DictReader(io.StringIO(raw)) if r.get("result") != "result"]
@@ -93,14 +94,21 @@ from(bucket: "KNV")
     if d >= start.date():
         alt[(d, ZAEHLER[r["_field"]])] = float(r["_value"])
 
-cop_alt = {}
-for variante, feld_filter, bed, ausdruck in (
-        ("ohne", 'r._field == "WP Heizen" or r._field == "AT"', 'r["WP Heizen"] != 0', 'r["WP Heizen"]'),
-        ("mit", 'r._field == "WP Heizen" or r._field == "AT" or r._field == "WP Enteisen"',
-         'r["WP Heizen"] != 0 or r["WP Enteisen"] != 0', 'r["WP Heizen"] + r["WP Enteisen"]')):
-    for r in flux(f'''import "math"
+cop_alt, cop_sum = {}, defaultdict(lambda: [0.0, 0])
+abschnitte = []                 # 60-Tage-Abschnitte: Pivot ueber Jahre braucht in InfluxDB zu viel Speicher
+a0 = start
+while a0 < heute:
+    abschnitte.append((a0, min(a0 + timedelta(days=60), heute)))
+    a0 += timedelta(days=60)
+VARIANTEN = (
+    ("ohne", 'r._field == "WP Heizen" or r._field == "AT"', 'r["WP Heizen"] != 0', 'r["WP Heizen"]'),
+    ("mit", 'r._field == "WP Heizen" or r._field == "AT" or r._field == "WP Enteisen"',
+     'r["WP Heizen"] != 0 or r["WP Enteisen"] != 0', 'r["WP Heizen"] + r["WP Enteisen"]'))
+for variante, feld_filter, bed, ausdruck in VARIANTEN:
+    for c0, c1 in abschnitte:
+        for r in flux(f'''import "math"
 from(bucket: "Calc")
-  |> range(start: {iso(start)}, stop: {iso(heute)})
+  |> range(start: {iso(c0)}, stop: {iso(c1)})
   |> filter(fn: (r) => r._measurement == "WP COP 1m" or r._measurement == "Div 1m")
   |> filter(fn: (r) => r.Origin == "Task")
   |> filter(fn: (r) => {feld_filter})
@@ -109,9 +117,12 @@ from(bucket: "Calc")
   |> filter(fn: (r) => {bed})
   |> map(fn: (r) => ({{ temp_bin: math.floor(x: float(v: r.AT)), COP: {ausdruck} }}))
   |> group(columns: ["temp_bin"])
-  |> mean(column: "COP")'''):
-        if r.get("temp_bin") and r.get("COP"):
-            cop_alt[(variante, int(float(r["temp_bin"])))] = float(r["COP"])
+  |> reduce(identity: {{s: 0.0, n: 0}}, fn: (r, accumulator) => ({{s: accumulator.s + r.COP, n: accumulator.n + 1}}))'''):
+            if r.get("temp_bin") and r.get("n"):
+                k = (variante, int(float(r["temp_bin"])))
+                cop_sum[k][0] += float(r["s"])
+                cop_sum[k][1] += int(r["n"])
+cop_alt = {k: v[0] / v[1] for k, v in cop_sum.items() if v[1]}
 
 
 # ------------------------------------------------------------------ TimescaleDB
@@ -169,7 +180,45 @@ WOCHENTAG = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 tage = [(start + timedelta(days=i)).date() for i in range(TAGE)]
 spalten = list(ENERGIE.values()) + list(ZAEHLER.values())
 print(f"Tageswerte  alt (InfluxDB2) | neu (TimescaleDB) | Abweichung      Zeitraum {start:%d.%m.} – {heute - timedelta(days=1):%d.%m.%Y}\n")
-for d in tage:
+LANG = TAGE > 7
+if LANG:
+    monate = sorted({d.strftime("%Y-%m") for d in tage})
+    print("Monatssummen: Abweichung neu gegenueber alt (Starts/Betriebs-h = Summe der Tagesdifferenzen)")
+    print(f"   {'Monat':8s}" + "".join(f"{KURZ[c].replace(' kWh', ''):>11s}" for c in spalten))
+    summe = lambda quelle, c, mo=None: sum(quelle.get((d, c), 0) for d in tage if mo is None or d.strftime("%Y-%m") == mo)
+    for mo in monate:
+        print(f"   {mo:8s}" + "".join(f"{pct(summe(alt, c, mo), summe(neu, c, mo)):>11s}" for c in spalten))
+    print(f"\n   {'gesamt':8s}" + "".join(f"{pct(summe(alt, c), summe(neu, c)):>11s}" for c in spalten))
+    print(f"   {'alt':8s}" + "".join(f"{summe(alt, c):11.0f}" for c in spalten))
+    print(f"   {'neu':8s}" + "".join(f"{summe(neu, c):11.0f}" for c in spalten))
+    print()
+    grenzen = {c: 0.03 for c in ENERGIE.values()}
+    auff = []
+    for d in tage:
+        gruende = []
+        for c in spalten:
+            a, n = alt.get((d, c)), neu.get((d, c))
+            if a is None and n is None:
+                continue
+            if a is None or n is None:
+                if abs(a if a is not None else n) > 0.5:
+                    gruende.append(f"{KURZ[c]} {'alt fehlt' if a is None else 'neu fehlt'}")
+                continue
+            if c in grenzen:
+                if max(abs(a), abs(n)) > 1 and abs(n - a) > grenzen[c] * max(abs(a), 1):
+                    gruende.append(f"{KURZ[c]} {a:.1f}|{n:.1f}")
+            elif abs(n - a) > (1 if c == "zaehler_starts" else 0.2):
+                gruende.append(f"{KURZ[c]} {a:.1f}|{n:.1f}")
+        if gruende:
+            auff.append(f"   {WOCHENTAG[d.weekday()]} {d:%d.%m.%Y} ({minuten.get(d, 0)} min): " + ", ".join(gruende))
+    print(f"Auffaellige Tage (Energie > 3 %, Starts > 1, Betriebs-h > 0.2, ein Wert fehlt): {len(auff)} von {len(tage)}")
+    for z in auff[:40]:
+        print(z)
+    if len(auff) > 40:
+        print(f"   ... und {len(auff) - 40} weitere")
+    print()
+
+for d in ([] if LANG else tage):
     m = minuten.get(d, 0)
     hinweis = "" if m >= 1430 else f"   ACHTUNG: nur {m} von 1440 Minuten in TimescaleDB – Tag unvollstaendig"
     print(f"{WOCHENTAG[d.weekday()]} {d:%d.%m.}  ({m} min){hinweis}")
