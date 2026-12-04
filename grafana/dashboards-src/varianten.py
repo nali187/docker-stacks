@@ -1,0 +1,1230 @@
+#!/usr/bin/env python3
+"""
+Test-Dashboards fuer die Ueberarbeitung von "thermische Energie aktuell (TimescaleDB)".
+
+Erzeugt im Ordner "Haustechnik (TimescaleDB)" (Dateien test_*.json):
+  * "Test – Varianten je Panel"  : pro Thema eine (eingeklappte) Zeile,
+                                   Original links/oben, Varianten A/B/C daneben
+  * "Test – Übersicht" / "– Kältekreis" / "– Hydraulik" / "– Langzeit":
+                                   Probe-Aufteilung in mehrere Dashboards (mit Links)
+
+Das bestehende Dashboard bleibt unveraendert; Original-Panels werden aus
+../provisioning/dashboards/json/thermische_energie.json kopiert.
+
+Abgeleitete Kennzahlen stehen bewusst als SQL in den Panels (nicht in
+timescaledb/sql/10_calc.sql), solange der Altdaten-Import laeuft. Was sich
+bewaehrt, wandert spaeter in calc.*.
+
+Aufruf:  python3 grafana/dashboards-src/varianten.py
+"""
+import copy
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+JSON_DIR = HERE.parent / "provisioning/dashboards/json"
+ORIGINAL = json.loads((JSON_DIR / "thermische_energie.json").read_text(encoding="utf-8"))
+ORIG = {p["id"]: p for p in ORIGINAL["panels"]}
+
+DS = {"type": "grafana-postgresql-datasource", "uid": "timescaledb-home"}
+TZ = "Europe/Vienna"
+IV = "($__interval_ms * INTERVAL '1 millisecond')"
+
+# Waermeleistung je 10-s-Zeile in kW (wie calc.wp_1m)
+Q = "(volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))"
+LAEUFT = "verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0"
+# Notenteisung: Enteisungs-Index springt kurz vor dem Start um mehr als diesen Wert
+# (normal zaehlt er ueber Stunden langsam bis 10000 hoch)
+SPRUNG_SCHWELLE = 2000
+SPRUNG_FENSTER = "5 minutes"
+
+# Farben wie im Original
+C = {"heizen": "light-orange", "ww": "light-red", "enteisung": "light-blue", "standby": "text",
+     "k1_heizen": "super-light-green", "k1_ww": "yellow", "k2": "semi-dark-green", "at": "purple",
+     "heizraum": "purple", "vl": "red", "rl": "blue", "soll": "light-yellow"}
+
+
+# =========================================================================
+# Bausteine
+# =========================================================================
+def target(sql, ref="A", fmt="table"):
+    return {"refId": ref, "datasource": DS, "editorMode": "code", "format": fmt,
+            "rawQuery": True, "rawSql": sql.strip()}
+
+
+def ov(name, **props):
+    """Override fuer eine Serie: ov('X', color='red', unit='kwatt', axis='right', ...)."""
+    m = {"color": lambda v: ("color", {"mode": "fixed", "fixedColor": v}),
+         "unit": lambda v: ("unit", v),
+         "axis": lambda v: ("custom.axisPlacement", v),
+         "label": lambda v: ("custom.axisLabel", v),
+         "fill": lambda v: ("custom.fillOpacity", v),
+         "width": lambda v: ("custom.lineWidth", v),
+         "dash": lambda v: ("custom.lineStyle", {"fill": "dash", "dash": [10, 6]} if v else {"fill": "solid"}),
+         "draw": lambda v: ("custom.drawStyle", v),
+         "stack": lambda v: ("custom.stacking", {"mode": v, "group": "A"}),
+         "hidden": lambda v: ("custom.hideFrom", {"legend": False, "tooltip": False, "viz": v}),
+         "fillto": lambda v: ("custom.fillBelowTo", v),
+         "points": lambda v: ("custom.showPoints", v),
+         "decimals": lambda v: ("decimals", v),
+         "min": lambda v: ("min", v), "max": lambda v: ("max", v),
+         "name": lambda v: ("displayName", v),
+         "thresholds": lambda v: ("thresholds", {"mode": "absolute", "steps": v}),
+         "colormode": lambda v: ("color", {"mode": v}),
+         "interp": lambda v: ("custom.lineInterpolation", v),
+         "tstyle": lambda v: ("custom.thresholdsStyle", {"mode": v})}
+    return {"matcher": {"id": "byName", "options": name},
+            "properties": [dict(zip(("id", "value"), m[k](v))) for k, v in props.items()]}
+
+
+def steps(*pairs):
+    """steps('red', None, 'green', 2) -> Grafana-Schwellen."""
+    return [{"color": pairs[i], "value": pairs[i + 1]} for i in range(0, len(pairs), 2)]
+
+
+def ts(title, targets, unit="none", desc="", overrides=(), bars=False, stack=False, fill=None,
+       legend_calcs=("mean", "min", "max"), interval=None, time_from=None, decimals=None,
+       min_=None, max_=None, step_line=False, legend="table", thresholds=None, tstyle="off"):
+    custom = {"drawStyle": "bars" if bars else "line", "lineWidth": 1,
+              "fillOpacity": fill if fill is not None else (80 if bars else 0),
+              "showPoints": "never", "spanNulls": False, "lineInterpolation": "stepAfter" if step_line else "linear",
+              "barAlignment": 1 if bars else 0, "barWidthFactor": 0.8,
+              "stacking": {"mode": "normal" if stack else "none", "group": "A"},
+              "axisPlacement": "auto", "thresholdsStyle": {"mode": tstyle}}
+    d = {"unit": unit, "custom": custom, "color": {"mode": "palette-classic"}}
+    if decimals is not None:
+        d["decimals"] = decimals
+    if min_ is not None:
+        d["min"] = min_
+    if max_ is not None:
+        d["max"] = max_
+    if thresholds:
+        d["thresholds"] = {"mode": "absolute", "steps": thresholds}
+    p = {"type": "timeseries", "title": title, "description": desc, "datasource": DS,
+         "targets": targets, "fieldConfig": {"defaults": d, "overrides": list(overrides)},
+         "options": {"legend": {"displayMode": legend, "placement": "bottom", "showLegend": True,
+                                "calcs": list(legend_calcs)},
+                     "tooltip": {"mode": "multi", "sort": "none", "hideZeros": False}}}
+    if interval:
+        p["interval"] = interval
+    if time_from:
+        p["timeFrom"] = time_from
+    return p
+
+
+def stat(title, sql, unit="none", decimals=1, thresholds=None, desc="", color_mode="value"):
+    return {"type": "stat", "title": title, "description": desc, "datasource": DS,
+            "targets": [target(sql)],
+            "fieldConfig": {"defaults": {"unit": unit, "decimals": decimals, "color": {"mode": "thresholds"},
+                                         "thresholds": {"mode": "absolute",
+                                                        "steps": thresholds or steps("text", None)}},
+                            "overrides": []},
+            "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+                        "colorMode": color_mode, "graphMode": "none", "textMode": "value_and_name",
+                        "justifyMode": "center", "orientation": "auto", "wideLayout": True}}
+
+
+def text(title, md):
+    return {"type": "text", "title": title, "options": {"mode": "markdown", "content": md.strip()}}
+
+
+def timeline(title, targets, desc="", overrides=(), color=None, mappings=None, unit="none",
+             min_=None, max_=None, row_height=0.85, show_value="never", interval=None, time_from=None):
+    d = {"unit": unit, "custom": {"fillOpacity": 85, "lineWidth": 0},
+         "color": color or {"mode": "thresholds"}}
+    if mappings:
+        d["mappings"] = mappings
+    if min_ is not None:
+        d["min"] = min_
+    if max_ is not None:
+        d["max"] = max_
+    d["thresholds"] = {"mode": "absolute", "steps": steps("transparent", None)}
+    p = {"type": "state-timeline", "title": title, "description": desc, "datasource": DS, "targets": targets,
+         "fieldConfig": {"defaults": d, "overrides": list(overrides)},
+         "options": {"mergeValues": True, "showValue": show_value, "alignValue": "left", "rowHeight": row_height,
+                     "legend": {"showLegend": False, "displayMode": "list", "placement": "bottom"},
+                     "tooltip": {"mode": "multi", "sort": "none"}}}
+    if interval:
+        p["interval"] = interval
+    if time_from:
+        p["timeFrom"] = time_from
+    return p
+
+
+def xy(title, sql, xunit, yunit, desc="", overrides=(), time_from=None, ymin=None):
+    d = {"unit": yunit, "color": {"mode": "palette-classic"},
+         "custom": {"show": "points", "pointSize": {"fixed": 4}, "pointShape": "circle", "pointStrokeWidth": 0,
+                    "fillOpacity": 60, "axisPlacement": "auto", "lineWidth": 1, "lineStyle": {"fill": "solid"},
+                    "hideFrom": {"legend": False, "tooltip": False, "viz": False}}}
+    if ymin is not None:
+        d["min"] = ymin
+    p = {"type": "xychart", "title": title, "description": desc, "datasource": DS, "targets": [target(sql)],
+         "fieldConfig": {"defaults": d, "overrides": list(overrides)},
+         "options": {"mapping": "auto", "series": [{}],
+                     "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom", "calcs": []},
+                     "tooltip": {"mode": "single", "sort": "none"}}}
+    p["fieldConfig"]["overrides"].insert(0, {"matcher": {"id": "byIndex", "options": 0},
+                                             "properties": [{"id": "unit", "value": xunit}]})
+    if time_from:
+        p["timeFrom"] = time_from
+    return p
+
+
+def barchart(title, sql, xfield, unit="none", desc="", overrides=(), stacking="none", decimals=None,
+             time_from=None, thresholds=None, legend_right=False):
+    d = {"unit": unit, "color": {"mode": "palette-classic"},
+         "custom": {"fillOpacity": 85, "lineWidth": 0, "axisPlacement": "auto", "axisCenteredZero": False}}
+    if decimals is not None:
+        d["decimals"] = decimals
+    if thresholds:
+        d["thresholds"] = {"mode": "absolute", "steps": thresholds}
+    p = {"type": "barchart", "title": title, "description": desc, "datasource": DS, "targets": [target(sql)],
+         "fieldConfig": {"defaults": d, "overrides": list(overrides)},
+         "options": {"xField": xfield, "orientation": "vertical", "stacking": stacking, "groupWidth": 0.75,
+                     "barWidth": 0.9, "showValue": "never", "xTickLabelRotation": 0, "xTickLabelSpacing": 0,
+                     "legend": {"displayMode": "table" if legend_right else "list",
+                                "placement": "right" if legend_right else "bottom", "showLegend": True,
+                                "calcs": ["sum"] if legend_right else []},
+                     "tooltip": {"mode": "multi", "sort": "none"}}}
+    if time_from:
+        p["timeFrom"] = time_from
+    return p
+
+
+def table(title, sql, overrides=(), desc="", time_from=None):
+    p = {"type": "table", "title": title, "description": desc, "datasource": DS, "targets": [target(sql)],
+         "fieldConfig": {"defaults": {"custom": {"align": "auto", "cellOptions": {"type": "auto"}}},
+                         "overrides": list(overrides)},
+         "options": {"showHeader": True, "cellHeight": "sm", "footer": {"show": False}}}
+    if time_from:
+        p["timeFrom"] = time_from
+    return p
+
+
+def original(pid, title_suffix=""):
+    p = copy.deepcopy(ORIG[pid])
+    p["title"] = "Original: " + p["title"] + title_suffix
+    p.pop("gridPos", None)
+    return p
+
+
+# =========================================================================
+# SQL-Bausteine
+# =========================================================================
+def tage(sql_inner, cols, unit="day"):
+    """Luecken auffuellen: generate_series ueber Zeitraum, LEFT JOIN Tageswerte."""
+    return (f"SELECT g.p AS time, {cols}\n"
+            f"FROM generate_series(time_bucket(INTERVAL '1 {unit}', $__timeFrom()::timestamptz, '{TZ}'),\n"
+            f"                     $__timeTo()::timestamptz, INTERVAL '1 {unit}', '{TZ}') AS g(p)\n"
+            f"LEFT JOIN (\n{sql_inner}\n) d ON d.p = g.p\nORDER BY 1")
+
+
+def enteisungen(von="$__timeFrom()::timestamptz", bis="$__timeTo()::timestamptz"):
+    """Enteisungs-Ereignisse aus raw.wp: Start, Ende, Typ (normal/Notenteisung), Kennwerte."""
+    return f"""
+WITH starts AS (
+  SELECT time AS start
+  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher
+        FROM raw.wp
+        WHERE time BETWEEN {von} - INTERVAL '1 hour' AND {bis}) x
+  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= {von}
+), ev AS (
+  SELECT s.start,
+         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,
+         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw
+  FROM starts s
+  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w
+                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'
+                        AND coalesce(w.enteisung, 0) = 0) e
+  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,
+                             max(enteisung_index) AS idx_max
+                      FROM raw.wp w
+                      WHERE w.time BETWEEN s.start - INTERVAL '{SPRUNG_FENSTER}' AND s.start) j
+  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg({Q}) AS waerme_kw, avg(stromaufnahme) AS strom_kw
+                      FROM raw.wp w
+                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m
+)
+SELECT ev.*,
+       CASE WHEN idx_hub > {SPRUNG_SCHWELLE} THEN 'Notenteisung' ELSE 'normal' END AS typ,
+       extract(epoch FROM ende - start) / 60.0 AS dauer_min
+FROM ev"""
+
+
+ANNOTATIONS = [
+    {"name": "Enteisung", "iconColor": "rgba(138, 184, 255, 0.5)", "typ": "normal"},
+    {"name": "Notenteisung", "iconColor": "red", "typ": "Notenteisung"},
+]
+
+
+def annotations(enable=True):
+    out = [{"builtIn": 1, "datasource": {"type": "grafana", "uid": "-- Grafana --"}, "enable": True,
+            "hide": True, "iconColor": "rgba(0, 211, 255, 1)", "name": "Annotations & Alerts",
+            "type": "dashboard"}]
+    for a in ANNOTATIONS:
+        sql = (f"SELECT start AS time, ende AS timeend,\n"
+               f"  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index-Sprung ' || round(idx_hub::numeric) || ')' AS text,\n"
+               f"  typ AS tags\nFROM ({enteisungen()}) e\nWHERE typ = '{a['typ']}'")
+        out.append({"name": a["name"], "datasource": DS, "enable": enable, "hide": False,
+                    "iconColor": a["iconColor"], "target": target(sql, ref="Anno")})
+    return out
+
+
+# =========================================================================
+# Panels: Energieverbrauch
+# =========================================================================
+STROM_MODI = f"""
+  avg(CASE WHEN coalesce(enteisung, 0) = 0 AND verdichterfrequenz > 0 AND prio = 30 THEN stromaufnahme ELSE 0 END) AS "Heizen",
+  avg(CASE WHEN coalesce(enteisung, 0) = 0 AND verdichterfrequenz > 0 AND prio = 20 THEN stromaufnahme ELSE 0 END) AS "Warmwasser",
+  avg(CASE WHEN coalesce(enteisung, 0) = 1 THEN stromaufnahme ELSE 0 END) AS "Enteisung",
+  avg(CASE WHEN coalesce(enteisung, 0) = 0 AND NOT (verdichterfrequenz > 0 AND prio IN (20, 30))
+           THEN stromaufnahme ELSE 0 END) AS "Standby/sonst\""""
+
+STROM_OV = [ov("Heizen", color=C["heizen"]), ov("Warmwasser", color=C["ww"]),
+            ov("Enteisung", color=C["enteisung"]), ov("Standby/sonst", color="#808080")]
+
+
+def strom_a():
+    return ts("A: Stromleistung WP nach Betriebsart + Heizraum gesamt", [
+        target(f"SELECT time_bucket({IV}, time) AS time,{STROM_MODI}\n"
+               f"FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"),
+        target(f"SELECT time_bucket({IV}, bucket) AS time, avg(heizraum_kw) AS \"Heizraum gesamt (Shelly)\"\n"
+               f"FROM calc.heizraum_1m WHERE $__timeFilter(bucket) GROUP BY 1 ORDER BY 1", ref="B")],
+        unit="kwatt", stack=True, fill=60, interval="1m",
+        overrides=STROM_OV + [ov("Heizraum gesamt (Shelly)", color=C["heizraum"], stack="none", fill=0, width=2)],
+        desc="Gestapelte Flächen = Stromaufnahme der WP (Reg. 2305) je Betriebsart. Lila Linie = ganzer Heizraum "
+             "(Shelly, inkl. Pumpen). Der Abstand zwischen Fläche und Linie sind Pumpen & Nebenverbraucher.")
+
+
+def strom_b():
+    inner = (f"  SELECT time_bucket(INTERVAL '1 hour', time) AS p,{STROM_MODI}\n"
+             f"  FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1")
+    return ts("B: Stromverbrauch je Stunde (kWh) nach Betriebsart", [
+        target(f"SELECT p AS time, \"Heizen\", \"Warmwasser\", \"Enteisung\", \"Standby/sonst\"\nFROM (\n{inner}\n) s ORDER BY 1"),
+        target("SELECT bucket AS time, heizraum_kwh AS \"Heizraum gesamt (Shelly)\"\n"
+               "FROM calc.v_wp_1h WHERE $__timeFilter(bucket) ORDER BY 1", ref="B")],
+        unit="kwatth", bars=True, stack=True, legend_calcs=("sum",), decimals=2,
+        overrides=STROM_OV + [ov("Heizraum gesamt (Shelly)", color=C["heizraum"], stack="none", draw="line",
+                                 fill=0, width=2, points="always")],
+        desc="Stundenmittel der Leistung = kWh je Stunde. Summe in der Legende = Tagesverbrauch je Betriebsart.")
+
+
+# =========================================================================
+# Panels: Kaeltekreis
+# =========================================================================
+def kk_ueberhitzung():
+    return ts("A: Überhitzung & Expansionsventil", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Überhitzung BT17 − BP8",
+  avg(ueberhitzung_eev) FILTER (WHERE {LAEUFT})                    AS "Überhitzung (Nibe)",
+  avg(ueberhitzung_ref_eev) FILTER (WHERE {LAEUFT})                AS "Sollwert EEV",
+  avg(oeffnung_eev) FILTER (WHERE {LAEUFT})                        AS "EEV-Öffnung"
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
+        unit="kelvin", decimals=1, interval="30s",
+        overrides=[ov("Sollwert EEV", color="green", dash=True, width=2),
+                   ov("Überhitzung BT17 − BP8", color="orange", width=2),
+                   ov("Überhitzung (Nibe)", color="light-orange"),
+                   ov("EEV-Öffnung", unit="percent", axis="right", color="#8F8F8F", fill=10, min=0, max=100)],
+        desc="Nur bei laufendem Verdichter, ohne Enteisung. Überhitzung = Sauggas BT17 − Verdampfungstemperatur "
+             "(BP8 Taupunkt). Gute Regelung: Ist pendelt eng um den Sollwert. Dauerhaft zu hohe Überhitzung bei "
+             "weit offenem Ventil = Hinweis auf Kältemittelmangel.")
+
+
+def kk_kennzahlen():
+    return ts("B: Unterkühlung, Verdampfer-ΔT, Temperaturhub", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE {LAEUFT}) AS "Unterkühlung BP9 − BT15",
+  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Verdampfer-ΔT BT28 − BP8",
+  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE {LAEUFT})     AS "Heißgas-Überhitzung BT14 − BP9",
+  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Temperaturhub BP9 − BP8"
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
+        unit="kelvin", decimals=1, interval="30s",
+        overrides=[ov("Unterkühlung BP9 − BT15", color="yellow", width=2),
+                   ov("Verdampfer-ΔT BT28 − BP8", color="blue", width=2),
+                   ov("Heißgas-Überhitzung BT14 − BP9", color="red"),
+                   ov("Temperaturhub BP9 − BP8", color="purple", axis="right", dash=True)],
+        desc="Unterkühlung (Kondensationstemp. − Flüssigkeitsleitung): zweiter Indikator für die Füllmenge, "
+             "über Monate stabil = gut. Verdampfer-ΔT (Außenluft − Verdampfung): steigt bei gleicher Frequenz, "
+             "wenn der Verdampfer vereist. Temperaturhub (rechts): bestimmt den theoretisch möglichen COP.")
+
+
+def kk_guetegrad():
+    return ts("C: Gütegrad = COP ÷ Carnot-COP", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  sum({Q}) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)
+    / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)
+    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))
+             FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)                  AS "Gütegrad",
+  sum({Q}) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)
+    / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0) AS "COP",
+  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))
+    FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)                               AS "Carnot-COP"
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
+        unit="percentunit", decimals=2, interval="1m", min_=0, max_=1,
+        overrides=[ov("Gütegrad", color="green", width=2, fill=15),
+                   ov("COP", unit="none", axis="right", color=C["heizen"], min=0, max=12),
+                   ov("Carnot-COP", unit="none", axis="right", color="#8F8F8F", dash=True, min=0, max=12)],
+        desc="Carnot-COP = T_Kond / (T_Kond − T_Verd) aus den Taupunkten BP9/BP8 (Kelvin). Der COP hängt stark "
+             "von Außen- und Vorlauftemperatur ab, der Gütegrad kaum: Er zeigt, wie gut die Maschine selbst "
+             "arbeitet. Fällt er über Monate bei vergleichbaren Bedingungen, ist das ein Verschleiß-/Füllmengen-"
+             "Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung.")
+
+
+def kk_verdichter():
+    return ts("Verdichter, Lüfter, Inverter", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  avg(verdichterfrequenz)      AS "Frequenz Ist",
+  avg(verdichterfrequenz_soll) AS "Frequenz Soll",
+  avg(hz_cap_regler)           AS "Hz-Cap Regler",
+  avg(ventilator_upm)          AS "Lüfter",
+  avg(temp_inverter)           AS "Inverter-Temp."
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
+        unit="hertz", interval="30s",
+        overrides=[ov("Frequenz Ist", color="semi-dark-purple", width=2), ov("Frequenz Soll", color="purple", dash=True),
+                   ov("Hz-Cap Regler", color="#8F8F8F", dash=True),
+                   ov("Lüfter", unit="rotrpm", axis="right", color="light-blue"),
+                   ov("Inverter-Temp.", unit="celsius", axis="right", color="orange")])
+
+
+# =========================================================================
+# Panels: Enteisung
+# =========================================================================
+def ent_index():
+    return ts("A: Enteisungs-Index mit Schwelle 10 000 + Enteisungsphasen", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  max(enteisung_index)        AS "Enteisungs-Index",
+  max(enteisung) * 12000      AS "Enteisung aktiv",
+  avg(aussenluft_bt28)        AS "Außenluft BT28",
+  avg(verdampfer_bt16)        AS "Verdampfer BT16"
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
+        unit="none", decimals=0, interval="30s", min_=0, max_=12000, tstyle="dashed",
+        thresholds=steps("transparent", None, "red", 10000),
+        overrides=[ov("Enteisungs-Index", color="blue", width=2, interp="stepAfter"),
+                   ov("Enteisung aktiv", color=C["enteisung"], fill=35, width=0, interp="stepAfter",
+                      tstyle="off"),
+                   ov("Außenluft BT28", unit="celsius", axis="right", color=C["at"], tstyle="off", decimals=1,
+                      min=-25, max=25),
+                   ov("Verdampfer BT16", unit="celsius", axis="right", color="light-purple", tstyle="off",
+                      decimals=1, min=-25, max=25)],
+        desc="Normal steigt der Index bei laufendem Verdichter langsam bis 10 000 (rote Linie), dann folgt die "
+             "Enteisung (hellblaue Fläche) und der Index fällt auf 0. Eine Notenteisung erkennt man am senkrechten "
+             f"Sprung über 10 000. Zusätzlich markiert die Annotation „Notenteisung“ (rot) automatisch jeden Start, "
+             f"vor dem der Index in {SPRUNG_FENSTER.replace('minutes', 'min')} um mehr als {SPRUNG_SCHWELLE} gesprungen ist.")
+
+
+def ent_liste():
+    return table("B: Enteisungen als Liste", f"""
+SELECT start AS "Start", typ AS "Typ", dauer_min AS "Dauer",
+       idx_hub AS "Index-Sprung vor Start", at AS "Außentemp.",
+       waerme_kw * dauer_min / 60.0 AS "Wärme entzogen", strom_kw * dauer_min / 60.0 AS "Strom"
+FROM ({enteisungen()}) e
+ORDER BY start DESC""", overrides=[
+        ov("Typ", **{}) | {"properties": [
+            {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "basic"}},
+            {"id": "mappings", "value": [{"type": "value", "options": {
+                "Notenteisung": {"color": "red", "index": 0}, "normal": {"color": "transparent", "index": 1}}}]}]},
+        ov("Dauer", unit="m", decimals=1), ov("Index-Sprung vor Start", decimals=0),
+        ov("Außentemp.", unit="celsius", decimals=1), ov("Wärme entzogen", unit="kwatth", decimals=2),
+        ov("Strom", unit="kwatth", decimals=2), ov("Start", unit="dateTimeAsLocal")],
+        desc=f"Typ „Notenteisung“ = Index ist in den {SPRUNG_FENSTER.replace('minutes', 'min')} vor dem Start um mehr als "
+             f"{SPRUNG_SCHWELLE} gesprungen. Wärme entzogen = negative Wärme aus dem Heizkreis während der Enteisung.")
+
+
+def ent_tage(time_from="30d"):
+    inner = (f"  SELECT time_bucket(INTERVAL '1 day', start, '{TZ}') AS p,\n"
+             f"         count(*) FILTER (WHERE typ = 'normal')       AS n_normal,\n"
+             f"         count(*) FILTER (WHERE typ = 'Notenteisung') AS n_not,\n"
+             f"         sum(dauer_min)                               AS dauer,\n"
+             f"         avg(at)                                      AS at\n"
+             f"  FROM ({enteisungen()}) e GROUP BY 1")
+    return ts(f"C: Enteisungen je Tag ({time_from})", [target(tage(inner,
+        'coalesce(n_normal, 0) AS "normal", coalesce(n_not, 0) AS "Notenteisung", '
+        'dauer AS "Dauer gesamt", at AS "Außentemp. (Ø während Enteisung)"'))],
+        unit="none", bars=True, stack=True, decimals=0, legend_calcs=("sum",), time_from=time_from,
+        overrides=[ov("normal", color=C["enteisung"]), ov("Notenteisung", color="red"),
+                   ov("Dauer gesamt", unit="m", axis="right", draw="line", stack="none", fill=0,
+                      color="#8F8F8F", points="always"),
+                   ov("Außentemp. (Ø während Enteisung)", unit="celsius", axis="right", draw="line",
+                      stack="none", fill=0, color=C["at"], hidden=True)])
+
+
+# =========================================================================
+# Panels: Heizkreise
+# =========================================================================
+def hk(kreis, name):
+    return ts(f"A: Heizkreis {name} – Soll/Ist, Spreizung, Mischer", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  avg(ber_vorlauf)          AS "Vorlauf Soll",
+  avg(vorlauf)              AS "Vorlauf Ist",
+  avg(ruecklauf)            AS "Rücklauf",
+  avg(vorlauf - ruecklauf)  AS "Spreizung",
+  avg(mischer_signal)       AS "Mischer"
+FROM raw.heizkreis WHERE $__timeFilter(time) AND kreis = '{kreis}' GROUP BY 1 ORDER BY 1""")],
+        unit="celsius", decimals=1, interval="1m",
+        overrides=[ov("Vorlauf Soll", color=C["soll"], dash=True, width=2),
+                   ov("Vorlauf Ist", color=C["vl"], width=2, fillto="Vorlauf Soll", fill=25),
+                   ov("Rücklauf", color=C["rl"]),
+                   ov("Spreizung", unit="kelvin", axis="right", color="green", fill=10, min=0),
+                   ov("Mischer", unit="none", axis="right", color="#8F8F8F", width=1, hidden=True)],
+        desc="Rote Fläche zwischen Ist und Soll = Regelabweichung. Spreizung (rechts) = Vorlauf − Rücklauf; "
+             "klein bei hohem Durchfluss. Mischer-Stellsignal ist ausgeblendet (Klick in der Legende zeigt es).")
+
+
+def heizkurve(time_from="7d"):
+    return xy(f"B: Tatsächliche Heizkurve ({time_from}, 15-min-Mittel)", f"""
+SELECT avg(w.aussentemp_bt1)                                     AS "Außentemperatur",
+       avg(h.vorlauf) FILTER (WHERE h.kreis = '2')               AS "FBH Vorlauf Ist",
+       avg(h.ber_vorlauf) FILTER (WHERE h.kreis = '2')           AS "FBH Soll",
+       avg(h.vorlauf) FILTER (WHERE h.kreis = '3')               AS "Radiatoren Vorlauf Ist",
+       avg(h.ber_vorlauf) FILTER (WHERE h.kreis = '3')           AS "Radiatoren Soll"
+FROM raw.heizkreis h
+JOIN raw.wp w ON w.time = h.time
+WHERE $__timeFilter(h.time) AND $__timeFilter(w.time)
+GROUP BY time_bucket(INTERVAL '15 minutes', h.time)
+HAVING avg(w.aussentemp_bt1) IS NOT NULL""", "celsius", "celsius", time_from=time_from,
+        overrides=[ov("FBH Vorlauf Ist", color="orange"), ov("FBH Soll", color="light-yellow"),
+                   ov("Radiatoren Vorlauf Ist", color="red"), ov("Radiatoren Soll", color="#FFB3B8")],
+        desc="Jeder Punkt = 15 Minuten. x = Außentemperatur, y = Vorlauf. Liegt die Ist-Wolke über/unter der "
+             "Soll-Linie, weicht der Kreis systematisch von der Heizkurve ab.")
+
+
+# =========================================================================
+# Panels: Puffer / FlexMaster / Solar (UVR1611)
+# =========================================================================
+def schichtung():
+    return timeline("A: Schichtung Puffer & FlexMaster (Farbe = Temperatur)", [
+        target(f"""
+SELECT time_bucket(INTERVAL '10 minutes', time) AS time,
+  round(avg(flexmaster_oben)::numeric, 0)  AS "Flex oben",
+  round(avg(flexmaster_mitte)::numeric, 0) AS "Flex mitte",
+  round(avg(flexmaster_unten)::numeric, 0) AS "Flex unten",
+  round(avg(puffer_oben)::numeric, 0)      AS "Puffer oben",
+  round(avg(puffer_mitte)::numeric, 0)     AS "Puffer mitte",
+  round(avg(puffer_unten)::numeric, 0)     AS "Puffer unten"
+FROM raw.uvr1611 WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"""),
+        target(f"""
+SELECT time_bucket(INTERVAL '10 minutes', time) AS time, round(avg(ww_bt6)::numeric, 0) AS "Warmwasser BT6"
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""", ref="B")],
+        unit="celsius", color={"mode": "continuous-BlYlRd"}, min_=20, max_=65, show_value="auto",
+        desc="Jede Zeile ein Fühler, Farbe von blau (20 °C) bis rot (65 °C), 10-min-Mittel auf 1 °C gerundet. "
+             "Man sieht, wann sich die Schichtung auflöst und wo Solar bzw. WP einspeisen.")
+
+
+AN_AUS = [{"type": "value", "options": {"0": {"text": "aus", "color": "transparent", "index": 0},
+                                        "1": {"text": "an", "color": "green", "index": 1}}},
+          {"type": "range", "options": {"from": 0.5, "to": 1000, "result": {"text": "an", "color": "green", "index": 2}}}]
+
+
+def pumpen():
+    return timeline("B: Pumpen & Ventile", [target("""
+SELECT time,
+  pumpe_solar_1_digital        AS "Pumpe Solar 1 (A01)",
+  ladepumpe_speicher_digital   AS "Pumpe Solar 1 nach WT (A07)",
+  pumpe_solar_2_digital        AS "Pumpe Solar 2 (A02)",
+  ladepumpe_flexmaster_digital AS "Ladepumpe FlexMaster (A06)",
+  ventil_flexmaster_mitte      AS "Ventil Flex Mitte (A08)",
+  ventil_flexmaster_oben       AS "Ventil Flex Oben (A09)"
+FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY 1"""),
+        target(f"""
+SELECT time_bucket(INTERVAL '1 minute', time) AS time,
+  CASE WHEN max(verdichterfrequenz) > 0 THEN 1 ELSE 0 END AS "WP Verdichter",
+  CASE WHEN max(prio) = 20 THEN 1 ELSE 0 END              AS "WP Warmwasser",
+  max(coalesce(enteisung, 0))                              AS "WP Enteisung"
+FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""", ref="B")],
+        mappings=AN_AUS, row_height=0.8,
+        overrides=[{"matcher": {"id": "byName", "options": "WP Enteisung"},
+                    "properties": [{"id": "mappings", "value": [{"type": "value", "options": {
+                        "0": {"text": "aus", "color": "transparent", "index": 0},
+                        "1": {"text": "Enteisung", "color": "light-blue", "index": 1}}}]}]}],
+        desc="Grün = an. Unten zum Vergleich der Verdichter der Wärmepumpe.")
+
+
+def puffer_flex():
+    return ts("B: Ladung Puffer → FlexMaster", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  avg(puffer_flexmaster_vl) AS "Puffer→Flex VL",
+  avg(puffer_flexmaster_rl) AS "Puffer→Flex RL",
+  avg(puffer_oben)          AS "Puffer oben",
+  avg(flexmaster_mitte)     AS "Flex mitte",
+  avg(flexmaster_oben)      AS "Flex oben"
+FROM raw.uvr1611 WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"""),
+        target(f"""
+SELECT time_bucket({IV}, bucket) AS time,
+  avg(a_k1_heizen_kw) AS "Ladeleistung → Flex mitte",
+  avg(a_k1_ww_kw)     AS "Ladeleistung → Flex oben"
+FROM calc.solar_1m WHERE $__timeFilter(bucket) GROUP BY 1 ORDER BY 1""", ref="B")],
+        unit="celsius", decimals=1, interval="1m",
+        overrides=[ov("Puffer→Flex VL", color="red"), ov("Puffer→Flex RL", color="blue"),
+                   ov("Puffer oben", color="light-red", dash=True), ov("Flex mitte", color="light-blue", dash=True),
+                   ov("Flex oben", color="orange", dash=True),
+                   ov("Ladeleistung → Flex mitte", unit="kwatt", axis="right", color=C["k1_heizen"], fill=40,
+                      stack="normal", width=0),
+                   ov("Ladeleistung → Flex oben", unit="kwatt", axis="right", color=C["k1_ww"], fill=40,
+                      stack="normal", width=0)])
+
+
+def solar_kombi():
+    return ts("A: Solarfelder 1 + 2 gegen ihren Speicher", [target(f"""
+SELECT time_bucket({IV}, time) AS time,
+  avg(kollektor_1)                    AS "Kollektor 1 (Dach)",
+  avg(kollektor_1_vl_nach_wt)         AS "K1 VL nach WT",
+  avg(puffer_unten)                   AS "Puffer unten (Bezug K1)",
+  avg(kollektor_2)                    AS "Kollektor 2 (Carport)",
+  avg(flexmaster_unten)               AS "Flex unten (Bezug K2)"
+FROM raw.uvr1611 WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"""),
+        target(f"""
+SELECT time_bucket({IV}, bucket) AS time,
+  avg(coalesce(a_k1_heizen_kw, 0) + coalesce(a_k1_ww_kw, 0)) AS "Leistung Puffer→Flex (K1)",
+  avg(a_k2_kw)                                               AS "Leistung K2"
+FROM calc.solar_1m WHERE $__timeFilter(bucket) GROUP BY 1 ORDER BY 1""", ref="B")],
+        unit="celsius", decimals=1, interval="1m",
+        overrides=[ov("Kollektor 1 (Dach)", color="orange", width=2), ov("K1 VL nach WT", color="light-red"),
+                   ov("Puffer unten (Bezug K1)", color="orange", dash=True),
+                   ov("Kollektor 2 (Carport)", color="green", width=2),
+                   ov("Flex unten (Bezug K2)", color="green", dash=True),
+                   ov("Leistung Puffer→Flex (K1)", unit="kwatt", axis="right", color=C["k1_heizen"], fill=30, width=0),
+                   ov("Leistung K2", unit="kwatt", axis="right", color=C["k2"], fill=30, width=0)],
+        desc="Volle Linie = Kollektor, gestrichelt = Speicherfühler, gegen den die Regelung vergleicht. "
+             "Abstand Kollektor − Speicher = Antrieb für die Solarpumpe. Achtung: Für Feld 1 gibt es keinen "
+             "eigenen Volumenstrom; die Leistung K1 ist die Ladung Puffer → FlexMaster (wie im alten Task 1.2).")
+
+
+# =========================================================================
+# Panels: COP
+# =========================================================================
+COP_SUMMEN = """
+    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,
+    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,
+    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,
+    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,
+    sum(strom_kw) / 60.0                                                    AS s_alles"""
+COP_DESC = ("COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). "
+            "COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet "
+            "(Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.")
+COP_OV = [ov("ohne Enteisung", color="green"), ov("mit Enteisung", color="semi-dark-green")]
+
+
+def cop_tage(time_from="30d"):
+    inner = (f"  SELECT time_bucket(INTERVAL '1 day', bucket, '{TZ}') AS p, avg(at_bt1) AS at,{COP_SUMMEN}\n"
+             f"  FROM calc.wp_1m WHERE $__timeFilter(bucket) GROUP BY 1")
+    return ts(f"A: COP je Tag ohne/mit Enteisung ({time_from})", [target(tage(inner,
+        'w_ohne / nullif(s_ohne, 0) AS "ohne Enteisung", w_mit / nullif(s_mit, 0) AS "mit Enteisung", '
+        'at AS "Außentemp. Ø"'))],
+        unit="none", decimals=2, bars=True, fill=85, legend_calcs=("mean", "min", "max"), time_from=time_from,
+        min_=0, overrides=COP_OV + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
+                                         color=C["at"], width=2, points="always", decimals=1)],
+        desc=COP_DESC + " Lila = Tagesmittel Außentemperatur (rechte Achse).")
+
+
+def cop_streu(time_from="1y"):
+    return xy(f"B: Tages-COP über Außentemperatur ({time_from}, 1 Punkt = 1 Tag)", f"""
+SELECT avg(at_bt1) AS "Außentemp. Ø",
+       (sum(b_heizen_kw + b_ww_kw) / nullif(sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0), 0))
+         AS "ohne Enteisung",
+       (sum(b_heizen_kw + b_ww_kw + b_enteisung_kw)
+         / nullif(sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0), 0)) AS "mit Enteisung"
+FROM calc.wp_1m
+WHERE $__timeFilter(bucket)
+GROUP BY time_bucket(INTERVAL '1 day', bucket, '{TZ}')
+HAVING sum(anteil_verdichter) >= 60""", "celsius", "none", time_from=time_from, ymin=0, overrides=COP_OV,
+        desc="Die Wolke ist die Leistungskurve der Anlage. Über die Jahre verglichen zeigt sie, ob die WP bei "
+             "gleicher Außentemperatur schlechter wird. Nur Tage mit ≥ 1 h Verdichterlaufzeit.")
+
+
+def cop_bins(time_from=None, title_suffix=""):
+    return barchart("C: COP je Außentemperatur, ohne/mit Enteisung" + title_suffix, f"""
+SELECT floor(at_bt1)::int::text || ' °C' AS "Außentemperatur",
+       sum(b_heizen_kw + b_ww_kw) / nullif(sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0), 0)
+         AS "ohne Enteisung",
+       sum(b_heizen_kw + b_ww_kw + b_enteisung_kw)
+         / nullif(sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0), 0) AS "mit Enteisung",
+       sum(anteil_verdichter) / 60.0 AS "Laufzeit"
+FROM calc.wp_1m
+WHERE $__timeFilter(bucket) AND at_bt1 IS NOT NULL
+GROUP BY floor(at_bt1)
+HAVING sum(anteil_verdichter) >= 30
+ORDER BY floor(at_bt1)""", "Außentemperatur", unit="none", decimals=2, time_from=time_from,
+        overrides=COP_OV + [ov("Laufzeit", unit="h", axis="right", color="#8F8F8F", fill=20, decimals=1)],
+        desc=COP_DESC + " Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar "
+             "der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.")
+
+
+def cop_stats():
+    sql = (f"SELECT w_ohne / nullif(s_ohne, 0) AS \"COP ohne Enteisung\", w_mit / nullif(s_mit, 0) AS \"COP mit Enteisung\",\n"
+           f"       w_mit / nullif(s_alles, 0) AS \"Arbeitszahl WP inkl. Standby\"\n"
+           f"FROM (SELECT{COP_SUMMEN}\n  FROM calc.wp_1m WHERE $__timeFilter(bucket)) s")
+    p = stat("Arbeitszahlen im gewählten Zeitraum", sql, decimals=2,
+             thresholds=steps("red", None, "orange", 2.5, "green", 3.5), desc=COP_DESC)
+    return p
+
+
+# =========================================================================
+# Panels: Tages-/Monatsleistung WP + Solar
+# =========================================================================
+def leistung_perioden(unit, time_from, title):
+    wp = (f"    SELECT time_bucket(INTERVAL '1 {unit}', bucket, '{TZ}') AS p,\n"
+          f"           sum(b_heizen_kwh) AS heizen, sum(b_ww_kwh) AS ww, sum(b_enteisung_kwh) AS ent,\n"
+          f"           sum(strom_kwh) AS strom, avg(at_bt1) AS at\n"
+          f"    FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1")
+    so = (f"    SELECT time_bucket(INTERVAL '1 {unit}', bucket, '{TZ}') AS p,\n"
+          f"           sum(a_k1_heizen_kwh) AS k1h, sum(a_k1_ww_kwh) AS k1w, sum(a_k2_kwh) AS k2\n"
+          f"    FROM calc.solar_1h WHERE $__timeFilter(bucket) GROUP BY 1")
+    inner = f"  SELECT w.p, w.heizen, w.ww, w.ent, w.strom, w.at, s.k1h, s.k1w, s.k2\n  FROM (\n{wp}\n  ) w\n  FULL JOIN (\n{so}\n  ) s USING (p)"
+    inner = inner.replace("SELECT w.p,", "SELECT coalesce(w.p, s.p) AS p,")
+    cols = ('coalesce(heizen, 0) AS "WP Heizen", coalesce(ww, 0) AS "WP Warmwasser", coalesce(k1h, 0) AS "Solar K1 Heizen", '
+            'coalesce(k1w, 0) AS "Solar K1 WW", coalesce(k2, 0) AS "Solar K2", coalesce(ent, 0) AS "WP Enteisung", '
+            'strom AS "Strom WP", at AS "Außentemp. Ø"')
+    return ts(title, [target(tage(inner, cols, unit))], unit="kwatth", bars=True, stack=True, decimals=0,
+              legend_calcs=("sum", "mean"), time_from=time_from,
+              overrides=[ov("WP Heizen", color=C["heizen"]), ov("WP Warmwasser", color=C["ww"]),
+                         ov("Solar K1 Heizen", color=C["k1_heizen"]), ov("Solar K1 WW", color=C["k1_ww"]),
+                         ov("Solar K2", color=C["k2"]), ov("WP Enteisung", color=C["enteisung"]),
+                         ov("Strom WP", draw="line", stack="none", fill=0, color="#8F8F8F", width=2,
+                            points="always", dash=True),
+                         ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", stack="none", fill=0,
+                            color=C["at"], width=2, decimals=1)],
+              desc="Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ "
+                   "und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP "
+                   "sichtbar macht. Lila = mittlere Außentemperatur (rechts).")
+
+
+# =========================================================================
+# Panel: Schema (Canvas) Kaeltekreis + Hydraulik
+# =========================================================================
+class Canvas:
+    def __init__(self):
+        self.el = []
+        self.n = 0
+        self.fields = {}          # feldname -> (unit, decimals, thresholds)
+
+    def _add(self, typ, x, y, w, h, config=None, bg=None, border=None, radius=0):
+        self.n += 1
+        e = {"type": typ, "name": f"E{self.n}", "constraint": {"horizontal": "left", "vertical": "top"},
+             "placement": {"left": x, "top": y, "width": w, "height": h},
+             "config": config or {}, "connections": [], "links": [],
+             "background": {"color": {"fixed": bg or "transparent"}},
+             "border": {"color": {"fixed": border or "transparent"}, "width": 1 if border else 0,
+                        "radius": radius}}
+        self.el.append(e)
+        return e
+
+    def box(self, x, y, w, h, label, bg, border="#8F8F8F", size=13, radius=6, valign="top"):
+        return self._add("rectangle", x, y, w, h, bg=bg, border=border, radius=radius, config={
+            "text": {"fixed": label, "mode": "fixed"}, "align": "center", "valign": valign,
+            "color": {"fixed": "text"}, "size": size})
+
+    def oval(self, x, y, w, h, label, bg, size=13):
+        return self._add("ellipse", x, y, w, h, bg=bg, border="#8F8F8F", config={
+            "text": {"fixed": label, "mode": "fixed"}, "align": "center", "valign": "middle",
+            "color": {"fixed": "text"}, "size": size})
+
+    def label(self, x, y, txt, w=130, size=11, align="left", color="#A0A0A0"):
+        return self._add("text", x, y, w, 16, config={
+            "text": {"fixed": txt, "mode": "fixed"}, "align": align, "valign": "middle",
+            "color": {"fixed": color}, "size": size})
+
+    def value(self, x, y, field, w=90, size=15, align="left", colored=False):
+        return self._add("metric-value", x, y, w, 22, config={
+            "text": {"field": field, "fixed": "", "mode": "field"}, "align": align, "valign": "middle",
+            "color": {"field": field, "fixed": "text"} if colored else {"fixed": "text"}, "size": size})
+
+    def kv(self, x, y, txt, field, w=130, colored=False, size=15):
+        """Beschriftung + Wert darunter."""
+        self.label(x, y, txt, w=w)
+        self.value(x, y + 15, field, w=w, size=size, colored=colored)
+
+    def hpipe(self, x1, x2, y, color, t=5):
+        self._add("rectangle", min(x1, x2), y - t // 2, abs(x2 - x1), t, bg=color)
+
+    def vpipe(self, x, y1, y2, color, t=5):
+        self._add("rectangle", x - t // 2, min(y1, y2), t, abs(y2 - y1), bg=color)
+
+    def arrow(self, x, y, d, color):
+        self._add("text", x - 8, y - 9, 16, 18, config={
+            "text": {"fixed": {"r": "▶", "l": "◀", "u": "▲", "d": "▼"}[d], "mode": "fixed"},
+            "align": "center", "valign": "middle", "color": {"fixed": color}, "size": 13})
+
+
+HEISS, FLUESSIG, SAUG, ZWEIPH = "#E02F44", "#FF9830", "#5794F2", "#8AB8FF"
+VL, RL, GLYKOL = "#F2495C", "#3274D9", "#73BFB8"
+
+
+def schema_canvas(hydraulik=True):
+    c = Canvas()
+    # ------------------------------------------------ Kaeltekreis (links)
+    c.label(20, 4, "KÄLTEKREIS (Ø der letzten 60 s im gewählten Zeitraum)", w=420, size=12, color="text")
+    # Verdampfer
+    c.box(30, 110, 80, 390, "Verdampfer", "rgba(87,148,242,0.15)")
+    c.kv(30, 200, "Verdampfer BT16", "Verdampfer BT16", w=80, size=14)
+    c.kv(30, 250, "Außenluft BT28", "Außenluft BT28", w=80, size=14)
+    c.kv(30, 300, "Lüfter", "Lüfter", w=80, size=14)
+    c.kv(30, 350, "Enteisungs-Index", "Enteisungs-Index", w=80, size=14)
+    c.kv(30, 400, "Enteisung", "Enteisung", w=80, size=14, colored=True)
+    # Verdichter
+    c.oval(285, 40, 110, 90, "Verdichter", "rgba(184,119,217,0.2)")
+    c.kv(400, 40, "Frequenz", "Frequenz Ist", w=90)
+    c.kv(400, 80, "Inverter", "Inverter-Temp.", w=90)
+    # Kondensator
+    c.box(560, 110, 80, 390, "Konden-\nsator", "rgba(242,73,92,0.15)")
+    # EEV
+    c.box(300, 555, 80, 50, "EEV", "rgba(255,152,48,0.2)", valign="middle")
+    c.kv(390, 560, "Öffnung", "EEV-Öffnung", w=80)
+    # Leitungen: Sauggas Verdampfer oben -> Verdichter
+    c.vpipe(70, 85, 110, SAUG); c.hpipe(70, 285, 85, SAUG); c.arrow(200, 85, "r", SAUG)
+    c.kv(110, 45, "Sauggas BT17", "Sauggas BT17", w=90)
+    c.kv(200, 45, "Niederdruck BP8", "Niederdruck BP8", w=90)
+    # Heissgas Verdichter -> Kondensator oben
+    c.hpipe(395, 600, 85, HEISS); c.vpipe(600, 85, 110, HEISS); c.arrow(520, 85, "r", HEISS)
+    c.kv(500, 40, "Heißgas BT14", "Heißgas BT14", w=100)
+    # Fluessigkeit Kondensator unten -> EEV
+    c.vpipe(600, 500, 580, FLUESSIG); c.hpipe(380, 600, 580, FLUESSIG); c.arrow(480, 580, "l", FLUESSIG)
+    c.kv(480, 595, "Flüssigkeit BT15", "Flüssigkeit BT15", w=110)
+    # nach EEV (2-phasig) -> Verdampfer unten
+    c.hpipe(70, 300, 580, ZWEIPH); c.vpipe(70, 500, 580, ZWEIPH); c.arrow(180, 580, "l", ZWEIPH)
+    c.kv(120, 595, "Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", w=170)
+    # Kennzahlen in der Mitte
+    c.box(135, 150, 400, 385, "Kennzahlen", "rgba(128,128,128,0.08)", border="#555555", size=12)
+    kz = [("Überhitzung (Soll)", "Überhitzung", "Überhitzung Soll"),
+          ("Unterkühlung", "Unterkühlung", None),
+          ("Verdampfer-ΔT (BT28 − BP8)", "Verdampfer-ΔT", None),
+          ("Heißgas-Überhitzung", "Heißgas-Überhitzung", None),
+          ("Kondensation BP9 / Hub", "Kondensation BP9", "Temperaturhub"),
+          ("COP aktuell / Carnot", "COP", "Carnot-COP"),
+          ("Gütegrad", "Gütegrad", None),
+          ("Wärme / Strom", "Wärmeleistung", "Stromaufnahme")]
+    for i, (lab, f1, f2) in enumerate(kz):
+        yy = 178 + i * 43
+        c.label(150, yy + 3, lab, w=200, size=12)
+        c.value(355, yy, f1, w=85, size=16, colored=f1 in ("Überhitzung", "Gütegrad", "Unterkühlung"))
+        if f2:
+            c.value(440, yy, f2, w=85, size=14)
+    if not hydraulik:
+        return c
+    # ------------------------------------------------ Wasserseite / Hydraulik (rechts)
+    c.label(690, 4, "HYDRAULIK", w=200, size=12, color="text")
+    # WP-Kreis Kondensator -> Hydrobox -> FlexMaster
+    c.hpipe(640, 1080, 170, VL); c.arrow(700, 170, "r", VL)
+    # Ruecklauf unter dem Puffer durch zum FlexMaster-Boden
+    c.hpipe(640, 860, 440, RL); c.vpipe(860, 440, 615, RL); c.hpipe(860, 1145, 615, RL)
+    c.vpipe(1145, 580, 615, RL); c.arrow(700, 440, "l", RL)
+    c.kv(650, 120, "Vorlauf BT12", "Vorlauf BT12", w=100)
+    c.kv(650, 450, "Rücklauf BT3", "Rücklauf BT3", w=100)
+    c.box(730, 230, 150, 150, "Hydrobox / Prio", "rgba(128,128,128,0.08)", border="#555555", size=12)
+    c.kv(745, 255, "Betriebsart", "Betriebsart", w=130, colored=True)
+    c.kv(745, 295, "Volumenstrom BF1", "Volumenstrom BF1", w=130)
+    c.kv(745, 335, "Ladepumpe GP12", "Ladepumpe GP12", w=130)
+    c.vpipe(805, 170, 230, VL); c.vpipe(805, 380, 440, RL)
+    # Puffer
+    c.box(905, 250, 120, 300, "Puffer 1000 l", "rgba(184,119,217,0.12)")
+    c.kv(915, 290, "oben (E04)", "Puffer oben", w=100)
+    c.kv(915, 380, "mitte (E05)", "Puffer mitte", w=100)
+    c.kv(915, 470, "unten (E06)", "Puffer unten", w=100)
+    # Solar 1 -> WT -> Puffer
+    c.box(890, 30, 150, 60, "Kollektorfeld 1 (Dach)", "rgba(255,152,48,0.15)", size=11)
+    c.value(905, 58, "Kollektor 1", w=120, size=16)
+    c.vpipe(930, 90, 250, GLYKOL); c.vpipe(990, 90, 250, VL)
+    c.kv(1000, 92, "VL nach WT", "K1 VL nach WT", w=80, size=13)
+    c.kv(1000, 128, "Pumpe Solar 1", "Pumpe Solar 1", w=80, size=13, colored=True)
+    # Puffer -> FlexMaster (Ladepumpe, Ventile)
+    c.hpipe(1025, 1080, 290, VL); c.hpipe(1025, 1080, 520, RL)
+    c.kv(1030, 530, "Ladepumpe A06", "Ladepumpe FlexMaster", w=80, size=13, colored=True)
+    # FlexMaster
+    c.box(1080, 120, 130, 460, "FlexMaster 800 l", "rgba(242,73,92,0.10)")
+    c.kv(1090, 150, "Warmwasser BT6", "Warmwasser BT6", w=110)
+    c.kv(1090, 200, "oben (E10)", "Flex oben", w=110)
+    c.kv(1090, 300, "mitte (E11)", "Flex mitte", w=110)
+    c.kv(1090, 400, "ext. Vorlauf BT25", "ext. Vorlauf BT25", w=110)
+    c.kv(1090, 500, "unten (E14)", "Flex unten", w=110)
+    # Solar 2 -> FlexMaster unten
+    c.box(1100, 30, 150, 60, "Kollektorfeld 2 (Carport)", "rgba(115,191,105,0.15)", size=11)
+    c.value(1115, 58, "Kollektor 2", w=120, size=16)
+    c.vpipe(1235, 90, 560, GLYKOL); c.hpipe(1210, 1235, 560, GLYKOL)
+    c.kv(1245, 520, "Pumpe Solar 2", "Pumpe Solar 2", w=90, size=13, colored=True)
+    # Heizkreise
+    for i, (name, kreis) in enumerate((("FBH (KS2)", "2"), ("Radiatoren (KS3)", "3"))):
+        y0 = 130 + i * 170
+        c.hpipe(1210, 1290, y0 + 40, VL); c.hpipe(1210, 1290, y0 + 110, RL)
+        c.box(1290, y0, 200, 150, name, "rgba(128,128,128,0.08)", border="#555555", size=12)
+        c.kv(1300, y0 + 22, "Vorlauf Ist", f"KS{kreis} Vorlauf", w=90)
+        c.kv(1395, y0 + 22, "Soll", f"KS{kreis} Soll", w=90)
+        c.kv(1300, y0 + 62, "Rücklauf", f"KS{kreis} Rücklauf", w=90)
+        c.kv(1395, y0 + 62, "Mischer", f"KS{kreis} Mischer", w=90)
+        c.kv(1300, y0 + 102, "Spreizung", f"KS{kreis} Spreizung", w=90)
+    c.label(1345, 475, "Außentemperatur BT1", w=150, size=11)
+    c.value(1345, 490, "Außentemperatur BT1", w=150, size=20)
+    return c
+
+
+def schema_panel(hydraulik=True):
+    c = schema_canvas(hydraulik)
+    last60 = ("FROM raw.wp WHERE $__timeFilter(time)\n"
+              "  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'")
+    wp = f"""
+SELECT
+  avg(verdampfer_bt16)  AS "Verdampfer BT16", avg(aussenluft_bt28) AS "Außenluft BT28",
+  avg(ventilator_upm)   AS "Lüfter", max(enteisung_index) AS "Enteisungs-Index",
+  max(coalesce(enteisung, 0)) AS "Enteisung",
+  avg(verdichterfrequenz) AS "Frequenz Ist", avg(temp_inverter) AS "Inverter-Temp.",
+  avg(oeffnung_eev) AS "EEV-Öffnung",
+  avg(sauggas_bt17) AS "Sauggas BT17", avg(niederdruck_bp8) AS "Niederdruck BP8",
+  avg(heissgas_bt14) AS "Heißgas BT14", avg(fluessigkeit_bt15) AS "Flüssigkeit BT15",
+  avg(niederdruck_bp8_dew) AS "Verdampfung BP8", avg(hochdruck_bp9_dew) AS "Kondensation BP9",
+  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Überhitzung",
+  avg(ueberhitzung_ref_eev) FILTER (WHERE {LAEUFT})               AS "Überhitzung Soll",
+  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE {LAEUFT}) AS "Unterkühlung",
+  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Verdampfer-ΔT",
+  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE {LAEUFT})     AS "Heißgas-Überhitzung",
+  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Temperaturhub",
+  sum({Q}) FILTER (WHERE {LAEUFT}) / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT}), 0) AS "COP",
+  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE {LAEUFT}) AS "Carnot-COP",
+  sum({Q}) FILTER (WHERE {LAEUFT}) / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT}), 0)
+    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE {LAEUFT}), 0) AS "Gütegrad",
+  avg({Q}) AS "Wärmeleistung", avg(stromaufnahme) AS "Stromaufnahme",
+  avg(vorlauf_bt12) AS "Vorlauf BT12", avg(ruecklauf_bt3) AS "Rücklauf BT3",
+  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0
+       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS "Betriebsart",
+  avg(volumenstrom_bf1) AS "Volumenstrom BF1", avg(ladepumpe_gp12) AS "Ladepumpe GP12",
+  avg(ww_bt6) AS "Warmwasser BT6", avg(ext_vorlauf_bt25) AS "ext. Vorlauf BT25",
+  avg(aussentemp_bt1) AS "Außentemperatur BT1"
+{last60}"""
+    hk = """
+SELECT
+  avg(vorlauf) FILTER (WHERE kreis = '2') AS "KS2 Vorlauf", avg(ber_vorlauf) FILTER (WHERE kreis = '2') AS "KS2 Soll",
+  avg(ruecklauf) FILTER (WHERE kreis = '2') AS "KS2 Rücklauf", avg(mischer_signal) FILTER (WHERE kreis = '2') AS "KS2 Mischer",
+  avg(vorlauf - ruecklauf) FILTER (WHERE kreis = '2') AS "KS2 Spreizung",
+  avg(vorlauf) FILTER (WHERE kreis = '3') AS "KS3 Vorlauf", avg(ber_vorlauf) FILTER (WHERE kreis = '3') AS "KS3 Soll",
+  avg(ruecklauf) FILTER (WHERE kreis = '3') AS "KS3 Rücklauf", avg(mischer_signal) FILTER (WHERE kreis = '3') AS "KS3 Mischer",
+  avg(vorlauf - ruecklauf) FILTER (WHERE kreis = '3') AS "KS3 Spreizung"
+FROM raw.heizkreis WHERE $__timeFilter(time)
+  AND time > (SELECT max(time) FROM raw.heizkreis WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"""
+    uvr = """
+SELECT puffer_oben AS "Puffer oben", puffer_mitte AS "Puffer mitte", puffer_unten AS "Puffer unten",
+  kollektor_1 AS "Kollektor 1", kollektor_1_vl_nach_wt AS "K1 VL nach WT", pumpe_solar_1_digital AS "Pumpe Solar 1",
+  ladepumpe_flexmaster_digital AS "Ladepumpe FlexMaster",
+  flexmaster_oben AS "Flex oben", flexmaster_mitte AS "Flex mitte", flexmaster_unten AS "Flex unten",
+  kollektor_2 AS "Kollektor 2", pumpe_solar_2_digital AS "Pumpe Solar 2"
+FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
+    targets = [target(wp)]
+    if hydraulik:
+        targets += [target(hk, ref="B"), target(uvr, ref="C")]
+
+    temps = ["Verdampfer BT16", "Außenluft BT28", "Inverter-Temp.", "Sauggas BT17", "Heißgas BT14",
+             "Flüssigkeit BT15", "Verdampfung BP8", "Kondensation BP9", "Vorlauf BT12", "Rücklauf BT3",
+             "Warmwasser BT6", "ext. Vorlauf BT25", "Außentemperatur BT1", "Puffer oben", "Puffer mitte",
+             "Puffer unten", "Kollektor 1", "K1 VL nach WT", "Flex oben", "Flex mitte", "Flex unten", "Kollektor 2",
+             "KS2 Vorlauf", "KS2 Soll", "KS2 Rücklauf", "KS3 Vorlauf", "KS3 Soll", "KS3 Rücklauf"]
+    kelvin = ["Verdampfer-ΔT", "Heißgas-Überhitzung", "Temperaturhub", "Überhitzung Soll", "KS2 Spreizung",
+              "KS3 Spreizung"]
+    ovs = [ov(f, unit="celsius", decimals=1) for f in temps] + [ov(f, unit="kelvin", decimals=1) for f in kelvin]
+    an_aus = [{"type": "value", "options": {"0": {"text": "aus", "color": "#8F8F8F", "index": 0},
+                                            "1": {"text": "an", "color": "green", "index": 1}}}]
+    ovs += [
+        ov("Überhitzung", unit="kelvin", decimals=1, colormode="thresholds",
+           thresholds=steps("red", None, "orange", 2, "green", 3, "orange", 9, "red", 12)),
+        ov("Unterkühlung", unit="kelvin", decimals=1, colormode="thresholds",
+           thresholds=steps("orange", None, "green", 1.5, "orange", 10)),
+        ov("Gütegrad", unit="percentunit", decimals=0, colormode="thresholds",
+           thresholds=steps("red", None, "orange", 0.35, "green", 0.45)),
+        ov("COP", decimals=2), ov("Carnot-COP", decimals=1),
+        ov("Wärmeleistung", unit="kwatt", decimals=1), ov("Stromaufnahme", unit="kwatt", decimals=2),
+        ov("Frequenz Ist", unit="hertz", decimals=0), ov("Lüfter", unit="rotrpm", decimals=0),
+        ov("EEV-Öffnung", unit="percent", decimals=0), ov("Niederdruck BP8", unit="pressurebar", decimals=2),
+        ov("Enteisungs-Index", decimals=0), ov("Volumenstrom BF1", unit="l/min", decimals=1),
+        ov("Ladepumpe GP12", unit="percent", decimals=0),
+        ov("KS2 Mischer", decimals=0), ov("KS3 Mischer", decimals=0)]
+    for f in ("Pumpe Solar 1", "Pumpe Solar 2", "Ladepumpe FlexMaster"):
+        ovs.append({"matcher": {"id": "byName", "options": f}, "properties": [
+            {"id": "mappings", "value": an_aus}, {"id": "color", "value": {"mode": "thresholds"}}]})
+    ovs.append({"matcher": {"id": "byName", "options": "Enteisung"}, "properties": [
+        {"id": "mappings", "value": [{"type": "value", "options": {
+            "0": {"text": "nein", "color": "#8F8F8F", "index": 0}, "1": {"text": "AKTIV", "color": "light-blue", "index": 1}}}]},
+        {"id": "color", "value": {"mode": "thresholds"}}]})
+    ovs.append({"matcher": {"id": "byName", "options": "Betriebsart"}, "properties": [
+        {"id": "mappings", "value": [{"type": "value", "options": {
+            "0": {"text": "Verdichter aus", "color": "#8F8F8F", "index": 0},
+            "1": {"text": "Heizen", "color": "orange", "index": 1},
+            "2": {"text": "Warmwasser", "color": "red", "index": 2},
+            "3": {"text": "Enteisung", "color": "light-blue", "index": 3}}}]},
+        {"id": "color", "value": {"mode": "thresholds"}}]})
+    vorhanden = set(re.findall(r'AS "([^"]+)"', "\n".join(t["rawSql"] for t in targets)))
+    ovs = [o for o in ovs if o["matcher"]["options"] in vorhanden]
+    title = "A: Schema Kältekreis + Hydraulik" if hydraulik else "Schema Kältekreis"
+    return {"type": "canvas", "title": title, "datasource": DS, "targets": targets,
+            "description": "Werte = Mittel der letzten 60 s am Ende des gewählten Zeitraums (Solar: letzter "
+                           "Minutenwert). Für einen bestimmten Moment den Zeitraum so wählen, dass er dort endet. "
+                           "Kennzahlen nur bei laufendem Verdichter ohne Enteisung, sonst leer.",
+            "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "text"},
+                                         "thresholds": {"mode": "absolute", "steps": steps("text", None)}},
+                            "overrides": ovs},
+            "options": {"inlineEditing": False, "showAdvancedTypes": True, "panZoom": False,
+                        "zoomToContent": True, "infinitePan": False,
+                        "tooltip": {"mode": "single", "disableForOneClick": False},
+                        "root": {"type": "frame", "name": "root", "elements": c.el,
+                                 "background": {"color": {"fixed": "transparent"}},
+                                 "border": {"color": {"fixed": "transparent"}},
+                                 "constraint": {"horizontal": "left", "vertical": "top"}}}}
+
+
+# =========================================================================
+# Kacheln "Heute" fuer die Uebersicht
+# =========================================================================
+HEUTE = f"time_bucket(INTERVAL '1 day', now(), '{TZ}')"
+
+
+def kacheln_heute():
+    ent = (f"SELECT count(*) FILTER (WHERE typ = 'normal') AS \"normal\", "
+           f"count(*) FILTER (WHERE typ = 'Notenteisung') AS \"Not\"\n"
+           f"FROM ({enteisungen(HEUTE, 'now()')}) e")
+    out = [
+        stat("Wärme WP heute", f"SELECT b_heizen_kwh + b_ww_kwh + b_enteisung_kwh AS \"Wärme\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", "kwatth"),
+        stat("Strom WP heute", f"SELECT strom_kwh AS \"Strom\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", "kwatth"),
+        stat("COP heute (mit Enteisung)", f"""SELECT w_mit / nullif(s_mit, 0) AS "COP"
+FROM (SELECT{COP_SUMMEN}
+  FROM calc.wp_1m WHERE bucket >= {HEUTE}) s""", decimals=2,
+             thresholds=steps("red", None, "orange", 2.5, "green", 3.5), desc=COP_DESC),
+        stat("Arbeitszahl System heute", f"SELECT b_az_system AS \"AZ\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", decimals=2,
+             desc="Wärme WP ÷ Strom des ganzen Heizraums (Shelly, inkl. Pumpen)."),
+        stat("Solar heute", f"SELECT sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)) AS \"Solar\" "
+                            f"FROM calc.solar_1h WHERE bucket >= {HEUTE}", "kwatth"),
+        stat("Enteisungen heute", ent, decimals=0,
+             thresholds=steps("text", None), desc=f"Notenteisung = Index-Sprung > {SPRUNG_SCHWELLE} kurz vor dem Start."),
+        stat("Starts heute", f"SELECT starts AS \"Starts\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", decimals=0),
+        stat("Außentemperatur", "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp ORDER BY time DESC LIMIT 1", "celsius"),
+    ]
+    out[5]["fieldConfig"]["overrides"] = [ov("Not", colormode="thresholds", thresholds=steps("text", None, "red", 1))]
+    return out
+
+
+# =========================================================================
+# Layout
+# =========================================================================
+class Dash:
+    def __init__(self, uid, title, time_from, desc, tags=("timescaledb", "test"), refresh="1m", tz="browser"):
+        self.uid, self.title, self.time_from, self.desc = uid, title, time_from, desc
+        self.tags, self.refresh, self.tz = list(tags), refresh, tz
+        self.panels, self.y, self.x, self.rowh, self.id = [], 0, 0, 0, 0
+        self.cur_row = None
+        self.links = []
+        self.annotations = annotations(False)
+
+    def _id(self):
+        self.id += 1
+        return self.id
+
+    def row(self, title, collapsed=False):
+        self.newline()
+        r = {"type": "row", "id": self._id(), "title": title, "collapsed": collapsed,
+             "gridPos": {"h": 1, "w": 24, "x": 0, "y": self.y}, "panels": []}
+        self.panels.append(r)
+        self.cur_row = r if collapsed else None
+        self.y += 1
+
+    def add(self, p, w=24, h=9):
+        if self.x + w > 24:
+            self.newline()
+        p = dict(p)
+        p["id"] = self._id()
+        p["gridPos"] = {"h": h, "w": w, "x": self.x, "y": self.y}
+        (self.cur_row["panels"] if self.cur_row else self.panels).append(p)
+        self.x += w
+        self.rowh = max(self.rowh, h)
+        if self.x >= 24:
+            self.newline()
+        return p
+
+    def stack_right(self, left, left_wh, right):
+        """links ein hohes Panel, rechts mehrere Panels uebereinander: right = [(panel, h), ...]."""
+        self.newline()
+        y0 = self.y
+        self.add(left, w=left_wh[0], h=left_wh[1])
+        self.x, self.y = 0, y0
+        yy = y0
+        for q, h in right:
+            q = dict(q)
+            q["id"] = self._id()
+            q["gridPos"] = {"h": h, "w": 24 - left_wh[0], "x": left_wh[0], "y": yy}
+            self.panels.append(q)
+            yy += h
+        self.y, self.x, self.rowh = max(y0 + left_wh[1], yy), 0, 0
+
+    def newline(self):
+        if self.x:
+            self.y += self.rowh
+        self.x, self.rowh = 0, 0
+
+    def json(self):
+        self.newline()
+        return {"uid": self.uid, "title": self.title, "description": self.desc, "tags": self.tags,
+                "editable": True, "graphTooltip": 1, "timezone": self.tz, "refresh": self.refresh,
+                "time": {"from": self.time_from, "to": "now"}, "fiscalYearStartMonth": 0, "liveNow": False,
+                "timepicker": {}, "templating": {"list": []}, "links": self.links,
+                "annotations": {"list": self.annotations}, "schemaVersion": 41, "version": 1,
+                "panels": self.panels}
+
+
+def write(d, fname):
+    j = d.json()
+    (JSON_DIR / fname).write_text(json.dumps(j, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    n = sum(1 for p in j["panels"] if p["type"] != "row") + sum(len(p.get("panels", [])) for p in j["panels"])
+    print(f"{fname}: {n} Panels")
+
+
+# =========================================================================
+# Dashboard 1: Varianten je Panel
+# =========================================================================
+def varianten():
+    d = Dash("test-varianten", "Test – Varianten je Panel", "now/d",
+             "Original und Varianten je Thema nebeneinander. Generiert von grafana/dashboards-src/varianten.py.")
+    d.links = [{"title": "Test-Dashboards", "type": "dashboards", "tags": ["test"], "asDropdown": True,
+                "includeVars": False, "keepTime": True}]
+    d.annotations = annotations(False)
+    d.add(text("So bewerten", f"""
+**Original** = 1:1 aus dem bestehenden Dashboard, **A/B/C** = Varianten. Alle Zeilen sind eingeklappt, damit der Pi
+nur die geöffnete Zeile rechnet. Rückmeldung am einfachsten als *Thema: Variante + was fehlt/stört*,
+z. B. „Enteisung: A + C, B weg“.
+
+* Zeitraum oben gilt für alle Panels ohne eigenen Zeitraum (steht dann im Titel, z. B. „30d“).
+* Annotationen **Enteisung / Notenteisung** oben ein-/ausschaltbar (Notenteisung = Index-Sprung > {SPRUNG_SCHWELLE}
+  in den {SPRUNG_FENSTER.replace('minutes', 'min')} vor dem Start – bitte an einer echten Notenteisung prüfen).
+* Solar/Puffer bleiben leer, bis die CMI in telegraf-haus läuft. Langzeit-Panels füllen sich mit dem Altdaten-Import.
+"""), h=6)
+
+    d.row("1 · Energieverbrauch WP", collapsed=True)
+    d.add(original(45), w=24, h=7)
+    d.add(strom_a(), w=12, h=10)
+    d.add(strom_b(), w=12, h=10)
+
+    d.row("2 · Kältekreis (statt „Niederdruck BP8“ / „Sauggas − BP8 dew“)", collapsed=True)
+    d.add(original(44), w=12, h=8)
+    d.add(original(43), w=12, h=8)
+    d.add(kk_ueberhitzung(), w=12, h=10)
+    d.add(kk_kennzahlen(), w=12, h=10)
+    d.add(kk_guetegrad(), w=24, h=9)
+
+    d.row("3 · Enteisung", collapsed=True)
+    d.add(original(42), w=12, h=10)
+    d.add(ent_index(), w=12, h=10)
+    d.add(ent_liste(), w=12, h=10)
+    d.add(ent_tage(), w=12, h=10)
+
+    d.row("4 · Heizkreise FBH / Radiatoren", collapsed=True)
+    d.add(original(10), w=12, h=9)
+    d.add(original(11), w=12, h=9)
+    d.add(hk("2", "FBH"), w=12, h=9)
+    d.add(hk("3", "Radiatoren"), w=12, h=9)
+    d.add(heizkurve(), w=24, h=10)
+
+    d.row("5 · Puffer / FlexMaster", collapsed=True)
+    d.add(original(25), w=12, h=9)
+    d.add(original(9), w=12, h=9)
+    d.add(schichtung(), w=24, h=8)
+    d.add(puffer_flex(), w=12, h=9)
+    d.add(pumpen(), w=12, h=9)
+
+    d.row("6 · Solar", collapsed=True)
+    d.add(original(23), w=12, h=9)
+    d.add(original(24), w=12, h=9)
+    d.add(solar_kombi(), w=24, h=10)
+
+    d.row("7 · COP", collapsed=True)
+    d.add(original(4), w=12, h=8)
+    d.add(original(20), w=12, h=8)
+    d.add(cop_stats(), w=24, h=4)
+    d.add(cop_bins(), w=12, h=10)
+    d.add(cop_tage(), w=12, h=10)
+    d.add(cop_streu(), w=24, h=10)
+
+    d.row("8 · Leistung je Tag / Monat (WP + Solar)", collapsed=True)
+    d.add(original(30), w=12, h=10)
+    d.add(leistung_perioden("day", "30d", "A: Wärme je Tag nach Quelle (30d)"), w=12, h=10)
+    d.add(original(38), w=12, h=12)
+    d.add(leistung_perioden("month", "1y", "B: Wärme je Monat nach Quelle (1y)"), w=12, h=12)
+
+    d.row("9 · Schema", collapsed=True)
+    d.add(original(47), w=24, h=16)
+    d.add(schema_panel(True), w=24, h=22)
+
+    # Annotationen nur auf das Enteisungs-Panel A beziehen
+    ent_a = [p for r in d.panels if r["type"] == "row" for p in r["panels"] if p["title"].startswith("A: Enteisungs-Index")]
+    for a in d.annotations[1:]:
+        a["filter"] = {"exclude": False, "ids": [ent_a[0]["id"]]}
+        a["enable"] = True
+    return d
+
+
+# =========================================================================
+# Dashboards 2-5: Probe-Aufteilung
+# =========================================================================
+SPLIT_LINKS = [{"title": "Test-Aufteilung", "type": "dashboards", "tags": ["test-aufteilung"], "asDropdown": False,
+                "includeVars": False, "keepTime": True}]
+
+
+def split():
+    out = []
+    tags = ("timescaledb", "test", "test-aufteilung")
+
+    d = Dash("test-uebersicht", "Test – 1 Übersicht", "now/d",
+             "Probe-Aufteilung: Übersicht. Generiert von varianten.py.", tags=tags)
+    d.links = SPLIT_LINKS
+    for k in kacheln_heute():
+        d.add(k, w=3, h=4)
+    d.add(original(2, " (unverändert)"), w=24, h=13)
+    d.add(original(54, " (unverändert)"), w=24, h=14)
+    d.add(strom_a(), w=12, h=9)
+    d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=12, h=9)
+    out.append((d, "test_1_uebersicht.json"))
+
+    d = Dash("test-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
+             "Probe-Aufteilung: Kältekreis. Generiert von varianten.py.", tags=tags)
+    d.links = SPLIT_LINKS
+    d.annotations = annotations(True)
+    d.stack_right(schema_panel(False), (12, 17), [(kk_guetegrad(), 9), (kk_verdichter(), 8)])
+    d.add(kk_ueberhitzung(), w=12, h=9)
+    d.add(kk_kennzahlen(), w=12, h=9)
+    d.add(ent_index(), w=24, h=9)
+    d.add(ent_liste(), w=12, h=9)
+    d.add(ent_tage("14d"), w=12, h=9)
+    out.append((d, "test_2_kaeltekreis.json"))
+
+    d = Dash("test-hydraulik", "Test – 3 Hydraulik & Solar", "now/d",
+             "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.", tags=tags)
+    d.links = SPLIT_LINKS
+    d.add(schema_panel(True), w=24, h=22)
+    d.add(hk("2", "FBH"), w=12, h=9)
+    d.add(hk("3", "Radiatoren"), w=12, h=9)
+    d.add(schichtung(), w=24, h=8)
+    d.add(solar_kombi(), w=12, h=10)
+    d.add(pumpen(), w=12, h=10)
+    d.add(puffer_flex(), w=12, h=9)
+    d.add(heizkurve(), w=12, h=9)
+    out.append((d, "test_3_hydraulik.json"))
+
+    d = Dash("test-langzeit", "Test – 4 Langzeit", "now-30d",
+             "Probe-Aufteilung: Langzeit. Generiert von varianten.py.", tags=tags, refresh="")
+    d.links = SPLIT_LINKS
+    d.add(cop_stats(), w=24, h=4)
+    d.add(leistung_perioden("day", None, "Wärme je Tag nach Quelle"), w=24, h=11)
+    d.add(cop_tage(None), w=12, h=10)
+    d.add(cop_bins(), w=12, h=10)
+    d.add(cop_streu("1y"), w=12, h=10)
+    d.add(ent_tage(None), w=12, h=10)
+    d.add(leistung_perioden("month", "1y", "Wärme je Monat nach Quelle (1y)"), w=24, h=11)
+    d.add(original(40, " (Matrix, 1y)"), w=12, h=14)
+    d.add(original(39, " (Matrix, 1y)"), w=12, h=14)
+    out.append((d, "test_4_langzeit.json"))
+    return out
+
+
+def fix_titles(d):
+    """Titel ohne Zeitraum-Klammer, wenn time_from=None uebergeben wurde."""
+    for p in d.panels + [q for r in d.panels if r["type"] == "row" for q in r["panels"]]:
+        p["title"] = p.get("title", "").replace(" (None)", "")
+
+
+if __name__ == "__main__":
+    v = varianten()
+    fix_titles(v)
+    write(v, "test_varianten.json")
+    for dash, fname in split():
+        fix_titles(dash)
+        write(dash, fname)

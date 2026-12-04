@@ -96,6 +96,7 @@ Grafana lädt Änderungen binnen 60 s (kein Redeploy nötig – Portainer-Klon a
 |---|---|---|
 | thermische Energie aktuell (TimescaleDB) | `thermische_energie.py` | 1:1-Nachbau des Influx-Dashboards (Quelle: Export `thermische_energie_influx2.v2.json`) |
 | Wärmepumpe & Solar (TimescaleDB) | `wp_timescale.py` | Stufe-B-Kennzahlen (Partition, Offset, Arbeitszahl System) |
+| Test – Varianten je Panel, Test – 1…4 (Aufteilung) | `varianten.py` | Überarbeitung (Dez 2026): Original vs. Varianten A/B/C je Thema, Probe-Aufteilung Übersicht/Kältekreis/Hydraulik/Langzeit. Abgeleitete Kennzahlen (Überhitzung, Unterkühlung, Gütegrad, Enteisungs-Ereignisse mit Notenteisung = Index-Sprung > 2000 in 5 min) vorerst als SQL im Panel, nicht in `10_calc.sql` |
 
 Nachbau-Regeln (bewusst wie Flux, Kandidaten für spätere Optimierung):
 

@@ -1,0 +1,1569 @@
+{
+  "uid": "test-langzeit",
+  "title": "Test – 4 Langzeit",
+  "description": "Probe-Aufteilung: Langzeit. Generiert von varianten.py.",
+  "tags": [
+    "timescaledb",
+    "test",
+    "test-aufteilung"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "timezone": "browser",
+  "refresh": "",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "timepicker": {},
+  "templating": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Test-Aufteilung",
+      "type": "dashboards",
+      "tags": [
+        "test-aufteilung"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "name": "Enteisung",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "timescaledb-home"
+        },
+        "enable": false,
+        "hide": false,
+        "iconColor": "rgba(138, 184, 255, 0.5)",
+        "target": {
+          "refId": "Anno",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT start AS time, ende AS timeend,\n  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index-Sprung ' || round(idx_hub::numeric) || ')' AS text,\n  typ AS tags\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e\nWHERE typ = 'normal'"
+        }
+      },
+      {
+        "name": "Notenteisung",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "timescaledb-home"
+        },
+        "enable": false,
+        "hide": false,
+        "iconColor": "red",
+        "target": {
+          "refId": "Anno",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT start AS time, ende AS timeend,\n  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index-Sprung ' || round(idx_hub::numeric) || ')' AS text,\n  typ AS tags\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e\nWHERE typ = 'Notenteisung'"
+        }
+      }
+    ]
+  },
+  "schemaVersion": 41,
+  "version": 1,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Arbeitszahlen im gewählten Zeitraum",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT w_ohne / nullif(s_ohne, 0) AS \"COP ohne Enteisung\", w_mit / nullif(s_mit, 0) AS \"COP mit Enteisung\",\n       w_mit / nullif(s_alles, 0) AS \"Arbeitszahl WP inkl. Standby\"\nFROM (SELECT\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE $__timeFilter(bucket)) s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2.5
+              },
+              {
+                "color": "green",
+                "value": 3.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 1,
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Wärme je Tag nach Quelle",
+      "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT g.p AS time, coalesce(heizen, 0) AS \"WP Heizen\", coalesce(ww, 0) AS \"WP Warmwasser\", coalesce(k1h, 0) AS \"Solar K1 Heizen\", coalesce(k1w, 0) AS \"Solar K1 WW\", coalesce(k2, 0) AS \"Solar K2\", coalesce(ent, 0) AS \"WP Enteisung\", strom AS \"Strom WP\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 day', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 day', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT coalesce(w.p, s.p) AS p, w.heizen, w.ww, w.ent, w.strom, w.at, s.k1h, s.k1w, s.k2\n  FROM (\n    SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p,\n           sum(b_heizen_kwh) AS heizen, sum(b_ww_kwh) AS ww, sum(b_enteisung_kwh) AS ent,\n           sum(strom_kwh) AS strom, avg(at_bt1) AS at\n    FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) w\n  FULL JOIN (\n    SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p,\n           sum(a_k1_heizen_kwh) AS k1h, sum(a_k1_ww_kwh) AS k1w, sum(a_k2_kwh) AS k2\n    FROM calc.solar_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) s USING (p)\n) d ON d.p = g.p\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WP Heizen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WP Warmwasser"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar K1 Heizen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar K1 WW"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar K2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WP Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Strom WP"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8F8F8F"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Außentemp. Ø"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none",
+          "hideZeros": false
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "A: COP je Tag ohne/mit Enteisung",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Lila = Tagesmittel Außentemperatur (rechte Achse).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT g.p AS time, w_ohne / nullif(s_ohne, 0) AS \"ohne Enteisung\", w_mit / nullif(s_mit, 0) AS \"mit Enteisung\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 day', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 day', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p, avg(at_bt1) AS at,\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE $__timeFilter(bucket) GROUP BY 1\n) d ON d.p = g.p\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 85,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 2,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ohne Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mit Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Außentemp. Ø"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "mean",
+            "min",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none",
+          "hideZeros": false
+        }
+      },
+      "id": 3,
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "C: COP je Außentemperatur, ohne/mit Enteisung",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT floor(at_bt1)::int::text || ' °C' AS \"Außentemperatur\",\n       sum(b_heizen_kw + b_ww_kw) / nullif(sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0), 0)\n         AS \"ohne Enteisung\",\n       sum(b_heizen_kw + b_ww_kw + b_enteisung_kw)\n         / nullif(sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0), 0) AS \"mit Enteisung\",\n       sum(anteil_verdichter) / 60.0 AS \"Laufzeit\"\nFROM calc.wp_1m\nWHERE $__timeFilter(bucket) AND at_bt1 IS NOT NULL\nGROUP BY floor(at_bt1)\nHAVING sum(anteil_verdichter) >= 30\nORDER BY floor(at_bt1)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "axisPlacement": "auto",
+            "axisCenteredZero": false
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ohne Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mit Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Laufzeit"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8F8F8F"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 20
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "Außentemperatur",
+        "orientation": "vertical",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.9,
+        "showValue": "never",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 4,
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      }
+    },
+    {
+      "type": "xychart",
+      "title": "B: Tages-COP über Außentemperatur (1y, 1 Punkt = 1 Tag)",
+      "description": "Die Wolke ist die Leistungskurve der Anlage. Über die Jahre verglichen zeigt sie, ob die WP bei gleicher Außentemperatur schlechter wird. Nur Tage mit ≥ 1 h Verdichterlaufzeit.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT avg(at_bt1) AS \"Außentemp. Ø\",\n       (sum(b_heizen_kw + b_ww_kw) / nullif(sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0), 0))\n         AS \"ohne Enteisung\",\n       (sum(b_heizen_kw + b_ww_kw + b_enteisung_kw)\n         / nullif(sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0), 0)) AS \"mit Enteisung\"\nFROM calc.wp_1m\nWHERE $__timeFilter(bucket)\nGROUP BY time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna')\nHAVING sum(anteil_verdichter) >= 60"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "show": "points",
+            "pointSize": {
+              "fixed": 4
+            },
+            "pointShape": "circle",
+            "pointStrokeWidth": 0,
+            "fillOpacity": 60,
+            "axisPlacement": "auto",
+            "lineWidth": 1,
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byIndex",
+              "options": 0
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ohne Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mit Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "timeFrom": "1y",
+      "id": 5,
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 25
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "C: Enteisungen je Tag",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT g.p AS time, coalesce(n_normal, 0) AS \"normal\", coalesce(n_not, 0) AS \"Notenteisung\", dauer AS \"Dauer gesamt\", at AS \"Außentemp. (Ø während Enteisung)\"\nFROM generate_series(time_bucket(INTERVAL '1 day', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 day', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT time_bucket(INTERVAL '1 day', start, 'Europe/Vienna') AS p,\n         count(*) FILTER (WHERE typ = 'normal')       AS n_normal,\n         count(*) FILTER (WHERE typ = 'Notenteisung') AS n_not,\n         sum(dauer_min)                               AS dauer,\n         avg(at)                                      AS at\n  FROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e GROUP BY 1\n) d ON d.p = g.p\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "normal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Notenteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dauer gesamt"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "m"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8F8F8F"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Außentemp. (Ø während Enteisung)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none",
+          "hideZeros": false
+        }
+      },
+      "id": 6,
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 25
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Wärme je Monat nach Quelle (1y)",
+      "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT g.p AS time, coalesce(heizen, 0) AS \"WP Heizen\", coalesce(ww, 0) AS \"WP Warmwasser\", coalesce(k1h, 0) AS \"Solar K1 Heizen\", coalesce(k1w, 0) AS \"Solar K1 WW\", coalesce(k2, 0) AS \"Solar K2\", coalesce(ent, 0) AS \"WP Enteisung\", strom AS \"Strom WP\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 month', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 month', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT coalesce(w.p, s.p) AS p, w.heizen, w.ww, w.ent, w.strom, w.at, s.k1h, s.k1w, s.k2\n  FROM (\n    SELECT time_bucket(INTERVAL '1 month', bucket, 'Europe/Vienna') AS p,\n           sum(b_heizen_kwh) AS heizen, sum(b_ww_kwh) AS ww, sum(b_enteisung_kwh) AS ent,\n           sum(strom_kwh) AS strom, avg(at_bt1) AS at\n    FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) w\n  FULL JOIN (\n    SELECT time_bucket(INTERVAL '1 month', bucket, 'Europe/Vienna') AS p,\n           sum(a_k1_heizen_kwh) AS k1h, sum(a_k1_ww_kwh) AS k1w, sum(a_k2_kwh) AS k2\n    FROM calc.solar_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) s USING (p)\n) d ON d.p = g.p\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "barAlignment": 1,
+            "barWidthFactor": 0.8,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WP Heizen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WP Warmwasser"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar K1 Heizen"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar K1 WW"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar K2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "semi-dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WP Enteisung"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Strom WP"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8F8F8F"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Außentemp. Ø"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "sum",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none",
+          "hideZeros": false
+        }
+      },
+      "timeFrom": "1y",
+      "id": 7,
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Original: Betriebsstunden WP / Tag (Matrix, 1y)",
+      "description": "",
+      "transparent": true,
+      "links": [],
+      "pluginVersion": "12.2.1",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tag AS \"_time\", coalesce(v - lag(v) OVER (ORDER BY tag), 0) AS \"_value\",\n  to_char(tag AT TIME ZONE 'Europe/Vienna', 'YYYY') AS year,\n  to_char(tag AT TIME ZONE 'Europe/Vienna', 'YYYY-MM') AS \"monthLabel\",\n  to_char(tag AT TIME ZONE 'Europe/Vienna', 'DD') AS day\nFROM (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag, max(zaehler_betriebszeit_h) AS v\n  FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1\n) d\nORDER BY 1 OFFSET 1",
+          "hide": false
+        }
+      ],
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "transparent"
+              },
+              {
+                "value": 1,
+                "color": "light-green"
+              },
+              {
+                "value": 6,
+                "color": "semi-dark-green"
+              },
+              {
+                "value": 12,
+                "color": "light-orange"
+              },
+              {
+                "value": 18,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "applyToRow": false,
+              "mode": "gradient",
+              "type": "color-background"
+            },
+            "filterable": false,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 50,
+            "wrapText": false
+          },
+          "fieldMinMax": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "M/D"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "day",
+            "emptyValue": "null",
+            "rowField": "monthLabel",
+            "valueField": "_value"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "monthLabel\\day"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "01": false
+            },
+            "includeByName": {},
+            "indexByName": {},
+            "renameByName": {
+              "monthLabel\\day": "M/D"
+            }
+          }
+        }
+      ],
+      "timeFrom": "1y",
+      "gridPos": {
+        "h": 14,
+        "w": 12,
+        "x": 0,
+        "y": 46
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Original: Verdichterstarts / Tag (Matrix, 1y)",
+      "description": "",
+      "transparent": true,
+      "links": [],
+      "pluginVersion": "12.2.1",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb-home"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "timescaledb-home"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tag AS \"_time\", coalesce(v - lag(v) OVER (ORDER BY tag), 0) AS \"_value\",\n  to_char(tag AT TIME ZONE 'Europe/Vienna', 'YYYY') AS year,\n  to_char(tag AT TIME ZONE 'Europe/Vienna', 'YYYY-MM') AS \"monthLabel\",\n  to_char(tag AT TIME ZONE 'Europe/Vienna', 'DD') AS day\nFROM (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag, max(zaehler_starts) AS v\n  FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1\n) d\nORDER BY 1 OFFSET 1",
+          "hide": false
+        }
+      ],
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "transparent"
+              },
+              {
+                "value": 1,
+                "color": "light-green"
+              },
+              {
+                "value": 2,
+                "color": "semi-dark-green"
+              },
+              {
+                "value": 4,
+                "color": "light-orange"
+              },
+              {
+                "value": 6,
+                "color": "red"
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "center",
+            "cellOptions": {
+              "applyToRow": false,
+              "mode": "gradient",
+              "type": "color-background"
+            },
+            "filterable": false,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false,
+            "minWidth": 50,
+            "wrapText": false
+          },
+          "fieldMinMax": false
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "M/D"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "day",
+            "emptyValue": "null",
+            "rowField": "monthLabel",
+            "valueField": "_value"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "monthLabel\\day"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "01": false
+            },
+            "includeByName": {},
+            "indexByName": {},
+            "renameByName": {
+              "monthLabel\\day": "M/D"
+            }
+          }
+        }
+      ],
+      "timeFrom": "1y",
+      "gridPos": {
+        "h": 14,
+        "w": 12,
+        "x": 12,
+        "y": 46
+      }
+    }
+  ]
+}
