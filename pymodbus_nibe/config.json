@@ -1,0 +1,17 @@
+[
+  { "min_temp": -50, "max_temp": -10, "min_freq": 65, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": -10, "max_temp": -5,  "min_freq": 43, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": -5, "max_temp": -4,  "min_freq": 37, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": -4, "max_temp": -3,  "min_freq": 36, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": -3, "max_temp": -2,  "min_freq": 35, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": -2,  "max_temp": -1,  "min_freq": 34, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": -1,  "max_temp": 0,   "min_freq": 33, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 0,   "max_temp": 1,   "min_freq": 32, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 1,   "max_temp": 2,   "min_freq": 29, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 2,   "max_temp": 3,   "min_freq": 25, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 3,   "max_temp": 4,   "min_freq": 25, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 4,   "max_temp": 5,   "min_freq": 25, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 5,   "max_temp": 6,   "min_freq": 25, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 6,   "max_temp": 10,  "min_freq": 25, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 },
+  { "min_temp": 10,  "max_temp": 50,  "min_freq": 25, "max_freq": 89, "dhw_min_freq": 25, "dhw_freq": 89 }
+]
