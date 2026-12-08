@@ -15,6 +15,8 @@ Raspberry Pi OS bookworm). Persistente Daten liegen unter `/srv/docker/<stack>`.
 - Die Stacks laufen über Portainer (Git-Repo, Branch `main`, „Enable relative path volumes“).
   Ablauf: commit/push → Paul macht `git pull` bzw. Redeploy in Portainer. Direkt in `main` arbeiten ist ok.
 - Portainer selbst läuft als Host-Compose und wird **nicht** von Portainer verwaltet.
+- `pymodbus_nibe/` (nibe-frequenz-regler) wird als Image aus dem Repo gebaut: nach Code-Änderungen
+  den Image-Tag in der Compose-Datei hochzählen, sonst läuft das alte Image weiter. Details im README dort.
 - `backup/` ist **kein** Stack. Es läuft auf dem Host per systemd-Timer (täglich 00:00,
   Restore-Test am 1. jedes Monats). Skriptänderungen wirken nach `git pull`.
   Änderungen an Units/Timern brauchen `cp` nach `/etc/systemd/system` + `daemon-reload`.
