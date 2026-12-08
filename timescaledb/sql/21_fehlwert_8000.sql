@@ -15,6 +15,11 @@
 -- =====================================================================
 \set ON_ERROR_STOP on
 SET timezone = 'Europe/Vienna';
+-- UPDATE auf komprimierten Chunks entpackt die betroffenen Batches. Ohne
+-- Zeitfilter waeren das alle 6 Mio. Zeilen (Abbruch am Standardlimit 100000).
+-- Deshalb unten je betroffenem Zeitpunkt ein UPDATE mit festem time-Wert, so
+-- dass nur die passenden Batches entpackt werden; Limit dafuer aufheben.
+SET timescaledb.max_tuples_decompressed_per_dml_transaction = 0;
 CREATE SCHEMA IF NOT EXISTS backup;
 CREATE TEMP TABLE tage (tabelle text, d timestamptz, zeilen bigint);
 
@@ -23,6 +28,8 @@ DECLARE
   t text;
   cond text;
   sets text;
+  ts timestamptz;
+  n bigint := 0;
 BEGIN
   FOREACH t IN ARRAY ARRAY['wp', 'heizkreis'] LOOP
     SELECT string_agg(format('%I < -3276', column_name), ' OR '),
@@ -39,7 +46,12 @@ BEGIN
                    t || '_fehlwert_8000', t, cond, t || '_fehlwert_8000');
     EXECUTE format('INSERT INTO tage SELECT %L, date_trunc(''day'', time), count(*) '
                    'FROM raw.%I WHERE %s GROUP BY 2', t, t, cond);
-    EXECUTE format('UPDATE raw.%I SET %s WHERE %s', t, sets, cond);
+    FOR ts IN EXECUTE format('SELECT DISTINCT time FROM raw.%I WHERE %s ORDER BY 1', t, cond) LOOP
+      EXECUTE format('UPDATE raw.%I SET %s WHERE time = %L AND (%s)', t, sets, ts, cond);
+      n := n + 1;
+    END LOOP;
+    RAISE NOTICE 'raw.%: % Zeitpunkte bereinigt', t, n;
+    n := 0;
   END LOOP;
 END $$;
 
