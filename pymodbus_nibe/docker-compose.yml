@@ -4,7 +4,7 @@ services:
     # WICHTIG: Bei jeder Code-Aenderung den Tag hochzaehlen, sonst verwendet
     # docker compose das alte, schon gebaute Image weiter.
     build: .
-    image: nibe-frequenz-regler:2026-12-08b
+    image: nibe-frequenz-regler:2026-12-08c
     container_name: nibe-frequenz-regler
     restart: unless-stopped
     stop_grace_period: 20s

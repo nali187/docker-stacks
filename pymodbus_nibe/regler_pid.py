@@ -734,6 +734,11 @@ def main_loop():
                 if rr.isError():
                     log("ERROR", f"{name} read (reg {reg})")
                     return None
+                if rr.registers[0] == 0x8000:
+                    # SMO-Fehlwert "kein Messwert" (z.B. Neustart/Firmware-Update)
+                    # wie Lesefehler behandeln -> nach CORE-Fehlzyklen Fail-safe
+                    log("ERROR", f"{name} ungueltig 0x8000 (reg {reg})")
+                    return None
                 return rr.registers[0]
 
             v_out = read_reg("OUTDOOR", REG_OUTDOOR)
