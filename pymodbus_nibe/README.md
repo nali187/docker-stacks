@@ -26,6 +26,8 @@ Seither kommt er aus dem Repo. Der alte Ordner bleibt als Rückfallebene liegen,
 
 Nach jeder Änderung an `regler_pid.py` oder `config.json` den Image-Tag in
 `docker-compose.yml` hochzählen (`…:2026-12-08a` → `…b`). Sonst nimmt docker compose das alte Image.
+Dann in Portainer „Pull and redeploy“ **ohne** „Re-pull image“: Der Schalter sucht das Image auf
+Docker Hub, wo es nicht existiert („pull access denied“), weil es lokal gebaut wird.
 
 ## Prüfen nach Deploy
 
