@@ -1,9 +1,13 @@
 services:
   nibe-regler:
-    image: python:3.11-slim
+    # Code liegt im Repo (pymodbus_nibe/), das Image wird von Portainer gebaut.
+    # WICHTIG: Bei jeder Code-Aenderung den Tag hochzaehlen, sonst verwendet
+    # docker compose das alte, schon gebaute Image weiter.
+    build: .
+    image: nibe-frequenz-regler:2026-12-08a
     container_name: nibe-frequenz-regler
-    working_dir: /app
     restart: unless-stopped
+    stop_grace_period: 20s
     environment:
       # ---------------- CORE / REG ----------------
       - CORE_HOST=192.168.50.55                 # Nibe/CMI IP
@@ -38,6 +42,23 @@ services:
       - PID_KD=0.3
       - PID_AW_TAU_SEC=20
       - PID_I_CLAMP=75
+
+      # ---------------- FAILSAFE ----------------
+      # Bei docker stop und nach 10 Fehlzyklen (= 5 min) Deckel auf 85 Hz -> NIBE regelt selbst
+      - FAILSAFE_ENABLE=1
+      - FAILSAFE_CAP_HZ=85
+      - FAILSAFE_AFTER_FAILS=10
+      # optional: healthchecks.io-Ping-URL als Stack-Variable in Portainer setzen (leer = aus)
+      - HC_PING_URL=${HC_PING_URL:-}
+      - HC_PING_INTERVAL_SEC=300
+
+      # ---------------- OUTDOOR-FILTER ----------------
+      # Plausibilitaet + Glaettung BT1 + Band-Hysterese fuer die Kappe aus config.json
+      # 0 = altes Verhalten. Erst einschalten, wenn der Failsafe-Stand ein paar Tage sauber laeuft.
+      - OUTDOOR_FILTER_ENABLE=0
+      - OUTDOOR_EMA_SEC=1800                    # Zeitkonstante Glaettung (s)
+      - OUTDOOR_MAX_JUMP_K=5                    # groessere Spruenge je 30 s = Messfehler
+      - OUTDOORCAP_HYST_K=0.3                   # Bandwechsel erst 0,3 K hinter der Grenze
 
       # Logging
       - LOG_LEVEL=INFO
@@ -79,12 +100,10 @@ services:
       - SMO40_KP_SCALE_DURING_STARTUP=0.7       # P-Anteil reduziert im Startfenster
 
     volumes:
-      - /srv/docker/nibe-frequenz-regler:/app
       - /srv/docker/nibe-frequenz-regler/log:/app/log
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
 
-    command: /app/start.sh
     networks:
       - homelab
 

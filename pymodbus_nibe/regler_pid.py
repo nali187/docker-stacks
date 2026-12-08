@@ -6,6 +6,8 @@ from pymodbus.client import ModbusTcpClient
 from pymodbus.constants import Endian
 from pymodbus.payload import BinaryPayloadBuilder
 import sys
+import signal
+import urllib.request
 
 # Ensure we know stdout encoding and provide a safe degree symbol fallback
 try:
@@ -85,6 +87,10 @@ class ControllerState:
     prev_comp_running: bool = False
     cap_reset_armed: bool = False
     defrost_boost_left: int = 0
+    fail_count: int = 0
+    failsafe_done: bool = False
+    band_idx: Optional[int] = None
+    last_hc_ping: float = 0.0
 
 
 @dataclass
@@ -100,6 +106,7 @@ class ControlContext:
     comp_hz: Optional[float]
     comp_running: bool
     mode_str: str
+    band_idx: Optional[int] = None
 
 
 @dataclass
@@ -163,6 +170,28 @@ SMO40_STARTUP_AFTER_OFF_SEC      = int(os.getenv("SMO40_STARTUP_AFTER_OFF_SEC", 
 SMO40_KI_ZERO_AFTER_OFF_SEC      = int(os.getenv("SMO40_KI_ZERO_AFTER_OFF_SEC", "180"))
 SMO40_KP_SCALE_DURING_STARTUP    = float(os.getenv("SMO40_KP_SCALE_DURING_STARTUP", "0.7"))
 
+# FAILSAFE Block (2026-12-08)
+# Bei Stopp des Containers (SIGTERM) und nach FAILSAFE_AFTER_FAILS fehlgeschlagenen
+# Zyklen in Folge wird der Deckel auf FAILSAFE_CAP_HZ gesetzt, damit die NIBE nicht
+# mit einem alten, niedrigen Deckel weiterlaeuft, waehrend niemand regelt.
+FAILSAFE_ENABLE          = env_bool("FAILSAFE_ENABLE", True)
+FAILSAFE_CAP_HZ          = int(os.getenv("FAILSAFE_CAP_HZ", str(CORE_MAX_CAP_HZ)))
+FAILSAFE_AFTER_FAILS     = int(os.getenv("FAILSAFE_AFTER_FAILS", "10"))
+
+# Optionaler Lebenszeichen-Ping (z.B. healthchecks.io). Leer = aus.
+HC_PING_URL              = os.getenv("HC_PING_URL", "").strip()
+HC_PING_INTERVAL_SEC     = int(os.getenv("HC_PING_INTERVAL_SEC", "300"))
+
+# OUTDOOR-Filter fuer die Kappe (2026-12-08): Plausibilitaet + EMA + Band-Hysterese.
+# Aus = altes Verhalten (rohes BT1, harte Bandgrenzen).
+OUTDOOR_FILTER_ENABLE    = env_bool("OUTDOOR_FILTER_ENABLE", False)
+OUTDOOR_EMA_SEC          = float(os.getenv("OUTDOOR_EMA_SEC", "1800"))
+OUTDOOR_PLAUS_MIN_C      = float(os.getenv("OUTDOOR_PLAUS_MIN_C", "-40"))
+OUTDOOR_PLAUS_MAX_C      = float(os.getenv("OUTDOOR_PLAUS_MAX_C", "50"))
+OUTDOOR_MAX_JUMP_K       = float(os.getenv("OUTDOOR_MAX_JUMP_K", "5"))
+OUTDOOR_MAX_REJECTS      = int(os.getenv("OUTDOOR_MAX_REJECTS", "20"))
+OUTDOORCAP_HYST_K        = float(os.getenv("OUTDOORCAP_HYST_K", "0.3"))
+
 # ----------------- Logging helpers -----------------
 LEVELS = {"DEBUG":10, "INFO":20, "WARN":30, "WARNING":30, "ERROR":40}
 def should_log(level:str) -> bool:
@@ -206,10 +235,13 @@ log("DEBUG", f"Post-DHW: window={CORE_POST_DHW_WINDOW_SEC}s step_down={CORE_STEP
 log("DEBUG", f"OutdoorCap: enable={OUTDOORCAP_ENABLE} use_dhw={OUTDOORCAP_USE_DHW}")
 log("DEBUG", f"Defrost: enable={DEFROST_ENABLE} kp_boost={DEFROST_KP_BOOST_SEC}s x{DEFROST_KP_SCALE} ki_reset_start={DEFROST_KI_RESET_ON_START} ki_reset_end={DEFROST_KI_RESET_ON_END} ki_scale={DEFROST_KI_RESET_SCALE}")
 log("DEBUG", f"BUF cascade: enable={BUF_ENABLE} target_delta={BUF_TARGET_DELTA_K}K kp={BUF_KP} max_offset={BUF_MAX_OFFSET_K}K deadband={BUF_DEADBAND_K}K")
-log("DEBUG", f"SolarLock: enable={SOLARLOCK_ENABLE} engageÃÂÃ¢ÂÂ={SOLARLOCK_ENGAGE_DELTA_K}K min={SOLARLOCK_MIN_HOLD_SEC}s releaseÃÂÃ¢ÂÂ={SOLARLOCK_RELEASE_DELTA_K}K in_dhw={SOLARLOCK_ACTIVE_IN_DHW}")
+log("DEBUG", f"SolarLock: enable={SOLARLOCK_ENABLE} engage_delta={SOLARLOCK_ENGAGE_DELTA_K}K min={SOLARLOCK_MIN_HOLD_SEC}s release_delta={SOLARLOCK_RELEASE_DELTA_K}K in_dhw={SOLARLOCK_ACTIVE_IN_DHW}")
 log("DEBUG", f"SMO40: enable={SMO40_ENABLE} suspend_writes_off={SMO40_SUSPEND_WRITES_WHEN_OFF} startup={SMO40_STARTUP_AFTER_OFF_SEC}s ki_zero={SMO40_KI_ZERO_AFTER_OFF_SEC}s kp_scale={SMO40_KP_SCALE_DURING_STARTUP}")
 log("DEBUG", f"JSON logs: {'ON' if LOG_ENABLE_JSON else 'OFF'} at {LOG_DIR} (basename '{LOG_BASENAME}-YYYY-MM-DD.jsonl')")
 log("DEBUG", f"Setpoint offset: {CORE_SETPOINT_OFFSET_C:+.2f} K")
+log("INFO", f"Failsafe: enable={FAILSAFE_ENABLE} cap={FAILSAFE_CAP_HZ} Hz after={FAILSAFE_AFTER_FAILS} Fehlzyklen | "
+            f"HC-Ping: {'ON' if HC_PING_URL else 'OFF'} | OutdoorFilter: enable={OUTDOOR_FILTER_ENABLE} "
+            f"ema={OUTDOOR_EMA_SEC:.0f}s jump={OUTDOOR_MAX_JUMP_K}K hyst={OUTDOORCAP_HYST_K}K")
 
 # ----------------- Outdoor cap map -----------------
 temp_freq_map = None
@@ -219,25 +251,81 @@ if OUTDOORCAP_ENABLE:
             temp_freq_map = json.load(f)
             log("DEBUG", "config.json geladen (Outdoor-Kappe aktiv).")
     except Exception as e:
-        log("WARN", f"config.json nicht gefunden / lesbar ÃÂ¢Ã¢ÂÂ¬Ã¢ÂÂ Outdoor-Kappe deaktiviert. ({e})")
+        log("WARN", f"config.json nicht gefunden / lesbar - Outdoor-Kappe deaktiviert. ({e})")
         OUTDOORCAP_ENABLE = False
 
-def lookup_outdoor_cap(t_out_c: float, dhw: bool) -> tuple[int, int]:
+def _rule_caps(rule: dict, dhw: bool) -> tuple[int, int]:
+    max_key = "dhw_freq" if (dhw and OUTDOORCAP_USE_DHW) else "max_freq"
+    min_key = "dhw_min_freq" if (dhw and OUTDOORCAP_USE_DHW) else "min_freq"
+    max_val = int(rule.get(max_key, rule.get("max_freq", CORE_MAX_CAP_HZ)))
+    min_val = int(rule.get(min_key, rule.get("min_freq", CORE_MIN_CAP_HZ)))
+    min_val = max(CORE_MIN_CAP_HZ, min_val)
+    max_val = min(CORE_MAX_CAP_HZ, max_val)
+    if max_val < min_val:
+        max_val = min_val
+    return (min_val, max_val)
+
+
+def find_band(t_out_c: float) -> Optional[int]:
+    """Index des ersten passenden Bands (gleiche Reihenfolge wie bisher)."""
+    if not (OUTDOORCAP_ENABLE and temp_freq_map):
+        return None
+    for idx, rule in enumerate(temp_freq_map):
+        if rule["min_temp"] <= t_out_c <= rule["max_temp"]:
+            return idx
+    return None
+
+
+def select_band(t_out_c: float, prev_idx: Optional[int]) -> Optional[int]:
+    """Band mit Hysterese: das bisherige Band bleibt, solange t_out hoechstens
+    OUTDOORCAP_HYST_K ausserhalb seiner Grenzen liegt."""
+    if prev_idx is not None and temp_freq_map and OUTDOORCAP_HYST_K > 0:
+        rule = temp_freq_map[prev_idx]
+        if (rule["min_temp"] - OUTDOORCAP_HYST_K) <= t_out_c <= (rule["max_temp"] + OUTDOORCAP_HYST_K):
+            return prev_idx
+    return find_band(t_out_c)
+
+
+def lookup_outdoor_cap(t_out_c: float, dhw: bool, band_idx: Optional[int] = None) -> tuple[int, int]:
     default = (CORE_MIN_CAP_HZ, CORE_MAX_CAP_HZ)
     if not (OUTDOORCAP_ENABLE and temp_freq_map):
         return default
-    for rule in temp_freq_map:
-        if rule["min_temp"] <= t_out_c <= rule["max_temp"]:
-            max_key = "dhw_freq" if (dhw and OUTDOORCAP_USE_DHW) else "max_freq"
-            min_key = "dhw_min_freq" if (dhw and OUTDOORCAP_USE_DHW) else "min_freq"
-            max_val = int(rule.get(max_key, rule.get("max_freq", CORE_MAX_CAP_HZ)))
-            min_val = int(rule.get(min_key, rule.get("min_freq", CORE_MIN_CAP_HZ)))
-            min_val = max(CORE_MIN_CAP_HZ, min_val)
-            max_val = min(CORE_MAX_CAP_HZ, max_val)
-            if max_val < min_val:
-                max_val = min_val
-            return (min_val, max_val)
-    return default
+    idx = band_idx if band_idx is not None else find_band(t_out_c)
+    if idx is None:
+        return default
+    return _rule_caps(temp_freq_map[idx], dhw)
+
+
+class OutdoorFilter:
+    """Plausibilitaetsfilter + EMA fuer BT1. Unplausible Werte (ausserhalb
+    Messbereich oder Sprung > OUTDOOR_MAX_JUMP_K gegen den Filterwert) werden
+    verworfen. Nach OUTDOOR_MAX_REJECTS Verwerfungen in Folge wird der Filter
+    auf den Rohwert neu gesetzt (falls sich die Temperatur wirklich so geaendert hat)."""
+
+    def __init__(self):
+        self.value: Optional[float] = None
+        self.rejects = 0
+
+    def update(self, raw: float, dt: float) -> tuple[float, bool]:
+        in_range = OUTDOOR_PLAUS_MIN_C <= raw <= OUTDOOR_PLAUS_MAX_C
+        if self.value is None:
+            if in_range:
+                self.value = raw
+                return self.value, True
+            return raw, False
+        jump_ok = abs(raw - self.value) <= OUTDOOR_MAX_JUMP_K
+        if not (in_range and jump_ok):
+            self.rejects += 1
+            if in_range and self.rejects >= OUTDOOR_MAX_REJECTS:
+                log("WARN", f"OutdoorFilter: {self.rejects} Verwerfungen in Folge -> Neustart auf {raw:.1f}")
+                self.value = raw
+                self.rejects = 0
+                return self.value, True
+            return self.value, False
+        self.rejects = 0
+        alpha = dt / (OUTDOOR_EMA_SEC + dt) if OUTDOOR_EMA_SEC > 0 else 1.0
+        self.value += alpha * (raw - self.value)
+        return self.value, True
 
 # ----------------- Controller State -----------------
 pid_prev_err = None
@@ -324,7 +412,7 @@ def compute_control(context: ControlContext, state: ControllerState, pid_setpoin
     pid_cap = None
     pid_delta = None
     pid_delta_cap = None
-    outdoor_min_cap, outdoor_max_cap = lookup_outdoor_cap(context.t_out, context.dhw_mode)
+    outdoor_min_cap, outdoor_max_cap = lookup_outdoor_cap(context.t_out, context.dhw_mode, context.band_idx)
     current_upper_cap = outdoor_max_cap
     current_lower_cap = outdoor_min_cap
     outdoor_cap = current_upper_cap
@@ -335,7 +423,7 @@ def compute_control(context: ControlContext, state: ControllerState, pid_setpoin
 
     dhw_bypass = context.dhw_mode
     if dhw_bypass:
-        min_cap, max_cap = lookup_outdoor_cap(context.t_out, True)
+        min_cap, max_cap = lookup_outdoor_cap(context.t_out, True, context.band_idx)
         desired_cap = clamp(max_cap, CORE_MIN_CAP_HZ, CORE_MAX_CAP_HZ)
         current_upper_cap = max_cap
         current_lower_cap = max(CORE_MIN_CAP_HZ, min_cap)
@@ -522,19 +610,85 @@ def apply_decision(decision: ControlDecision, context: ControlContext, state: Co
     if do_write and target_cap != state.last_cap:
         log("DEBUG", f"Cap: {state.last_cap} -> {target_cap} Hz | reason={decision.reason}")
         try:
-            b = BinaryPayloadBuilder(byteorder=Endian.BIG, wordorder=Endian.BIG)
-            b.add_16bit_int(int(target_cap))
-            payload = b.to_registers()
-            w = client.write_registers(REG_FREQ_CAP, payload, unit=CORE_MODBUS_UNIT_ID)
-            if not w.isError():
+            if write_cap_raw(client, int(target_cap)):
                 log("INFO", f"{REG_FREQ_CAP} <- {int(target_cap)} Hz")
                 state.last_cap = int(target_cap)
             else:
-                log("ERROR", f"write {REG_FREQ_CAP} failed: {w}")
+                log("ERROR", f"write {REG_FREQ_CAP} failed")
         except Exception as e:
             log("ERROR", f"write exception: {e}")
     else:
-        log("DEBUG", f"Keine ÃÂnderung (Cap {state.last_cap} Hz) | reason={decision.reason}")
+        log("DEBUG", f"Keine Aenderung (Cap {state.last_cap} Hz) | reason={decision.reason}")
+
+
+def write_cap_raw(client, hz: int) -> bool:
+    """Schreibt den Deckel (gleiches Format wie apply_decision). True bei Erfolg."""
+    b = BinaryPayloadBuilder(byteorder=Endian.BIG, wordorder=Endian.BIG)
+    b.add_16bit_int(int(hz))
+    w = client.write_registers(REG_FREQ_CAP, b.to_registers(), slave=CORE_MODBUS_UNIT_ID)
+    return not w.isError()
+
+
+def failsafe_release(reason: str, state: ControllerState) -> bool:
+    """Deckel auf FAILSAFE_CAP_HZ setzen - mit eigener, frischer Verbindung."""
+    if not FAILSAFE_ENABLE:
+        return False
+    fs_client = ModbusTcpClient(CORE_HOST, port=CORE_PORT, timeout=3)
+    ok = False
+    try:
+        if fs_client.connect():
+            ok = write_cap_raw(fs_client, FAILSAFE_CAP_HZ)
+    except Exception as e:
+        log("ERROR", f"FAILSAFE write exception: {e}")
+    finally:
+        try:
+            fs_client.close()
+        except Exception:
+            pass
+    if ok:
+        state.last_cap = FAILSAFE_CAP_HZ
+        log("WARN", f"FAILSAFE ({reason}): {REG_FREQ_CAP} <- {FAILSAFE_CAP_HZ} Hz")
+    else:
+        log("ERROR", f"FAILSAFE ({reason}): Schreiben von {FAILSAFE_CAP_HZ} Hz fehlgeschlagen")
+    jlog(phase="failsafe", reason=reason, ok=ok, cap=FAILSAFE_CAP_HZ)
+    hc_ping(state, fail=True, force=True)
+    return ok
+
+
+def hc_ping(state: ControllerState, fail: bool = False, force: bool = False) -> None:
+    if not HC_PING_URL:
+        return
+    now = time.time()
+    if not force and (now - state.last_hc_ping) < HC_PING_INTERVAL_SEC:
+        return
+    state.last_hc_ping = now
+    url = HC_PING_URL.rstrip("/") + ("/fail" if fail else "")
+    try:
+        urllib.request.urlopen(url, timeout=5).read()
+    except Exception as e:
+        log("WARN", f"HC-Ping fehlgeschlagen: {e}")
+
+
+def register_cycle_failure(reason: str, state: ControllerState) -> None:
+    state.fail_count += 1
+    log("WARN", f"Fehlzyklus {state.fail_count}/{FAILSAFE_AFTER_FAILS} ({reason})")
+    # Erster Versuch nach FAILSAFE_AFTER_FAILS Fehlzyklen, danach erneut alle
+    # FAILSAFE_AFTER_FAILS Zyklen, bis ein Schreiben gelingt.
+    if (FAILSAFE_ENABLE and not state.failsafe_done and FAILSAFE_AFTER_FAILS > 0
+            and state.fail_count >= FAILSAFE_AFTER_FAILS
+            and state.fail_count % FAILSAFE_AFTER_FAILS == 0):
+        state.failsafe_done = failsafe_release(f"{state.fail_count} Fehlzyklen", state)
+
+
+def register_cycle_success(state: ControllerState) -> None:
+    if state.fail_count:
+        log("INFO", f"Zyklus wieder ok nach {state.fail_count} Fehlzyklen")
+        if state.fail_count >= FAILSAFE_AFTER_FAILS:
+            # Nach laengerem Ausfall (evtl. SMO-Neustart) den Deckel neu schreiben.
+            state.last_cap = None
+    state.fail_count = 0
+    state.failsafe_done = False
+    hc_ping(state)
 
 
 def park_regulation(reason: str, context: ControlContext, state: ControllerState) -> None:
@@ -556,165 +710,195 @@ def park_regulation(reason: str, context: ControlContext, state: ControllerState
 
 EPS = 0.5
 state = ControllerState(startup_ramp_left=CORE_STARTUP_RAMP_SEC)
+outdoor_filter = OutdoorFilter()
 
-# ----------------- Main Loop -----------------
-while True:
-    client = ModbusTcpClient(CORE_HOST, port=CORE_PORT)
-    try:
-        client.connect()
 
-        def read_reg(name, reg):
-            rr = client.read_input_registers(reg, 1, unit=CORE_MODBUS_UNIT_ID)
-            if rr.isError():
-                log("ERROR", f"{name} read (reg {reg})")
-                return None
-            return rr.registers[0]
+def _on_sigterm(signum, frame):
+    # SystemExit wird von "except Exception" in der Schleife nicht gefangen und
+    # landet im aeusseren finally -> Failsafe.
+    raise SystemExit(0)
 
-        v_out = read_reg("OUTDOOR", REG_OUTDOOR)
-        v_fi  = read_reg("FLOW_IST", REG_FLOW_IST)
-        v_fs  = read_reg("FLOW_SOLL", REG_FLOW_SOLL)
-        v_buf = read_reg("BUFFER_IST", REG_BUFFER_IST)
-        v_def = read_reg("DEFROST_FLAG", REG_DEFROST_FLAG)
-        v_stat= read_reg("STATUS", REG_STATUS)
-        v_chz = read_reg("COMPRESSOR_HZ", REG_COMPRESSOR_HZ) if REG_COMPRESSOR_HZ>0 else None
 
-        if None in [v_out, v_fi, v_fs, v_buf, v_def, v_stat] or (REG_COMPRESSOR_HZ>0 and v_chz is None):
-            time.sleep(CORE_LOOP_INTERVAL_SEC); continue
+signal.signal(signal.SIGTERM, _on_sigterm)
 
-        if v_out is not None and v_out > 32767:
-            v_out -= 65536
-        t_out = v_out / 10.0
-        t_fi  = v_fi / 10.0
-        t_fs  = (v_fs / 10.0) + CORE_SETPOINT_OFFSET_C
-        t_buf = v_buf / 10.0
-        defrost = (v_def == 1)
-        status  = v_stat
 
-        # Modes (Nibe: 10=OFF, 20=DHW, 30=HEAT)
-        dhw_mode  = (status == 20)
-        heat_mode = (status == 30)
-        off_mode  = (status == 10)
-
-        if REG_COMPRESSOR_HZ > 0:
-            comp_hz = v_chz / 10.0
-            comp_running = comp_hz > 0.1
-        else:
-            comp_hz = None
-            comp_running = (not defrost) and (state.last_cap is not None and state.last_cap > CORE_MIN_CAP_HZ + 0.1) and (dhw_mode or heat_mode)
-
-        if comp_running and not state.prev_comp_running:
-            reset_pid_state("compressor start")
-        elif state.prev_comp_running and not comp_running:
-            reset_pid_state("compressor stop")
-        state.prev_comp_running = comp_running
-
-        mode_str = "OFF" if off_mode else ("DHW" if dhw_mode else ("HEAT" if heat_mode else str(status)))
-        log("INFO", (f"Out={t_out:.1f}{DEG} | FlowIst={t_fi:.1f}{DEG} | "
-                     f"FlowSoll={t_fs:.1f}{DEG} | BufIst={t_buf:.1f}{DEG} | "
-                     f"Mode={mode_str} | CompHz={comp_hz if comp_hz is not None else -1}"))
-
-        jlog(phase="info", out=t_out, flow=t_fi, flow_set=t_fs, buf=t_buf,
-             defrost=defrost, mode=mode_str, comp_hz=comp_hz,
-             startup_ramp_left=state.startup_ramp_left,
-             startup_after_off_left=state.startup_after_off_left, startup_after_off_ki_left=state.startup_after_off_ki_left)
-
-        # ----------------- State Transitions -----------------
-        pid_setpoint = t_fs
-
-        # DEFROST handling
-        if DEFROST_ENABLE:
-            if defrost and not state.defrost_prev:
-                reset_pid_state("defrost start", reset_i=DEFROST_KI_RESET_ON_START)
-            elif (not defrost) and state.defrost_prev:
-                reset_pid_state("defrost end", reset_i=DEFROST_KI_RESET_ON_END)
-                if DEFROST_KI_RESET_ON_END:
-                    log("INFO", "DEFROST end: integrator reset")
-                else:
-                    if DEFROST_KI_RESET_SCALE != 1.0:
-                        scale_pid_i(DEFROST_KI_RESET_SCALE, "defrost end")
-                        log("INFO", f"DEFROST end: I-state scaled to {DEFROST_KI_RESET_SCALE:.3f}")
-                    else:
-                        log("INFO", "DEFROST end: keeping I-state (no integrator reset)")
-                if DEFROST_KP_BOOST_SEC > 0:
-                    state.defrost_boost_left = DEFROST_KP_BOOST_SEC
-                    log("INFO", f"DEFROST boost window active for {DEFROST_KP_BOOST_SEC}s (Kp x{DEFROST_KP_SCALE})")
-        state.defrost_prev = defrost
-        # SMO40 OFF handling (immer loggen)
-        if SMO40_ENABLE:
-            if off_mode and not state.was_off:
-                reset_pid_state("SMO40 OFF")
-                log("INFO", "Mode switched to OFF (SMO40). Regulation parked.")
-            elif (not off_mode) and state.was_off:
-                state.startup_after_off_left    = SMO40_STARTUP_AFTER_OFF_SEC
-                state.startup_after_off_ki_left = SMO40_KI_ZERO_AFTER_OFF_SEC
-                reset_pid_state("SMO40 restart")
-                log("INFO", f"OFF -> ON: startup window {SMO40_STARTUP_AFTER_OFF_SEC}s; KiZero {SMO40_KI_ZERO_AFTER_OFF_SEC}s")
-            state.was_off = off_mode
-
-        # DHW transition handling: fast step-down after DHW
-        if state.was_dhw and (not dhw_mode):
-            state.dhw_post_left = CORE_POST_DHW_WINDOW_SEC
-            log("INFO", f"DHW -> {'HEAT' if heat_mode else 'OFF'}: post-DHW window {CORE_POST_DHW_WINDOW_SEC}s active")
-        state.was_dhw = dhw_mode
-
-        # SOLARLOCK state machine
-        now = time.time()
-        if SOLARLOCK_ENABLE:
-            if not defrost and ((not dhw_mode) or SOLARLOCK_ACTIVE_IN_DHW):
-                if (t_buf > (t_fs + SOLARLOCK_ENGAGE_DELTA_K)) and not state.solar_lock_active:
-                    state.solar_lock_active = True
-                    state.solar_lock_until  = now + SOLARLOCK_MIN_HOLD_SEC
-                    log("INFO", "SOLAR_LOCK engaged")
-                if state.solar_lock_active:
-                    if (now >= state.solar_lock_until) and (t_buf <= (t_fs + SOLARLOCK_RELEASE_DELTA_K)):
-                        state.solar_lock_active = False
-                        log("INFO", "SOLAR_LOCK released")
-        else:
-            state.solar_lock_active = False
-
-        buf_offset, buf_target, buf_err = compute_buf_offset(
-            t_buf,
-            t_fs,
-            defrost=defrost,
-            off_mode=off_mode,
-            dhw_mode=dhw_mode,
-            solar_lock_active=state.solar_lock_active,
-        )
-        pid_setpoint = t_fs + buf_offset
-
-        # ----------------- Decision Logic -----------------
-        context = build_context(t_out, t_fi, t_fs, t_buf, defrost, dhw_mode,
-                                heat_mode, off_mode, comp_hz, comp_running, mode_str)
-
-        if DEFROST_ENABLE and context.defrost:
-            park_regulation("DEFROST", context, state)
-            continue
-
-        if SMO40_ENABLE and off_mode and SMO40_SUSPEND_WRITES_WHEN_OFF:
-            park_regulation("OFF", context, state)
-            continue
-
-        decision = compute_control(context, state, pid_setpoint)
-        apply_decision(decision, context, state, pid_setpoint, client,
-                       buf_offset=buf_offset, buf_target=buf_target, buf_err=buf_err)
-        # Timers
-        if state.startup_ramp_left > 0:
-            state.startup_ramp_left = max(0, state.startup_ramp_left - CORE_LOOP_INTERVAL_SEC)
-        if SMO40_ENABLE and state.startup_after_off_left > 0:
-            state.startup_after_off_left = max(0, state.startup_after_off_left - CORE_LOOP_INTERVAL_SEC)
-        if SMO40_ENABLE and state.startup_after_off_ki_left > 0:
-            state.startup_after_off_ki_left = max(0, state.startup_after_off_ki_left - CORE_LOOP_INTERVAL_SEC)
-        if state.dhw_post_left > 0:
-            state.dhw_post_left = max(0, state.dhw_post_left - CORE_LOOP_INTERVAL_SEC)
-        if state.defrost_boost_left > 0:
-            state.defrost_boost_left = max(0, state.defrost_boost_left - CORE_LOOP_INTERVAL_SEC)
-
-    except Exception as e:
-        log("ERROR", f"main exception: {e}")
-    finally:
+def main_loop():
+    global pid_setpoint
+    while True:
+        client = ModbusTcpClient(CORE_HOST, port=CORE_PORT)
         try:
-            client.close()
-        except:
-            pass
+            client.connect()
 
-    time.sleep(CORE_LOOP_INTERVAL_SEC)
+            def read_reg(name, reg):
+                rr = client.read_input_registers(reg, 1, slave=CORE_MODBUS_UNIT_ID)
+                if rr.isError():
+                    log("ERROR", f"{name} read (reg {reg})")
+                    return None
+                return rr.registers[0]
+
+            v_out = read_reg("OUTDOOR", REG_OUTDOOR)
+            v_fi  = read_reg("FLOW_IST", REG_FLOW_IST)
+            v_fs  = read_reg("FLOW_SOLL", REG_FLOW_SOLL)
+            v_buf = read_reg("BUFFER_IST", REG_BUFFER_IST)
+            v_def = read_reg("DEFROST_FLAG", REG_DEFROST_FLAG)
+            v_stat= read_reg("STATUS", REG_STATUS)
+            v_chz = read_reg("COMPRESSOR_HZ", REG_COMPRESSOR_HZ) if REG_COMPRESSOR_HZ>0 else None
+
+            if None in [v_out, v_fi, v_fs, v_buf, v_def, v_stat] or (REG_COMPRESSOR_HZ>0 and v_chz is None):
+                register_cycle_failure("Lesefehler", state)
+                time.sleep(CORE_LOOP_INTERVAL_SEC); continue
+            register_cycle_success(state)
+
+            if v_out is not None and v_out > 32767:
+                v_out -= 65536
+            t_out_raw = v_out / 10.0
+            t_out = t_out_raw
+            if OUTDOOR_FILTER_ENABLE:
+                t_out, t_ok = outdoor_filter.update(t_out_raw, float(CORE_LOOP_INTERVAL_SEC))
+                if not t_ok:
+                    log("WARN", f"BT1 unplausibel: {t_out_raw:.1f} -> verwende {t_out:.1f}")
+                state.band_idx = select_band(t_out, state.band_idx)
+            t_fi  = v_fi / 10.0
+            t_fs  = (v_fs / 10.0) + CORE_SETPOINT_OFFSET_C
+            t_buf = v_buf / 10.0
+            defrost = (v_def == 1)
+            status  = v_stat
+
+            # Modes (Nibe: 10=OFF, 20=DHW, 30=HEAT)
+            dhw_mode  = (status == 20)
+            heat_mode = (status == 30)
+            off_mode  = (status == 10)
+
+            if REG_COMPRESSOR_HZ > 0:
+                comp_hz = v_chz / 10.0
+                comp_running = comp_hz > 0.1
+            else:
+                comp_hz = None
+                comp_running = (not defrost) and (state.last_cap is not None and state.last_cap > CORE_MIN_CAP_HZ + 0.1) and (dhw_mode or heat_mode)
+
+            if comp_running and not state.prev_comp_running:
+                reset_pid_state("compressor start")
+            elif state.prev_comp_running and not comp_running:
+                reset_pid_state("compressor stop")
+            state.prev_comp_running = comp_running
+
+            mode_str = "OFF" if off_mode else ("DHW" if dhw_mode else ("HEAT" if heat_mode else str(status)))
+            log("INFO", (f"Out={t_out:.1f}{DEG} | FlowIst={t_fi:.1f}{DEG} | "
+                         f"FlowSoll={t_fs:.1f}{DEG} | BufIst={t_buf:.1f}{DEG} | "
+                         f"Mode={mode_str} | CompHz={comp_hz if comp_hz is not None else -1}"))
+
+            jlog(phase="info", out=t_out, out_raw=t_out_raw, band=state.band_idx, flow=t_fi, flow_set=t_fs, buf=t_buf,
+                 defrost=defrost, mode=mode_str, comp_hz=comp_hz,
+                 startup_ramp_left=state.startup_ramp_left,
+                 startup_after_off_left=state.startup_after_off_left, startup_after_off_ki_left=state.startup_after_off_ki_left)
+
+            # ----------------- State Transitions -----------------
+            pid_setpoint = t_fs
+
+            # DEFROST handling
+            if DEFROST_ENABLE:
+                if defrost and not state.defrost_prev:
+                    reset_pid_state("defrost start", reset_i=DEFROST_KI_RESET_ON_START)
+                elif (not defrost) and state.defrost_prev:
+                    reset_pid_state("defrost end", reset_i=DEFROST_KI_RESET_ON_END)
+                    if DEFROST_KI_RESET_ON_END:
+                        log("INFO", "DEFROST end: integrator reset")
+                    else:
+                        if DEFROST_KI_RESET_SCALE != 1.0:
+                            scale_pid_i(DEFROST_KI_RESET_SCALE, "defrost end")
+                            log("INFO", f"DEFROST end: I-state scaled to {DEFROST_KI_RESET_SCALE:.3f}")
+                        else:
+                            log("INFO", "DEFROST end: keeping I-state (no integrator reset)")
+                    if DEFROST_KP_BOOST_SEC > 0:
+                        state.defrost_boost_left = DEFROST_KP_BOOST_SEC
+                        log("INFO", f"DEFROST boost window active for {DEFROST_KP_BOOST_SEC}s (Kp x{DEFROST_KP_SCALE})")
+            state.defrost_prev = defrost
+            # SMO40 OFF handling (immer loggen)
+            if SMO40_ENABLE:
+                if off_mode and not state.was_off:
+                    reset_pid_state("SMO40 OFF")
+                    log("INFO", "Mode switched to OFF (SMO40). Regulation parked.")
+                elif (not off_mode) and state.was_off:
+                    state.startup_after_off_left    = SMO40_STARTUP_AFTER_OFF_SEC
+                    state.startup_after_off_ki_left = SMO40_KI_ZERO_AFTER_OFF_SEC
+                    reset_pid_state("SMO40 restart")
+                    log("INFO", f"OFF -> ON: startup window {SMO40_STARTUP_AFTER_OFF_SEC}s; KiZero {SMO40_KI_ZERO_AFTER_OFF_SEC}s")
+                state.was_off = off_mode
+
+            # DHW transition handling: fast step-down after DHW
+            if state.was_dhw and (not dhw_mode):
+                state.dhw_post_left = CORE_POST_DHW_WINDOW_SEC
+                log("INFO", f"DHW -> {'HEAT' if heat_mode else 'OFF'}: post-DHW window {CORE_POST_DHW_WINDOW_SEC}s active")
+            state.was_dhw = dhw_mode
+
+            # SOLARLOCK state machine
+            now = time.time()
+            if SOLARLOCK_ENABLE:
+                if not defrost and ((not dhw_mode) or SOLARLOCK_ACTIVE_IN_DHW):
+                    if (t_buf > (t_fs + SOLARLOCK_ENGAGE_DELTA_K)) and not state.solar_lock_active:
+                        state.solar_lock_active = True
+                        state.solar_lock_until  = now + SOLARLOCK_MIN_HOLD_SEC
+                        log("INFO", "SOLAR_LOCK engaged")
+                    if state.solar_lock_active:
+                        if (now >= state.solar_lock_until) and (t_buf <= (t_fs + SOLARLOCK_RELEASE_DELTA_K)):
+                            state.solar_lock_active = False
+                            log("INFO", "SOLAR_LOCK released")
+            else:
+                state.solar_lock_active = False
+
+            buf_offset, buf_target, buf_err = compute_buf_offset(
+                t_buf,
+                t_fs,
+                defrost=defrost,
+                off_mode=off_mode,
+                dhw_mode=dhw_mode,
+                solar_lock_active=state.solar_lock_active,
+            )
+            pid_setpoint = t_fs + buf_offset
+
+            # ----------------- Decision Logic -----------------
+            context = build_context(t_out, t_fi, t_fs, t_buf, defrost, dhw_mode,
+                                    heat_mode, off_mode, comp_hz, comp_running, mode_str)
+            context.band_idx = state.band_idx if OUTDOOR_FILTER_ENABLE else None
+
+            if DEFROST_ENABLE and context.defrost:
+                park_regulation("DEFROST", context, state)
+                continue
+
+            if SMO40_ENABLE and off_mode and SMO40_SUSPEND_WRITES_WHEN_OFF:
+                park_regulation("OFF", context, state)
+                continue
+
+            decision = compute_control(context, state, pid_setpoint)
+            apply_decision(decision, context, state, pid_setpoint, client,
+                           buf_offset=buf_offset, buf_target=buf_target, buf_err=buf_err)
+            # Timers
+            if state.startup_ramp_left > 0:
+                state.startup_ramp_left = max(0, state.startup_ramp_left - CORE_LOOP_INTERVAL_SEC)
+            if SMO40_ENABLE and state.startup_after_off_left > 0:
+                state.startup_after_off_left = max(0, state.startup_after_off_left - CORE_LOOP_INTERVAL_SEC)
+            if SMO40_ENABLE and state.startup_after_off_ki_left > 0:
+                state.startup_after_off_ki_left = max(0, state.startup_after_off_ki_left - CORE_LOOP_INTERVAL_SEC)
+            if state.dhw_post_left > 0:
+                state.dhw_post_left = max(0, state.dhw_post_left - CORE_LOOP_INTERVAL_SEC)
+            if state.defrost_boost_left > 0:
+                state.defrost_boost_left = max(0, state.defrost_boost_left - CORE_LOOP_INTERVAL_SEC)
+
+        except Exception as e:
+            log("ERROR", f"main exception: {e}")
+            register_cycle_failure("Exception", state)
+        finally:
+            try:
+                client.close()
+            except:
+                pass
+
+        time.sleep(CORE_LOOP_INTERVAL_SEC)
+
+
+if __name__ == "__main__":
+    try:
+        main_loop()
+    finally:
+        # Stopp (SIGTERM), Strg+C oder unerwarteter Absturz: Deckel freigeben.
+        failsafe_release("Programmende", state)
