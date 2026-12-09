@@ -125,6 +125,7 @@ Die TA-Nebenreihe mit Tag `host` (Nov 2024, ein Punkt alle 4 h) wird ignoriert.
 | 4 | `aggregate` | calc-Aggregate für die ganze Historie neu rechnen |
 | 5 | `vergleich_tag.py 734` | Tageswerte alt/neu für die ganze Historie |
 | 6 | `nachtrag uvr1611` | nach Abschalten des alten telegraf: Lücke bis CMI in telegraf-haus |
+| 7 | `abgleich_influx2.py status / ausrichtung / werte / luecken / zaehlen` | Abgleich nach der Umschaltung (nur lesend): Import-Grenze, Lücken mit Influx-Daten, Stichproben Werte, Punkte je Tag und Feld. Bericht `~/abgleich_influx2.txt` |
 
 Grenze und Fortschritt je Quelle stehen in `public.import_influx2_stand` (im selben Commit wie die Daten).
 Ein Tag wird vor dem Schreiben gelöscht und neu geschrieben, Wiederholen ist sicher.
