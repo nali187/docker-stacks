@@ -229,12 +229,19 @@ def cmd_luecken(J):
             m = datetime.fromtimestamp(float(letzt[0][0]), UTC)
             if datetime.now(UTC) - m > timedelta(minutes=LUECKE_MIN):
                 lu.append((m, datetime.now(UTC)))
-        fuellbar, leer, summe_f = [], 0, 0.0
-        for a, b in lu:
-            q = (flux_basis(j, a + timedelta(seconds=1), b - timedelta(seconds=1))
+        def influx_n(a, b):
+            q = (flux_basis(j, a, b)
                  + '\n  |> keep(columns: ["_time"])\n  |> group()\n  |> unique(column: "_time")\n  |> count(column: "_time")')
             rows = flux(q)
-            n = int(rows[0]["_time"]) if rows and rows[0].get("_time", "").isdigit() else 0
+            return int(rows[0]["_time"]) if rows and rows[0].get("_time", "").isdigit() else 0
+        e = alt_ende(j)
+        if e:   # Positivkontrolle: die letzte Stunde vor der Abschaltung muss Punkte liefern
+            k = influx_n(e - timedelta(hours=1), e + timedelta(seconds=1))
+            aus(f"{jid:18s} Kontrolle: Influx-Abfrage liefert in der Stunde vor {fmt(e)} {k} Zeitpunkte"
+                + ("" if k > 0 else "  -> ABFRAGE DEFEKT, Ergebnis unten nicht verwertbar"))
+        fuellbar, leer, summe_f = [], 0, 0.0
+        for a, b in lu:
+            n = influx_n(a + timedelta(seconds=1), b - timedelta(seconds=1))
             minuten = (b - a).total_seconds() / 60
             bew = "Influx hat Daten" if n >= 3 else "auch in Influx leer"
             w.writerow([jid, fmt(a), fmt(b), f"{minuten:.0f}", n, bew])
