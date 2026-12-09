@@ -1,13 +1,14 @@
 # Migration InfluxDB → TimescaleDB
 
 Ziel: Langzeit-Auswertungen (COP, Energie über Jahre) per SQL, schnell und
-reproduzierbar. InfluxDB2 + alter `telegraf` laufen bis zur Abnahme **unverändert** weiter.
+reproduzierbar. Seit 2026-12-09 schreibt nur noch `telegraf-haus` (nach TimescaleDB). Der alte
+`telegraf` ist gestoppt, InfluxDB2 bleibt als eingefrorene Kopie bis nach dem Restore-Test am 1.1.2027.
 
 ## Architektur
 
 ```
 Geräte (SMO S40, Fronius, Shelly, CMI)
-   │                                   ┌─ telegraf (alt) ─► InfluxDB2 ─► Dashboard alt   (unverändert)
+   │                                   ┌─ telegraf (alt, gestoppt) ─► InfluxDB2 ─► Dashboard alt (eingefroren)
    └───────────────────────────────────┤
                                        └─ telegraf-haus ─► TimescaleDB ─► Dashboard v2
                                                           raw.*  (10 s / 30 s Rohdaten)
@@ -40,6 +41,7 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboards „thermische Energie aktuell (TimescaleDB)“ (1:1) und „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
 | 8 | Alten `telegraf` stoppen (nicht löschen), CMI in telegraf-haus aktiv (`10_uvr1611.conf`, 60 s), Lücke mit `import_influx2.py nachtrag uvr1611` schließen. Rückweg: Stack `telegraf` starten, vorher `10_uvr1611.conf` → `.aus` | erledigt 2026-12-09 (alter telegraf aus 14:57 Wiener Zeit, CMI live ab 14:58, Nachtrag uvr1611 gelaufen) |
 | 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | erledigt: Import 2026-12-04, Nachtrag uvr1611 und Abgleich 2026-12-09 (siehe unten) |
+| 10 | InfluxDB2 stilllegen: Archiv-Snapshot, `INFLUX_TOKEN` leeren, `influxdb` stoppen, später löschen (Reihenfolge in `backup/README.md`). Danach `vergleich_*.py`, `migration/*.py`, `telegraf/`, `influxdb/` und die InfluxDB-Zeilen in `backup/excludes.txt` entfernen | offen, frühestens nach dem Restore-Test am 1.1.2027 |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)
 - COP je Temperatur-Bin als Σ Wärme / Σ Strom statt Mittelwert der Minuten-COPs

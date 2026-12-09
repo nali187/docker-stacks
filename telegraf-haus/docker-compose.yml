@@ -1,8 +1,8 @@
 name: telegraf-haus
 
 # Datenerfassung Haustechnik -> TimescaleDB (Stack "timescaledb").
-# Nachfolger von "telegraf3". Der alte Stack "telegraf" (-> InfluxDB2) bleibt
-# davon unberuehrt und laeuft parallel weiter.
+# Nachfolger von "telegraf3". Der alte Stack "telegraf" (-> InfluxDB2) ist seit
+# 2026-12-09 gestoppt. Nie beide gleichzeitig starten (CMI 1 Abfrage/min, SMO).
 
 services:
   telegraf:

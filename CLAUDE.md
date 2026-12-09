@@ -23,8 +23,11 @@ Raspberry Pi OS bookworm). Persistente Daten liegen unter `/srv/docker/<stack>`.
 
 ## Nicht anfassen
 
-- **InfluxDB2-Welt** (`influxdb/`, `telegraf/`, alte Dashboards, Tasks) bleibt unverändert,
-  bis die Migration abgeschlossen ist. Lesen ist ok, das Backup liest z. B. per `influx backup`.
+- **InfluxDB2-Welt** (`influxdb/`, `telegraf/`, alte Dashboards, Tasks) bleibt unverändert
+  bis zum erfolgreichen Restore-Test am 1.1.2027 (Entscheidung 2026-12-09). Seit 9.12. 14:57
+  schreibt niemand mehr hinein; `influxdb` läuft nur noch, damit das Backup den Endstand sichert.
+  Danach Stilllegung in der Reihenfolge aus `backup/README.md` („Wenn InfluxDB2 abgeschaltet wird“).
+  Lesen ist ok, das Backup liest z. B. per `influx backup`.
 - **Secrets nie ins Repo.** Stack-Variablen liegen in Portainer, Backup-Konfiguration unter
   `/etc/pi-backup/`. Im Repo nur `*.example`. Die Originale liegen bei Paul in Bitwarden.
 - **Geräte-Grenzen:** Die TA CMI erlaubt nur 1 Abfrage/min. Die NIBE SMO S40 verträgt nur

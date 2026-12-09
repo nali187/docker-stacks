@@ -1,8 +1,8 @@
 name: timescaledb
 
 # TimescaleDB (PostgreSQL 17) als Langzeit-Speicher fuer telegraf-haus.
-# - Kein Port-Publish: nur Container im "homelab"-Netz (telegraf-haus, grafana,
-#   adminer) brauchen Zugriff. Fuer Zugriff aus dem LAN bei Bedarf
+# - Kein Port-Publish: nur Container im "homelab"-Netz (telegraf-haus, grafana)
+#   brauchen Zugriff. Fuer Zugriff aus dem LAN bei Bedarf
 #   "ports: ['5432:5432']" ergaenzen.
 # - Init-Skripte in ./init laufen NUR beim allerersten Start (leeres Datenverzeichnis).
 # - Image-Tag bewusst fix: ein TimescaleDB-Update braucht danach

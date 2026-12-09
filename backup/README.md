@@ -114,6 +114,9 @@ Zwei bis vier Wochen parallel laufen lassen, mit Duplicati zu einer anderen Uhrz
 Danach Stack `duplicati` in Portainer löschen, `/srv/docker/duplicati` entfernen
 (2,4 GB) und das alte Duplicati-Ziel auf dem NAS aufräumen.
 
+Stand 2026-12-09: Container und Image sind gelöscht. `/srv/docker/duplicati` und das Ziel auf
+dem NAS bleiben bis zum erfolgreichen Restore-Test am 1.1.2027 als Rückfallebene.
+
 ## Kontrolle
 
 - `HC_URL` setzen (healthchecks.io, kostenlos). Dann kommt eine Mail, wenn ein Lauf scheitert
@@ -137,8 +140,15 @@ Danach Stack `duplicati` in Portainer löschen, `/srv/docker/duplicati` entferne
    sudo rsync -a /srv/backup-staging/grafana/   /srv/docker/grafana/data/
    sudo rsync -a /srv/backup-staging/portainer/ /srv/docker/portainer/data/
    ```
-5. Portainer (Host-Compose) starten, Docker-Netze `homelab`, `cloudflared-net` und
-   `vlan50_macvlan` anlegen, dann die Stacks aus dem Repo deployen.
+5. Portainer (Host-Compose) starten, Docker-Netze anlegen, dann die Stacks aus dem Repo deployen:
+   ```bash
+   docker network create homelab
+   docker network create cloudflared-net
+   # AdGuard (IP 192.168.50.54 steht in adguard/docker-compose.yml). Auf dem alten Pi wurde das Netz
+   # aus dem Config-Netz vlan50_clg (nur parent=eth0) erzeugt; direkt angelegt ist es gleichwertig.
+   # Ungetestet - danach mit "docker network inspect vlan50_macvlan" pruefen.
+   docker network create -d macvlan -o parent=eth0 --subnet 192.168.50.0/24 --gateway 192.168.50.1 vlan50_macvlan
+   ```
    Stack-Variablen kommen aus den Portainer-Daten (oder aus Bitwarden).
 6. **TimescaleDB** (leeres `/srv/docker/timescaledb/data`, Stack gestartet; das Init-Skript
    legt Rollen und Schemas an). **`telegraf-haus` erst danach starten**, sonst legt es
@@ -160,8 +170,17 @@ Danach Stack `duplicati` in Portainer löschen, `/srv/docker/duplicati` entferne
 
 ## Wenn InfluxDB2 abgeschaltet wird
 
-Solange die Altdaten nicht nach TimescaleDB migriert und geprüft sind, ist InfluxDB2 die
-einzige Kopie der Historie und muss mitgesichert werden. Vor dem Abschalten:
+Die Altdaten sind seit 2026-12-09 vollständig in TimescaleDB (Abgleich in
+`docs/timescaledb-migration.md`). InfluxDB2 enthält aber weiterhin als Einziges den alten
+calc-Bucket (Ergebnisse der Flux-Tasks). Die Reihenfolge ist wichtig:
+
+- Wird `influxdb` gestoppt, solange `INFLUX_TOKEN` gesetzt ist, scheitert jede Nacht der
+  InfluxDB2-Schritt und das Backup meldet einen Fehler.
+- Wird `INFLUX_TOKEN` geleert, bevor ein Archiv-Snapshot existiert, verschwindet die letzte
+  InfluxDB2-Sicherung nach 12 Monaten durch `forget`.
+
+Ablauf (Entscheidung 2026-12-09: erst nach erfolgreichem Restore-Test am 1.1.2027). Beim
+Restore-Test zeigt jeder Bucket „juengster Punkt (3 Tage): keiner“, das ist erwartet:
 
 1. Einen dauerhaften Archiv-Snapshot anlegen. Das Tag `influx-archiv` wird von `forget`
    (filtert auf `pi-backup`) nie gelöscht:
@@ -169,4 +188,10 @@ einzige Kopie der Historie und muss mitgesichert werden. Vor dem Abschalten:
    sudo bash -c 'set -a; . /etc/pi-backup/repo-offsite.env; restic backup /srv/backup-staging/influxdb2 --tag influx-archiv'
    ```
 2. `INFLUX_TOKEN` in `/etc/pi-backup/backup.env` leeren. `backup.sh` und `restore-test.sh`
-   überspringen InfluxDB2 dann automatisch.
+   überspringen InfluxDB2 dann automatisch, `backup.sh` löscht `/srv/backup-staging/influxdb2`.
+3. Erst jetzt Stack `influxdb` in Portainer stoppen (nicht löschen). Der alte `telegraf` ist
+   seit 2026-12-09 gestoppt.
+4. Nach einer Frist ohne Bedarf: Stacks `influxdb` und `telegraf`, `/srv/docker/influxdb2`,
+   `/srv/docker/telegraf`, die Images `influxdb:2.7.11`/`telegraf:1.36.3` und die
+   InfluxDB2-Datasource samt altem Dashboard in Grafana löschen. Für einen späteren
+   Archiv-Restore lässt sich das Image `influxdb:2.7.11` jederzeit neu laden.
