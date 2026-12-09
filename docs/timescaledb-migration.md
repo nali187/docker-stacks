@@ -38,8 +38,8 @@ Geräte (SMO S40, Fronius, Shelly, CMI)
 | 5 | Continuous Aggregates Stufe A+B, Kompression/Aufbewahrung (`timescaledb/sql/10_calc.sql`), Vergleich `timescaledb/vergleich_influx2.py` – Abfragen: `docs/calc-abfragen.md` | im Repo |
 | 6 | Abnahme Ziel 3: Vergleich alt/neu (`vergleich_tag.py`) | erledigt 2026-12-04 (über die ganze Historie, siehe Ziel 4) |
 | 7 | Grafana-Provisioning: Datasource `TimescaleDB` + Dashboards „thermische Energie aktuell (TimescaleDB)“ (1:1) und „Wärmepumpe & Solar (TimescaleDB)“ (`grafana/provisioning`, Quelle `grafana/dashboards-src`) | im Repo |
-| 8 | Alten `telegraf` stoppen (nicht löschen), CMI in telegraf-haus aktiv (`10_uvr1611.conf`, 60 s), Lücke mit `import_influx2.py nachtrag uvr1611` schließen. Rückweg: Stack `telegraf` starten, vorher `10_uvr1611.conf` → `.aus` | in Arbeit 2026-12-04 |
-| 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | Import erledigt 2026-12-04, Nachtrag uvr1611 nach Schritt 8 offen |
+| 8 | Alten `telegraf` stoppen (nicht löschen), CMI in telegraf-haus aktiv (`10_uvr1611.conf`, 60 s), Lücke mit `import_influx2.py nachtrag uvr1611` schließen. Rückweg: Stack `telegraf` starten, vorher `10_uvr1611.conf` → `.aus` | erledigt 2026-12-09 (alter telegraf aus 14:57 Wiener Zeit, CMI live ab 14:58, Nachtrag uvr1611 gelaufen) |
+| 9 | Ziel 4: Altdaten InfluxDB2 → TimescaleDB (Mapping: `docs/feldmapping-influx2.csv`, Ablauf siehe unten) | erledigt: Import 2026-12-04, Nachtrag uvr1611 und Abgleich 2026-12-09 (siehe unten) |
 
 ### Stufe B (Methodik-Korrekturen, zusätzlich zu Stufe A)
 - COP je Temperatur-Bin als Σ Wärme / Σ Strom statt Mittelwert der Minuten-COPs
@@ -141,3 +141,11 @@ Auffällig sind nur 3 Tage:
 - 10.03.2025 und 16.03.2025: alter Heizwert um 22 bzw. 18 kWh höher, Strom gleich. Ursache offen, vermutlich doppelte Calc-Punkte.
 
 Plausibilität Außentemperatur (−537 °C in der Historie): neue Werte filtert `telegraf-haus/telegraf.d/91_processor_plausibilitaet.conf` (−40…+50 °C), die Historie bereinigt `timescaledb/sql/20_plausibilitaet_at.sql` einmalig.
+
+### Abgleich nach der Umschaltung (2026-12-09, `abgleich_influx2.py`)
+
+- Zählung je Tag und Feld über die ganze Historie: identisch. Einzige Ausnahme: gen24_smartmeter an 5 Tagen 1–2 Werte weniger (Werte ohne gültigen Scale-Factor → NULL, gewollt).
+- Werte an 24 Stichprobentagen Punkt für Punkt identisch; Paralleltag 8.12. als Minutenmittel in allen Spalten gleich (prüft Skalierung von telegraf-haus unabhängig vom Import).
+- Lücken > 5 min: keine, die InfluxDB2 füllen könnte. Umschaltung ohne Lücke. Shelly fehlt 26.07.–03.12.2026 auch in InfluxDB2 (nicht wiederherstellbar).
+- `oeffnung_eev` liefert seit telegraf-haus Werte, InfluxDB2 hatte im Parallelzeitraum keine.
+- wp/heizkreis: ca. 1,3 % der 10-s-Punkte fehlen schon immer (SMO beantwortet etwa jede 13. Minute eine Abfrage nicht), alt wie neu.
