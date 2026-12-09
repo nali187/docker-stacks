@@ -230,10 +230,9 @@ def cmd_luecken(J):
             if datetime.now(UTC) - m > timedelta(minutes=LUECKE_MIN):
                 lu.append((m, datetime.now(UTC)))
         def influx_n(a, b):
-            q = (flux_basis(j, a, b)
-                 + '\n  |> keep(columns: ["_time"])\n  |> group()\n  |> unique(column: "_time")\n  |> count(column: "_time")')
-            rows = flux(q)
-            return int(rows[0]["_time"]) if rows and rows[0].get("_time", "").isdigit() else 0
+            # count() je Reihe (Feld) und davon das Maximum; kein group(), weil die Feldtypen gemischt sind
+            q = flux_basis(j, a, b) + '\n  |> count()\n  |> keep(columns: ["_value"])'
+            return max((int(r["_value"]) for r in flux(q) if r.get("_value", "").isdigit()), default=0)
         e = alt_ende(j)
         if e:   # Positivkontrolle: die letzte Stunde vor der Abschaltung muss Punkte liefern
             k = influx_n(e - timedelta(hours=1), e + timedelta(seconds=1))
