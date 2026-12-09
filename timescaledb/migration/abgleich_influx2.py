@@ -396,7 +396,7 @@ def cmd_werte(J, tage):
 
 
 # ===================================================================== zaehlen
-def cmd_zaehlen(J):
+def cmd_zaehlen(J, nur_tage=None):
     G = grenzen(J)
     datei = Path.home() / "abgleich_tage.csv"
     w = csv.writer(open(datei, "w", newline="", encoding="utf-8"), delimiter=";")
@@ -409,11 +409,23 @@ def cmd_zaehlen(J):
         if not r or not r[0][0]:
             aus(f"{jid}: keine Daten in TimescaleDB")
             continue
-        m = ts(r[0][0]).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        # psql liefert min(time) in der Zeitzone der Datenbank (Wien) -> erst nach UTC, sonst
+        # liegen die Monatsgrenzen auf 23:00 UTC und der Monatsletzte wird zerteilt
+        m = ts(r[0][0]).astimezone(UTC).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         ende = datetime.now(UTC)
         ic, tc, tz = defaultdict(int), defaultdict(int), defaultdict(int)
-        while m < ende:
-            n = m.replace(year=m.year + 1, month=1) if m.month == 12 else m.replace(month=m.month + 1)
+        if nur_tage:
+            fenster = [(datetime.combine(d, datetime.min.time(), UTC),
+                        datetime.combine(d, datetime.min.time(), UTC) + timedelta(days=1)) for d in sorted(nur_tage)]
+        else:
+            fenster = []
+            while m < ende:
+                n = m.replace(year=m.year + 1, month=1) if m.month == 12 else m.replace(month=m.month + 1)
+                fenster.append((m, n))
+                m = n
+        for m, n in fenster:
+            if m >= ende:
+                continue
             q = (flux_basis(j, m, min(n, ende)) + wertfilter(j)
                  + '\n  |> aggregateWindow(every: 1d, fn: count, createEmpty: false, timeSrc: "_start")'
                  + '\n  |> keep(columns: ["_time", "_value", "_field", "Origin"])')
@@ -425,10 +437,9 @@ def cmd_zaehlen(J):
                           + ", ".join(f"count({c})" for c in sp)
                           + f" FROM raw.{j['tabelle']} WHERE time >= '{m.isoformat()}' AND time < '{n.isoformat()}'"
                           f"{kreis_sql(j)} GROUP BY 1;", csv_out=True):
-                tz[x[0]] = int(x[1])
+                tz[x[0]] += int(x[1])
                 for c, v in zip(sp, x[2:]):
-                    tc[(x[0], c)] = int(v)
-            m = n
+                    tc[(x[0], c)] += int(v)
         tage = sorted({k[0] for k in ic} | {k[0] for k in tc})
         stat = defaultdict(lambda: {"tage": 0, "abw_tage": set(), "i": 0, "t": 0})
         for tag in tage:
@@ -466,6 +477,12 @@ if __name__ == "__main__":
     if cmd not in ("status", "ausrichtung", "luecken", "werte", "zaehlen", "alles"):
         sys.exit(__doc__)
     tage = [datetime.fromisoformat(a).date() for a in rest if a[:2] == "20"]
+    if "monatsende" in rest:      # Monatsletzte ab Nov 2024 bis heute
+        d = datetime(2024, 12, 1).date()
+        while d <= datetime.now(UTC).date():
+            tage.append(d - timedelta(days=1))
+            d = (d.replace(year=d.year + 1, month=1) if d.month == 12 else d.replace(month=d.month + 1))
+    rest = [a for a in rest if a != "monatsende"]
     J = auswahl([a for a in rest if a[:2] != "20"])
     aus(f"\n===== abgleich_influx2.py {' '.join(sys.argv[1:])}  ({datetime.now():%Y-%m-%d %H:%M}) =====")
     schritte = ["status", "ausrichtung", "werte", "luecken", "zaehlen"] if cmd == "alles" else [cmd]
@@ -481,5 +498,5 @@ if __name__ == "__main__":
         elif s == "werte":
             cmd_werte(J, tage)
         elif s == "zaehlen":
-            cmd_zaehlen(J)
+            cmd_zaehlen(J, tage)
         aus(f"--- {s} fertig ({(time.time() - t0) / 60:.1f} min)")
