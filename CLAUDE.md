@@ -9,6 +9,7 @@ Raspberry Pi OS bookworm). Persistente Daten liegen unter `/srv/docker/<stack>`.
 |---|---|
 | Migration InfluxDB2 → TimescaleDB (Fahrplan, Status) | `docs/timescaledb-migration.md` |
 | Backup (restic → Hetzner Storage Box, Restore-Test, Notfall-Ablauf) | `backup/README.md` |
+| Lesezugriff für Claude über die Grafana-API (Org „Claude“, Rolle `claude_ro`) | `docs/claude-datenzugriff.md` |
 
 ## Deploy
 

@@ -17,6 +17,8 @@ services:
       - GF_PLUGINS_VOLKOVLABS_ECHARTS_PANEL_ENABLEJAVASCRIPT=true
       # Lese-Passwort der Rolle "grafana" in TimescaleDB (= GRAFANA_DB_PASSWORD im Stack timescaledb)
       - GRAFANA_DB_PASSWORD=${GRAFANA_DB_PASSWORD}
+      # Passwort der Rolle "claude_ro" (Datenquelle in Org "Claude", docs/claude-datenzugriff.md)
+      - CLAUDE_DB_PASSWORD=${CLAUDE_DB_PASSWORD}
     ports:
       - '3000:3000'
     volumes:
