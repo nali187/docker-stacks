@@ -35,7 +35,7 @@ zunächst in `grafana/spaeter/` und wird erst nach Etappe 1 verschoben (Etappe 1
 
 ### Etappe 1b – Datenquelle aktivieren (Claude, Repo)
 
-Claude verschiebt `grafana/spaeter/timescaledb-claude.yaml` nach
+Erledigt 2026-12-15 (Org-ID 2 bestätigt). Claude verschiebt `grafana/spaeter/timescaledb-claude.yaml` nach
 `grafana/provisioning/datasources/` und pusht nach `main`. Erst danach Etappe 2.
 
 ### Etappe 2 – Passwort setzen und Grafana neu ausrollen (Bitwarden + Portainer)

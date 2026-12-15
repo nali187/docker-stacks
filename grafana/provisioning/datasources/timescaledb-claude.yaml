@@ -3,8 +3,8 @@
 # Grafana OSS kennt keine Datenquellen-Rechte, ein Viewer in Org 1 koennte sonst
 # jede Datenquelle abfragen. Das Service-Konto fuer Claude lebt nur in Org 2.
 #
-# ACHTUNG Reihenfolge: Diese Datei liegt bis zum Anlegen der Org "Claude" (ID 2) in grafana/spaeter/,
-# weil Grafana sonst nicht startet (org.notFound). Danach nach provisioning/datasources/ verschieben.
+# Voraussetzung: Org "Claude" mit ID 2 existiert (angelegt 2026-12-15). Ohne sie startet
+# Grafana nicht (org.notFound). Ablauf: docs/claude-datenzugriff.md
 apiVersion: 1
 
 datasources:
