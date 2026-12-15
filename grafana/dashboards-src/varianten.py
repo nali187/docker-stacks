@@ -1290,7 +1290,7 @@ def split():
     d.add(strom_a("Stromleistung WP nach Betriebsart", legend_calcs=("mean", "max"), legend_placement="right"),
           w=24, h=9)
     d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=24, h=9)
-    d.add(tage_tabelle(), w=24, h=10)
+    d.add(tage_tabelle(), w=24, h=11)   # 7 Zeilen + Kopf ohne Scrollen
     d.add(energiesignatur(), w=24, h=10)
     out.append((d, "test_1_uebersicht.json"))
 
