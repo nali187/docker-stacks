@@ -1066,8 +1066,125 @@ def schema_kk():
     return c
 
 
+def schema_hy():
+    """Hydraulik & Solar allein (Test 3), gleiche Gestaltung wie schema_kk() (Paul 2026-12-15).
+    Topologie nach Plan „250306 Schema Heizung“: WP -> Hydrobox -> FlexMaster mitte (Anschluss 09), RL vom
+    FlexMaster unten; Solar 1 (Dach) ueber Plattentauscher in den Puffer; Puffer -> FlexMaster ueber Ladepumpe A06
+    und Umschaltventile oben/mitte, RL unten zurueck; Solar 2 (Carport) direkt in den Solartauscher des FlexMaster;
+    Heizkreise FBH (KS2) und Radiatoren (KS3) aus dem FlexMaster.
+    Regeln wie im Kaeltekreis: Beschriftung naeher an der Leitung als der Wert, Pfeile = Dreiecke."""
+    c = Canvas(fs=1.3)
+    W, H = 1900, 570
+    PT, GAP = 6, 14
+    GW, GK = "#D36BD6", "#5FD3E0"                   # Glykol warm (magenta) / kalt (cyan) wie im Plan
+    lh = round(16 * c.fs)
+
+    def hv(size):
+        return round(max(22, size * 1.4) * c.fs)
+
+    def unter(x, linie, txt, field, w=170, size=15, **kw):
+        c.kv(x, linie + GAP, txt, field, w=w, size=size, **kw)
+
+    def ueber(x, linie, txt, field, w=170, size=15, **kw):
+        c.vk(x, linie - GAP - lh - hv(size) + 2, txt, field, w=w, size=size, **kw)
+
+    def titel(x, y, w, txt, size=13):
+        c._add("text", x, y, w, 30, config={"text": {"fixed": txt, "mode": "fixed"}, "align": "center",
+               "valign": "middle", "color": {"fixed": "text"}, "size": round(size * c.fs)})
+
+    PX0, PX1, PY0, PY1 = 600, 740, 100, 410          # Puffer
+    FX0, FX1, FY0, FY1 = 1080, 1240, 60, 540          # FlexMaster
+    VLW, RLW = 420, 490                               # WP-Vorlauf / -Ruecklauf
+    SV, SR = 155, 330                                 # Solar 1 sekundaer VL / RL
+    PFV, PFR = 155, 370                               # Puffer -> Flex VL / RL
+    K2 = 500                                          # Solar 2 Glykol am FlexMaster
+
+    # ---------------- Speicher
+    c.box(PX0, PY0, PX1 - PX0, PY1 - PY0, "", "rgba(184,119,217,0.18)")
+    titel(PX0, PY0 + 8, PX1 - PX0, "Puffer 1000 l")
+    for i, (lab, f) in enumerate((("oben E04", "Puffer oben"), ("mitte E05", "Puffer mitte"), ("unten E06", "Puffer unten"))):
+        c.kv(PX0 + 5, PY0 + 60 + i * 85, lab, f, w=PX1 - PX0 - 10, size=18, align="center")
+    c.box(FX0, FY0, FX1 - FX0, FY1 - FY0, "", "rgba(242,73,92,0.14)")
+    titel(FX0, FY0 + 8, FX1 - FX0, "FlexMaster 800 l")
+    for i, (lab, f) in enumerate((("Warmwasser BT6", "Warmwasser BT6"), ("oben E10", "Flex oben"),
+                                  ("mitte E11", "Flex mitte"), ("ext. Vorlauf BT25", "ext. Vorlauf BT25"),
+                                  ("unten E14", "Flex unten"))):
+        c.kv(FX0 + 5, FY0 + 55 + i * 90, lab, f, w=FX1 - FX0 - 10, size=18, align="center")
+
+    # ---------------- Waermepumpe + Hydrobox (links unten)
+    c.box(30, 370, 200, 180, "", "rgba(184,119,217,0.25)")
+    titel(30, 376, 200, "Wärmepumpe")
+    c.kv(38, 410, "Betriebsart", "Betriebsart", w=110, size=15, colored=True)
+    c.kv(150, 410, "COP", "COP", w=72, size=15, align="right")
+    c.kv(38, 475, "Wärme", "Wärmeleistung", w=90, size=15)
+    c.kv(132, 475, "Strom", "Stromaufnahme", w=90, size=15, align="right")
+    c.hpipe(230, FX0, VLW, VL, PT); c.dreieck(520, VLW, "r", VL); c.dreieck(1000, VLW, "r", VL)
+    c.hpipe(230, FX0, RLW, RL, PT); c.dreieck(525, RLW, "l", RL); c.dreieck(1005, RLW, "l", RL)
+    ueber(250, VLW, "Vorlauf BT12", "Vorlauf BT12", w=150)
+    ueber(250, RLW, "Rücklauf BT3", "Rücklauf BT3", w=150)
+    # Hydrobox: Pumpe GP12 und Durchfluss BF1 sitzen im Ruecklauf
+    c._add("ellipse", 400 - 17, RLW - 17, 34, 34, bg=RL)
+    e = c._add("ellipse", 400 - 13, RLW - 13, 26, 26, bg="#22252B")
+    e["config"] = {"text": {"fixed": "▶", "mode": "fixed"}, "align": "center", "valign": "middle",
+                   "color": {"fixed": "text"}, "size": round(10 * c.fs)}
+    unter(250, RLW, "Hydrobox-Pumpe GP12", "Ladepumpe GP12", w=180)
+    unter(440, RLW, "Durchfluss BF1", "Volumenstrom BF1", w=150)
+
+    # ---------------- Solar 1 (Dach) ueber Plattentauscher in den Puffer
+    c.box(30, 15, 330, 60, "", "rgba(211,107,214,0.20)")
+    titel(30, 17, 200, "Kollektor 1 (Dach)", size=12)
+    c.value(30, 42, "Kollektor 1", w=200, size=18, align="center")
+    c.kv(230, 20, "Pumpe Solar 1", "Pumpe Solar 1", w=120, align="center", colored=True)
+    c.vpipe(110, 75, 150, GW, PT); c.dreieck(110, 112, "d", GW)
+    c.vpipe(150, 75, 150, GK, PT); c.dreieck(150, 112, "u", GK)
+    c.kv(165, 88, "vor WT", "K1 VL vor WT", w=110)
+    c.box(90, 150, 80, 36, "WT", "rgba(128,128,128,0.35)", valign="middle")
+    c.hpipe(170, PX0, SV, VL, PT); c.dreieck(520, SV, "r", VL)
+    ueber(330, SV, "Solar 1 nach WT", "K1 VL nach WT", w=170)
+    c.hpipe(150, PX0, SR, RL, PT); c.vpipe(150, 186, SR, RL, PT); c.ecke(150, SR, RL, PT)
+    c.dreieck(425, SR, "l", RL)
+    ueber(250, SR, "Pumpe nach WT (A07)", "Pumpe Solar 1 nach WT", w=190, colored=True)
+
+    # ---------------- Puffer -> FlexMaster
+    c.hpipe(PX1, FX0, PFV, VL, PT); c.dreieck(800, PFV, "r", VL)
+    ueber(760, PFV, "Puffer → Flex VL", "Puffer-Flex VL", w=170)
+    unter(760, PFV, "Ladepumpe A06", "Ladepumpe FlexMaster", w=150, colored=True)
+    unter(915, PFV, "Ventil oben | mitte", "Ventil Flex oben", w=150, align="right", colored=True)
+    c.value(915, PFV + GAP + lh + hv(15) - 4, "Ventil Flex mitte", w=150, size=15, align="right", colored=True)
+    c.hpipe(PX1, FX0, PFR, RL, PT); c.dreieck(805, PFR, "l", RL)
+    ueber(760, PFR, "Flex → Puffer RL", "Puffer-Flex RL", w=170)
+    ueber(930, PFR, "Durchfluss", "Puffer-Flex Volumenstrom", w=130, align="right")
+
+    # ---------------- Solar 2 (Carport) direkt in den FlexMaster
+    c.hpipe(FX1, 1310, K2 - 18, GW, PT); c.dreieck(1270, K2 - 18, "l", GW)
+    c.hpipe(FX1, 1310, K2 + 18, GK, PT); c.dreieck(1275, K2 + 18, "r", GK)
+    c.box(1310, K2 - 45, 200, 90, "", "rgba(211,107,214,0.20)")
+    titel(1310, K2 - 42, 200, "Kollektor 2 (Carport)", size=12)
+    c.value(1310, K2 - 15, "Kollektor 2", w=200, size=18, align="center")
+    c.kv(1520, K2 - 48, "VL | RL", "Kollektor 2 VL", w=90)
+    c.value(1520, K2 - 48 + round(15 * c.fs) + hv(15) - 4, "Kollektor 2 RL", w=90, size=15)
+    c.kv(1620, K2 - 48, "Durchfluss", "Kollektor 2 Volumenstrom", w=120)
+    c.kv(1750, K2 - 48, "Pumpe Solar 2", "Pumpe Solar 2", w=130, colored=True)
+
+    # ---------------- Heizkreise aus dem FlexMaster
+    for name, k, yv, yr in (("Fußbodenheizung KS2", "2", 100, 160), ("Radiatoren KS3", "3", 320, 380)):
+        c.hpipe(FX1, 1520, yv, VL, PT); c.dreieck(1470, yv, "r", VL)
+        c.hpipe(FX1, 1520, yr, RL, PT); c.dreieck(1475, yr, "l", RL)
+        ueber(1270, yv, "Vorlauf Ist", f"KS{k} Vorlauf", w=110)
+        ueber(1385, yv, "Soll", f"KS{k} Soll", w=90)
+        unter(1270, yr, "Rücklauf", f"KS{k} Rücklauf", w=110)
+        c.box(1520, yv - 30, 260, yr - yv + 60, "", "rgba(128,128,128,0.14)")
+        titel(1520, yv - 26, 260, name)
+        c.kv(1530, yv + 8, "Mischer", f"KS{k} Mischer", w=115, size=16, align="center")
+        c.kv(1655, yv + 8, "Spreizung", f"KS{k} Spreizung", w=115, size=16, align="center")
+    c.kv(1790, 10, "Außen BT1", "Außentemperatur BT1", w=110, size=18, align="right")
+    c.skalieren(W, H)
+    return c
+
+
 def schema_panel(hydraulik=True):
-    c = schema_canvas(hydraulik) if hydraulik else schema_kk()
+    # hydraulik: True = altes Kombi-Schema (Varianten), False = Kaeltekreis (Test 2), "hy" = Hydraulik (Test 3)
+    c = schema_hy() if hydraulik == "hy" else (schema_canvas(hydraulik) if hydraulik else schema_kk())
     last60 = ("FROM raw.wp WHERE $__timeFilter(time)\n"
               "  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'")
     wp = f"""
@@ -1118,7 +1235,13 @@ SELECT puffer_oben AS "Puffer oben", puffer_mitte AS "Puffer mitte", puffer_unte
   kollektor_1 AS "Kollektor 1", kollektor_1_vl_nach_wt AS "K1 VL nach WT", pumpe_solar_1_digital AS "Pumpe Solar 1",
   ladepumpe_flexmaster_digital AS "Ladepumpe FlexMaster",
   flexmaster_oben AS "Flex oben", flexmaster_mitte AS "Flex mitte", flexmaster_unten AS "Flex unten",
-  kollektor_2 AS "Kollektor 2", pumpe_solar_2_digital AS "Pumpe Solar 2"
+  kollektor_2 AS "Kollektor 2", pumpe_solar_2_digital AS "Pumpe Solar 2",
+  kollektor_1_vl_vor_wt AS "K1 VL vor WT", ladepumpe_speicher_digital AS "Pumpe Solar 1 nach WT",
+  puffer_flexmaster_vl AS "Puffer-Flex VL", puffer_flexmaster_rl AS "Puffer-Flex RL",
+  puffer_flexmaster_volumenstrom AS "Puffer-Flex Volumenstrom",
+  ventil_flexmaster_oben AS "Ventil Flex oben", ventil_flexmaster_mitte AS "Ventil Flex mitte",
+  kollektor_2_vl AS "Kollektor 2 VL", kollektor_2_rl AS "Kollektor 2 RL",
+  kollektor_2_volumenstrom AS "Kollektor 2 Volumenstrom"
 FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
     targets = [target(wp)]
     if hydraulik:
@@ -1127,7 +1250,8 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
     temps = ["Verdampfer BT16", "Außenluft BT28", "Inverter-Temp.", "Sauggas BT17", "Heißgas BT14",
              "Flüssigkeit BT15", "Verdampfung BP8", "Kondensation BP9", "Vorlauf BT12", "Rücklauf BT3",
              "Warmwasser BT6", "ext. Vorlauf BT25", "Außentemperatur BT1", "Puffer oben", "Puffer mitte",
-             "Puffer unten", "Kollektor 1", "K1 VL nach WT", "Flex oben", "Flex mitte", "Flex unten", "Kollektor 2",
+             "Puffer unten", "Kollektor 1", "K1 VL nach WT", "K1 VL vor WT", "Puffer-Flex VL", "Puffer-Flex RL",
+             "Kollektor 2 VL", "Kollektor 2 RL", "Flex oben", "Flex mitte", "Flex unten", "Kollektor 2",
              "KS2 Vorlauf", "KS2 Soll", "KS2 Rücklauf", "KS3 Vorlauf", "KS3 Soll", "KS3 Rücklauf"]
     kelvin = ["Verdampfer-ΔT", "Heißgas-Überhitzung", "Temperaturhub", "Überhitzung Soll", "KS2 Spreizung",
               "KS3 Spreizung"]
@@ -1151,7 +1275,14 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
         ov("Enteisungs-Index", decimals=0), ov("Volumenstrom BF1", unit="l/min", decimals=1),
         ov("Ladepumpe GP12", unit="percent", decimals=0),
         ov("KS2 Mischer", decimals=0), ov("KS3 Mischer", decimals=0)]
-    for f in ("Pumpe Solar 1", "Pumpe Solar 2", "Ladepumpe FlexMaster"):
+    ovs += [ov(f, unit="suffix: l/h", decimals=0) for f in ("Puffer-Flex Volumenstrom", "Kollektor 2 Volumenstrom")]
+    for f in ("Ventil Flex oben", "Ventil Flex mitte"):
+        ovs.append({"matcher": {"id": "byName", "options": f}, "properties": [
+            {"id": "mappings", "value": [{"type": "value", "options": {
+                "0": {"text": "zu", "color": "#8F8F8F", "index": 0}, "1": {"text": "offen", "color": "green", "index": 1}}},
+                {"type": "range", "options": {"from": 0.5, "to": 1000, "result": {"text": "offen", "color": "green", "index": 2}}}]},
+            {"id": "color", "value": {"mode": "thresholds"}}]})
+    for f in ("Pumpe Solar 1", "Pumpe Solar 2", "Ladepumpe FlexMaster", "Pumpe Solar 1 nach WT"):
         ovs.append({"matcher": {"id": "byName", "options": f}, "properties": [
             {"id": "mappings", "value": an_aus}, {"id": "color", "value": {"mode": "thresholds"}}]})
     ovs.append({"matcher": {"id": "byName", "options": "Enteisung"}, "properties": [
@@ -1173,7 +1304,8 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
         {"id": "color", "value": {"mode": "thresholds"}}]})
     vorhanden = set(re.findall(r'AS "([^"]+)"', "\n".join(t["rawSql"] for t in targets)))
     ovs = [o for o in ovs if o["matcher"]["options"] in vorhanden]
-    title = "A: Schema Kältekreis + Hydraulik" if hydraulik else "Schema Kältekreis"
+    title = ("Schema Hydraulik & Solar" if hydraulik == "hy" else
+             "A: Schema Kältekreis + Hydraulik" if hydraulik else "Schema Kältekreis")
     return {"type": "canvas", "title": title, "datasource": DS, "targets": targets,
             "description": "Werte = Mittel der letzten 60 s am Ende des gewählten Zeitraums (Solar: letzter "
                            "Minutenwert). Für einen bestimmten Moment den Zeitraum so wählen, dass er dort endet. "
@@ -1182,7 +1314,7 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
                                          "thresholds": {"mode": "absolute", "steps": steps("text", None)}},
                             "overrides": ovs},
             "options": {"inlineEditing": False, "showAdvancedTypes": True, "panZoom": False,
-                        "zoomToContent": hydraulik, "infinitePan": False,
+                        "zoomToContent": hydraulik is True, "infinitePan": False,
                         "tooltip": {"mode": "single", "disableForOneClick": False},
                         "root": {"type": "frame", "name": "root", "elements": c.el,
                                  "background": {"color": {"fixed": "transparent"}},
@@ -1499,7 +1631,7 @@ def split():
     d = Dash("test-hydraulik", "Test – 3 Hydraulik & Solar", "now/d",
              "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
-    d.add(schema_panel(True), w=24, h=22)
+    d.add(schema_panel("hy"), w=24, h=17)
     d.add(hk("2", "FBH"), w=12, h=9)
     d.add(hk("3", "Radiatoren"), w=12, h=9)
     d.add(schichtung(), w=24, h=8)

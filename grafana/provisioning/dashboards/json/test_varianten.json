@@ -7502,7 +7502,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT puffer_oben AS \"Puffer oben\", puffer_mitte AS \"Puffer mitte\", puffer_unten AS \"Puffer unten\",\n  kollektor_1 AS \"Kollektor 1\", kollektor_1_vl_nach_wt AS \"K1 VL nach WT\", pumpe_solar_1_digital AS \"Pumpe Solar 1\",\n  ladepumpe_flexmaster_digital AS \"Ladepumpe FlexMaster\",\n  flexmaster_oben AS \"Flex oben\", flexmaster_mitte AS \"Flex mitte\", flexmaster_unten AS \"Flex unten\",\n  kollektor_2 AS \"Kollektor 2\", pumpe_solar_2_digital AS \"Pumpe Solar 2\"\nFROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"
+              "rawSql": "SELECT puffer_oben AS \"Puffer oben\", puffer_mitte AS \"Puffer mitte\", puffer_unten AS \"Puffer unten\",\n  kollektor_1 AS \"Kollektor 1\", kollektor_1_vl_nach_wt AS \"K1 VL nach WT\", pumpe_solar_1_digital AS \"Pumpe Solar 1\",\n  ladepumpe_flexmaster_digital AS \"Ladepumpe FlexMaster\",\n  flexmaster_oben AS \"Flex oben\", flexmaster_mitte AS \"Flex mitte\", flexmaster_unten AS \"Flex unten\",\n  kollektor_2 AS \"Kollektor 2\", pumpe_solar_2_digital AS \"Pumpe Solar 2\",\n  kollektor_1_vl_vor_wt AS \"K1 VL vor WT\", ladepumpe_speicher_digital AS \"Pumpe Solar 1 nach WT\",\n  puffer_flexmaster_vl AS \"Puffer-Flex VL\", puffer_flexmaster_rl AS \"Puffer-Flex RL\",\n  puffer_flexmaster_volumenstrom AS \"Puffer-Flex Volumenstrom\",\n  ventil_flexmaster_oben AS \"Ventil Flex oben\", ventil_flexmaster_mitte AS \"Ventil Flex mitte\",\n  kollektor_2_vl AS \"Kollektor 2 VL\", kollektor_2_rl AS \"Kollektor 2 RL\",\n  kollektor_2_volumenstrom AS \"Kollektor 2 Volumenstrom\"\nFROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"
             }
           ],
           "description": "Werte = Mittel der letzten 60 s am Ende des gewählten Zeitraums (Solar: letzter Minutenwert). Für einen bestimmten Moment den Zeitraum so wählen, dass er dort endet. Kennzahlen nur bei laufendem Verdichter ohne Enteisung, sonst leer.",
@@ -7800,6 +7800,86 @@
                 "matcher": {
                   "id": "byName",
                   "options": "K1 VL nach WT"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "K1 VL vor WT"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Puffer-Flex VL"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Puffer-Flex RL"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kollektor 2 VL"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kollektor 2 RL"
                 },
                 "properties": [
                   {
@@ -8463,6 +8543,130 @@
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Puffer-Flex Volumenstrom"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "suffix: l/h"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kollektor 2 Volumenstrom"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "suffix: l/h"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Ventil Flex oben"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "zu",
+                            "color": "#8F8F8F",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "offen",
+                            "color": "green",
+                            "index": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "range",
+                        "options": {
+                          "from": 0.5,
+                          "to": 1000,
+                          "result": {
+                            "text": "offen",
+                            "color": "green",
+                            "index": 2
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Ventil Flex mitte"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "zu",
+                            "color": "#8F8F8F",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "offen",
+                            "color": "green",
+                            "index": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "range",
+                        "options": {
+                          "from": 0.5,
+                          "to": 1000,
+                          "result": {
+                            "text": "offen",
+                            "color": "green",
+                            "index": 2
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Pumpe Solar 1"
                 },
                 "properties": [
@@ -8532,6 +8736,40 @@
                 "matcher": {
                   "id": "byName",
                   "options": "Ladepumpe FlexMaster"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "aus",
+                            "color": "#8F8F8F",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "an",
+                            "color": "green",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pumpe Solar 1 nach WT"
                 },
                 "properties": [
                   {
