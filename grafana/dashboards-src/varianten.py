@@ -31,6 +31,12 @@ DS = {"type": "grafana-postgresql-datasource", "uid": "timescaledb-home"}
 TZ = "Europe/Vienna"
 IV = "($__interval_ms * INTERVAL '1 millisecond')"
 
+# Hochdruck in bar (Ueberdruck), aus der Kondensationstemperatur BP9 berechnet: Die SMO S40 liefert
+# den Hochdruck nur als Taupunkt-Temperatur. Saettigungskurve R290 (Propan), angepasst als
+# ln(p_abs) = A - B / (T + 269.65). Gegenprobe an BP8 (dort gibt es bar und °C): mittlere
+# Abweichung 0,03 bar ueber 7 Tage (2026-12-15) -> Kaeltemittel R290 bestaetigt.
+HOCHDRUCK = "(exp(9.775034 - 2216.3694 / (hochdruck_bp9_dew + 269.65)) - 1.013)"
+
 # Waermeleistung je 10-s-Zeile in kW (wie calc.wp_1m)
 Q = "(volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))"
 LAEUFT = "verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0"
@@ -767,16 +773,16 @@ class Canvas:
     def luefter(self, cx, cy, r, color="#C8C8C8"):
         """Ventilator-Symbol: Ring, Nabe, 3 Fluegel (gedrehte Ellipsen)."""
         import math
-        self._add("ellipse", cx - r, cy - r, 2 * r, 2 * r, border=color).update(
-            {"border": {"color": {"fixed": color}, "width": 3, "radius": 0}})
+        self._add("ellipse", cx - r, cy - r, 2 * r, 2 * r, bg=color)          # Ring = 2 Kreise, ohne Rahmen
+        self._add("ellipse", cx - r + 3, cy - r + 3, 2 * r - 6, 2 * r - 6, bg="#1F2A3A")
         lw, lh = r * 0.42, r * 0.78               # Fluegel: Breite x Laenge
         for wnk in (0, 120, 240):
             bx = cx + math.sin(math.radians(wnk)) * r * 0.45
             by = cy - math.cos(math.radians(wnk)) * r * 0.45
             e = self._add("ellipse", bx - lw / 2, by - lh / 2, lw, lh, bg=color)
             e["placement"]["rotation"] = wnk
-        self._add("ellipse", cx - r * 0.2, cy - r * 0.2, r * 0.4, r * 0.4, bg="#22252B",
-                  border=color)
+        self._add("ellipse", cx - r * 0.2, cy - r * 0.2, r * 0.4, r * 0.4, bg=color)
+        self._add("ellipse", cx - r * 0.1, cy - r * 0.1, r * 0.2, r * 0.2, bg="#22252B")
 
     def ecke(self, x, y, color, t=5):
         """Quadrat auf einem Leitungsknick, damit die Ecke sicher geschlossen aussieht."""
@@ -1003,12 +1009,13 @@ def schema_kk():
     # Druckgeber als Symbol an der senkrechten Saug- bzw. Heissgasleitung (Lage im Geraet nicht geprueft)
     yp = (T + BT) / 2 + 5
     for x, txt, col in ((VX, "Niederdruck BP8", SAUG), (KX, "Hochdruck BP9", HEISS)):
-        e = c._add("ellipse", x - 16, yp - 16, 32, 32, bg="#22252B", border=col)
-        e["border"]["width"] = 3
+        # ohne Rahmen: Grafana zeichnet Rahmen ausserhalb der Box, das verschiebt den Kreis
+        c._add("ellipse", x - 17, yp - 17, 34, 34, bg=col)
+        e = c._add("ellipse", x - 13, yp - 13, 26, 26, bg="#22252B")
         e["config"] = {"text": {"fixed": "P", "mode": "fixed"}, "align": "center", "valign": "middle",
                        "color": {"fixed": "text"}, "size": round(12 * c.fs)}
     c.kv(VX - 205, yp - 25, "Niederdruck BP8", "Niederdruck BP8", w=180, align="right")
-    c.label(KX + 25, yp - 12, "Hochdruck BP9 (nur als °C)", w=230)
+    c.kv(KX + 25, yp - 25, "Hochdruck BP9 (berechnet)", "Hochdruck BP9", w=230)
     c.ecke(KX, U, FLUESSIG, PT); c.ecke(VX, U, ZWEIPH, PT)
     # Zustaende aussen an den Ecken
     ueber(VX - 5, T, "Sauggas BT17", "Sauggas BT17")
@@ -1032,8 +1039,8 @@ def schema_kk():
     c.hpipe(480, VX - 90, 225, LUFT, 10); c.dreieck(VX - 82, 225, "r", LUFT, 36)
     ueber(480, 225, "Außenluft BT28", "Außenluft BT28", w=160)
     # Wasserseite: Vorlauf (raus) und Ruecklauf (rein) am Kondensator
-    c.hpipe(KX + 65, 1430, 215, VL, PT); c.dreieck(1405, 215, "r", VL)
-    ueber(KX + 75, 215, "Vorlauf BT12", "Vorlauf BT12", w=160)
+    c.hpipe(KX + 65, 1430, 245, VL, PT); c.dreieck(1405, 245, "r", VL)
+    ueber(KX + 75, 245, "Vorlauf BT12", "Vorlauf BT12", w=160)
     c.hpipe(KX + 65, 1430, 385, RL, PT); c.dreieck(1405 - KORR, 385, "l", RL)
     unter(KX + 75, 385, "Rücklauf BT3", "Rücklauf BT3", w=160)
     c.skalieren(W, H)
@@ -1065,6 +1072,7 @@ SELECT
   sum({Q}) FILTER (WHERE {LAEUFT}) / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT}), 0)
     / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE {LAEUFT}), 0) AS "Gütegrad",
   avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE {LAEUFT}) AS "Carnot-COP Anlage",
+  avg({HOCHDRUCK}) AS "Hochdruck BP9",
   sum({Q}) FILTER (WHERE {LAEUFT}) / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT}), 0)
     / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE {LAEUFT}), 0) AS "Gütegrad Anlage",
   avg({Q}) AS "Wärmeleistung", avg(stromaufnahme) AS "Stromaufnahme",
@@ -1119,6 +1127,7 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
         ov("Wärmeleistung", unit="kwatt", decimals=1), ov("Stromaufnahme", unit="kwatt", decimals=2),
         ov("Frequenz Ist", unit="hertz", decimals=0), ov("Lüfter", unit="rotrpm", decimals=0),
         ov("EEV-Öffnung", unit="none", decimals=0), ov("Niederdruck BP8", unit="pressurebar", decimals=2),
+        ov("Hochdruck BP9", unit="pressurebar", decimals=1),
         ov("Enteisungs-Index", decimals=0), ov("Volumenstrom BF1", unit="l/min", decimals=1),
         ov("Ladepumpe GP12", unit="percent", decimals=0),
         ov("KS2 Mischer", decimals=0), ov("KS3 Mischer", decimals=0)]
