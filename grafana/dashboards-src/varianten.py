@@ -85,7 +85,8 @@ def steps(*pairs):
 
 def ts(title, targets, unit="none", desc="", overrides=(), bars=False, stack=False, fill=None,
        legend_calcs=("mean", "min", "max"), interval=None, time_from=None, decimals=None,
-       min_=None, max_=None, step_line=False, legend="table", thresholds=None, tstyle="off"):
+       min_=None, max_=None, step_line=False, legend="table", thresholds=None, tstyle="off",
+       legend_placement="bottom"):
     custom = {"drawStyle": "bars" if bars else "line", "lineWidth": 1,
               "fillOpacity": fill if fill is not None else (80 if bars else 0),
               "showPoints": "never", "spanNulls": False, "lineInterpolation": "stepAfter" if step_line else "linear",
@@ -103,7 +104,7 @@ def ts(title, targets, unit="none", desc="", overrides=(), bars=False, stack=Fal
         d["thresholds"] = {"mode": "absolute", "steps": thresholds}
     p = {"type": "timeseries", "title": title, "description": desc, "datasource": DS,
          "targets": targets, "fieldConfig": {"defaults": d, "overrides": list(overrides)},
-         "options": {"legend": {"displayMode": legend, "placement": "bottom", "showLegend": True,
+         "options": {"legend": {"displayMode": legend, "placement": legend_placement, "showLegend": True,
                                 "calcs": list(legend_calcs)},
                      "tooltip": {"mode": "multi", "sort": "none", "hideZeros": False}}}
     if interval:
@@ -113,7 +114,8 @@ def ts(title, targets, unit="none", desc="", overrides=(), bars=False, stack=Fal
     return p
 
 
-def stat(title, sql, unit="none", decimals=1, thresholds=None, desc="", color_mode="value"):
+def stat(title, sql, unit="none", decimals=1, thresholds=None, desc="", color_mode="value",
+         text_mode="value_and_name", value_size=None, title_size=None):
     return {"type": "stat", "title": title, "description": desc, "datasource": DS,
             "targets": [target(sql)],
             "fieldConfig": {"defaults": {"unit": unit, "decimals": decimals, "color": {"mode": "thresholds"},
@@ -121,8 +123,9 @@ def stat(title, sql, unit="none", decimals=1, thresholds=None, desc="", color_mo
                                                         "steps": thresholds or steps("text", None)}},
                             "overrides": []},
             "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-                        "colorMode": color_mode, "graphMode": "none", "textMode": "value_and_name",
-                        "justifyMode": "center", "orientation": "auto", "wideLayout": True}}
+                        "colorMode": color_mode, "graphMode": "none", "textMode": text_mode,
+                        "justifyMode": "center", "orientation": "auto", "wideLayout": True,
+                        "text": {k: v for k, v in (("valueSize", value_size), ("titleSize", title_size)) if v}}}
 
 
 def text(title, md):
@@ -284,13 +287,15 @@ STROM_OV = [ov("Heizen", color=C["heizen"]), ov("Warmwasser", color=C["ww"]),
             ov("Enteisung", color=C["enteisung"]), ov("Standby/sonst", color="#808080")]
 
 
-def strom_a():
-    return ts("A: Stromleistung WP nach Betriebsart + Heizraum gesamt", [
+def strom_a(title="A: Stromleistung WP nach Betriebsart + Heizraum gesamt", legend_calcs=("mean", "min", "max"),
+            legend_placement="bottom"):
+    return ts(title, [
         target(f"SELECT time_bucket({IV}, time) AS time,{STROM_MODI}\n"
                f"FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"),
         target(f"SELECT time_bucket({IV}, bucket) AS time, avg(heizraum_kw) AS \"Heizraum gesamt (Shelly)\"\n"
                f"FROM calc.heizraum_1m WHERE $__timeFilter(bucket) GROUP BY 1 ORDER BY 1", ref="B")],
-        unit="kwatt", stack=True, fill=60, interval="1m",
+        unit="kwatt", stack=True, fill=60, interval="1m", legend_calcs=legend_calcs,
+        legend_placement=legend_placement,
         overrides=STROM_OV + [ov("Heizraum gesamt (Shelly)", color=C["heizraum"], stack="none", fill=0, width=2)],
         desc="Gestapelte Flächen = Stromaufnahme der WP (Reg. 2305) je Betriebsart. Lila Linie = ganzer Heizraum "
              "(Shelly, inkl. Pumpen). Der Abstand zwischen Fläche und Linie sind Pumpen & Nebenverbraucher.")
@@ -966,30 +971,44 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
 
 
 # =========================================================================
-# Kacheln "Heute" fuer die Uebersicht
+# Kacheln fuer die Uebersicht (folgen dem Zeitraum oben, Standard: heute)
 # =========================================================================
-HEUTE = f"time_bucket(INTERVAL '1 day', now(), '{TZ}')"
+KACHEL_WERT = 36                    # gleiche Schriftgroesse in allen Kacheln
+COP_STUFEN = steps("red", None, "orange", 2.5, "green", 3.5)
+WP_ZEITRAUM = "FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"
+
+
+def kachel(title, sql, unit="none", decimals=1, thresholds=None, desc=""):
+    """Nur der Wert (ohne Namen davor), einheitliche Groesse."""
+    return stat(title, sql, unit, decimals, thresholds, desc, text_mode="value", value_size=KACHEL_WERT)
 
 
 def kacheln_heute():
     ent = (f"SELECT count(*) FILTER (WHERE typ = 'normal') AS \"normal\", "
            f"count(*) FILTER (WHERE typ = 'Notenteisung') AS \"Not\"\n"
-           f"FROM ({enteisungen(HEUTE, 'now()')}) e")
+           f"FROM ({enteisungen()}) e")
     out = [
-        stat("Wärme WP heute", f"SELECT b_heizen_kwh + b_ww_kwh + b_enteisung_kwh AS \"Wärme\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", "kwatth"),
-        stat("Strom WP heute", f"SELECT strom_kwh AS \"Strom\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", "kwatth"),
-        stat("COP heute (mit Enteisung)", f"""SELECT w_mit / nullif(s_mit, 0) AS "COP"
+        kachel("Wärme WP", f"SELECT sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) AS \"Wärme\" {WP_ZEITRAUM}",
+               "kwatth", 0, desc="Wärme der WP (Heizen + WW, abzüglich Enteisung) im gewählten Zeitraum."),
+        kachel("Strom WP", f"SELECT sum(strom_kwh) AS \"Strom\" {WP_ZEITRAUM}", "kwatth", 1,
+               desc="Stromaufnahme der WP (Reg. 2305) im gewählten Zeitraum."),
+        kachel("COP", f"""SELECT w_mit / nullif(s_mit, 0) AS "COP"
 FROM (SELECT{COP_SUMMEN}
-  FROM calc.wp_1m WHERE bucket >= {HEUTE}) s""", decimals=2,
-             thresholds=steps("red", None, "orange", 2.5, "green", 3.5), desc=COP_DESC),
-        stat("Arbeitszahl System heute", f"SELECT b_az_system AS \"AZ\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", decimals=2,
-             desc="Wärme WP ÷ Strom des ganzen Heizraums (Shelly, inkl. Pumpen)."),
-        stat("Solar heute", f"SELECT sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)) AS \"Solar\" "
-                            f"FROM calc.solar_1h WHERE bucket >= {HEUTE}", "kwatth"),
-        stat("Enteisungen heute", ent, decimals=0,
-             thresholds=steps("text", None), desc=f"Notenteisung = Index-Sprung > {SPRUNG_SCHWELLE} kurz vor dem Start."),
-        stat("Starts heute", f"SELECT starts AS \"Starts\" FROM calc.v_wp_tag WHERE tag = {HEUTE}", decimals=0),
-        stat("Außentemperatur", "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp ORDER BY time DESC LIMIT 1", "celsius"),
+  FROM calc.wp_1m WHERE $__timeFilter(bucket)) s""", decimals=2, thresholds=COP_STUFEN,
+               desc="Mit Enteisung. " + COP_DESC),
+        kachel("AZ System", f"SELECT sum(b_waerme_kwh) / nullif(sum(heizraum_kwh), 0) AS \"AZ\" {WP_ZEITRAUM}",
+               decimals=2, thresholds=COP_STUFEN,
+               desc="Arbeitszahl System = Wärme WP ÷ Strom des ganzen Heizraums (Shelly, inkl. Pumpen und Standby)."),
+        kachel("Solar", "SELECT greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) "
+                        "AS \"Solar\" FROM calc.solar_1h WHERE $__timeFilter(bucket)", "kwatth", 0,
+               desc="Solarwärme K1 (Heizen + WW) und K2 im gewählten Zeitraum. Kleine negative Summen (Fühlerrauschen bei stehender Anlage) werden als 0 gezeigt."),
+        stat("Enteisungen", ent, decimals=0, value_size=KACHEL_WERT, title_size=14,
+             desc=f"Links normale Enteisungen, rechts Notenteisungen (Index-Sprung > {SPRUNG_SCHWELLE} kurz vor dem Start)."),
+        kachel("Starts", f"SELECT sum(starts) AS \"Starts\" {WP_ZEITRAUM}", decimals=0,
+               desc="Verdichterstarts im gewählten Zeitraum."),
+        kachel("Außentemp.", "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp WHERE $__timeFilter(time) "
+                             "AND aussentemp_bt1 IS NOT NULL ORDER BY time DESC LIMIT 1", "celsius", 1,
+               desc="Letzter Wert BT1 im gewählten Zeitraum (heute: aktuell)."),
     ]
     out[5]["fieldConfig"]["overrides"] = [ov("Not", colormode="thresholds", thresholds=steps("text", None, "red", 1))]
     return out
@@ -999,8 +1018,9 @@ FROM (SELECT{COP_SUMMEN}
 # Layout
 # =========================================================================
 class Dash:
-    def __init__(self, uid, title, time_from, desc, tags=("timescaledb", "test"), refresh="1m", tz="browser"):
-        self.uid, self.title, self.time_from, self.desc = uid, title, time_from, desc
+    def __init__(self, uid, title, time_from, desc, tags=("timescaledb", "test"), refresh="1m", tz="browser",
+                 time_to="now"):
+        self.uid, self.title, self.time_from, self.time_to, self.desc = uid, title, time_from, time_to, desc
         self.tags, self.refresh, self.tz = list(tags), refresh, tz
         self.panels, self.y, self.x, self.rowh, self.id = [], 0, 0, 0, 0
         self.cur_row = None
@@ -1056,7 +1076,7 @@ class Dash:
         self.newline()
         return {"uid": self.uid, "title": self.title, "description": self.desc, "tags": self.tags,
                 "editable": True, "graphTooltip": 1, "timezone": self.tz, "refresh": self.refresh,
-                "time": {"from": self.time_from, "to": "now"}, "fiscalYearStartMonth": 0, "liveNow": False,
+                "time": {"from": self.time_from, "to": self.time_to}, "fiscalYearStartMonth": 0, "liveNow": False,
                 "timepicker": {}, "templating": {"list": []}, "links": self.links,
                 "annotations": {"list": self.annotations}, "schemaVersion": 41, "version": 1,
                 "panels": self.panels}
@@ -1074,7 +1094,8 @@ def write(d, fname):
 # =========================================================================
 def varianten():
     d = Dash("test-varianten", "Test – Varianten je Panel", "now/d",
-             "Original und Varianten je Thema nebeneinander. Generiert von grafana/dashboards-src/varianten.py.")
+             "Original und Varianten je Thema nebeneinander. Generiert von grafana/dashboards-src/varianten.py.",
+             time_to="now/d")
     d.links = [{"title": "Test-Dashboards", "type": "dashboards", "tags": ["test"], "asDropdown": True,
                 "includeVars": False, "keepTime": True}]
     d.annotations = annotations(False)
@@ -1164,14 +1185,15 @@ def split():
     tags = ("timescaledb", "test", "test-aufteilung")
 
     d = Dash("test-uebersicht", "Test – 1 Übersicht", "now/d",
-             "Probe-Aufteilung: Übersicht. Generiert von varianten.py.", tags=tags)
+             "Probe-Aufteilung: Übersicht. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
     for k in kacheln_heute():
         d.add(k, w=3, h=4)
     d.add(original(2, " (unverändert)"), w=24, h=13)
     d.add(original(54, " (unverändert)"), w=24, h=14)
-    d.add(strom_a(), w=12, h=9)
-    d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=12, h=9)
+    d.add(strom_a("Stromleistung WP nach Betriebsart", legend_calcs=("mean", "max"), legend_placement="right"),
+          w=24, h=9)
+    d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=24, h=9)
     out.append((d, "test_1_uebersicht.json"))
 
     d = Dash("test-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
@@ -1187,7 +1209,7 @@ def split():
     out.append((d, "test_2_kaeltekreis.json"))
 
     d = Dash("test-hydraulik", "Test – 3 Hydraulik & Solar", "now/d",
-             "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.", tags=tags)
+             "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
     d.add(schema_panel(True), w=24, h=22)
     d.add(hk("2", "FBH"), w=12, h=9)

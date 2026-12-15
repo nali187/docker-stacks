@@ -13,7 +13,7 @@
   "refresh": "1m",
   "time": {
     "from": "now/d",
-    "to": "now"
+    "to": "now/d"
   },
   "fiscalYearStartMonth": 0,
   "liveNow": false,
@@ -96,8 +96,8 @@
   "panels": [
     {
       "type": "stat",
-      "title": "Wärme WP heute",
-      "description": "",
+      "title": "Wärme WP",
+      "description": "Wärme der WP (Heizen + WW, abzüglich Enteisung) im gewählten Zeitraum.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -112,13 +112,13 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT b_heizen_kwh + b_ww_kwh + b_enteisung_kwh AS \"Wärme\" FROM calc.v_wp_tag WHERE tag = time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')"
+          "rawSql": "SELECT sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) AS \"Wärme\" FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "kwatth",
-          "decimals": 1,
+          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
@@ -144,10 +144,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 1,
       "gridPos": {
@@ -159,8 +162,8 @@
     },
     {
       "type": "stat",
-      "title": "Strom WP heute",
-      "description": "",
+      "title": "Strom WP",
+      "description": "Stromaufnahme der WP (Reg. 2305) im gewählten Zeitraum.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -175,7 +178,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT strom_kwh AS \"Strom\" FROM calc.v_wp_tag WHERE tag = time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')"
+          "rawSql": "SELECT sum(strom_kwh) AS \"Strom\" FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"
         }
       ],
       "fieldConfig": {
@@ -207,10 +210,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 2,
       "gridPos": {
@@ -222,8 +228,8 @@
     },
     {
       "type": "stat",
-      "title": "COP heute (mit Enteisung)",
-      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
+      "title": "COP",
+      "description": "Mit Enteisung. COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -238,7 +244,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT w_mit / nullif(s_mit, 0) AS \"COP\"\nFROM (SELECT\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE bucket >= time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')) s"
+          "rawSql": "SELECT w_mit / nullif(s_mit, 0) AS \"COP\"\nFROM (SELECT\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE $__timeFilter(bucket)) s"
         }
       ],
       "fieldConfig": {
@@ -278,10 +284,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 3,
       "gridPos": {
@@ -293,8 +302,8 @@
     },
     {
       "type": "stat",
-      "title": "Arbeitszahl System heute",
-      "description": "Wärme WP ÷ Strom des ganzen Heizraums (Shelly, inkl. Pumpen).",
+      "title": "AZ System",
+      "description": "Arbeitszahl System = Wärme WP ÷ Strom des ganzen Heizraums (Shelly, inkl. Pumpen und Standby).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -309,7 +318,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT b_az_system AS \"AZ\" FROM calc.v_wp_tag WHERE tag = time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')"
+          "rawSql": "SELECT sum(b_waerme_kwh) / nullif(sum(heizraum_kwh), 0) AS \"AZ\" FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"
         }
       ],
       "fieldConfig": {
@@ -323,8 +332,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "red",
                 "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2.5
+              },
+              {
+                "color": "green",
+                "value": 3.5
               }
             ]
           }
@@ -341,10 +358,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 4,
       "gridPos": {
@@ -356,8 +376,8 @@
     },
     {
       "type": "stat",
-      "title": "Solar heute",
-      "description": "",
+      "title": "Solar",
+      "description": "Solarwärme K1 (Heizen + WW) und K2 im gewählten Zeitraum. Kleine negative Summen (Fühlerrauschen bei stehender Anlage) werden als 0 gezeigt.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -372,13 +392,13 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)) AS \"Solar\" FROM calc.solar_1h WHERE bucket >= time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')"
+          "rawSql": "SELECT greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) AS \"Solar\" FROM calc.solar_1h WHERE $__timeFilter(bucket)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "kwatth",
-          "decimals": 1,
+          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
@@ -404,10 +424,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 5,
       "gridPos": {
@@ -419,8 +442,8 @@
     },
     {
       "type": "stat",
-      "title": "Enteisungen heute",
-      "description": "Notenteisung = Index-Sprung > 2000 kurz vor dem Start.",
+      "title": "Enteisungen",
+      "description": "Links normale Enteisungen, rechts Notenteisungen (Index-Sprung > 2000 kurz vor dem Start).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -435,7 +458,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT count(*) FILTER (WHERE typ = 'normal') AS \"normal\", count(*) FILTER (WHERE typ = 'Notenteisung') AS \"Not\"\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna') - INTERVAL '1 hour' AND now()) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e"
+          "rawSql": "SELECT count(*) FILTER (WHERE typ = 'normal') AS \"normal\", count(*) FILTER (WHERE typ = 'Notenteisung') AS \"Not\"\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e"
         }
       ],
       "fieldConfig": {
@@ -501,7 +524,11 @@
         "textMode": "value_and_name",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36,
+          "titleSize": 14
+        }
       },
       "id": 6,
       "gridPos": {
@@ -513,8 +540,8 @@
     },
     {
       "type": "stat",
-      "title": "Starts heute",
-      "description": "",
+      "title": "Starts",
+      "description": "Verdichterstarts im gewählten Zeitraum.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -529,7 +556,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT starts AS \"Starts\" FROM calc.v_wp_tag WHERE tag = time_bucket(INTERVAL '1 day', now(), 'Europe/Vienna')"
+          "rawSql": "SELECT sum(starts) AS \"Starts\" FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"
         }
       ],
       "fieldConfig": {
@@ -561,10 +588,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 7,
       "gridPos": {
@@ -576,8 +606,8 @@
     },
     {
       "type": "stat",
-      "title": "Außentemperatur",
-      "description": "",
+      "title": "Außentemp.",
+      "description": "Letzter Wert BT1 im gewählten Zeitraum (heute: aktuell).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -592,7 +622,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp ORDER BY time DESC LIMIT 1"
+          "rawSql": "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp WHERE $__timeFilter(time) AND aussentemp_bt1 IS NOT NULL ORDER BY time DESC LIMIT 1"
         }
       ],
       "fieldConfig": {
@@ -624,10 +654,13 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "id": 8,
       "gridPos": {
@@ -1733,7 +1766,7 @@
     },
     {
       "type": "timeseries",
-      "title": "A: Stromleistung WP nach Betriebsart + Heizraum gesamt",
+      "title": "Stromleistung WP nach Betriebsart",
       "description": "Gestapelte Flächen = Stromaufnahme der WP (Reg. 2305) je Betriebsart. Lila Linie = ganzer Heizraum (Shelly, inkl. Pumpen). Der Abstand zwischen Fläche und Linie sind Pumpen & Nebenverbraucher.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -1884,11 +1917,10 @@
       "options": {
         "legend": {
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "showLegend": true,
           "calcs": [
             "mean",
-            "min",
             "max"
           ]
         },
@@ -1902,7 +1934,7 @@
       "id": 11,
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 31
       }
@@ -2161,9 +2193,9 @@
       "id": 12,
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 31
+        "w": 24,
+        "x": 0,
+        "y": 40
       }
     }
   ]

@@ -13,7 +13,7 @@
   "refresh": "1m",
   "time": {
     "from": "now/d",
-    "to": "now"
+    "to": "now/d"
   },
   "fiscalYearStartMonth": 0,
   "liveNow": false,

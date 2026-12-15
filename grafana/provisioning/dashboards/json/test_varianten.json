@@ -12,7 +12,7 @@
   "refresh": "1m",
   "time": {
     "from": "now/d",
-    "to": "now"
+    "to": "now/d"
   },
   "fiscalYearStartMonth": 0,
   "liveNow": false,
@@ -5309,7 +5309,8 @@
             "textMode": "value_and_name",
             "justifyMode": "center",
             "orientation": "auto",
-            "wideLayout": true
+            "wideLayout": true,
+            "text": {}
           },
           "id": 36,
           "gridPos": {

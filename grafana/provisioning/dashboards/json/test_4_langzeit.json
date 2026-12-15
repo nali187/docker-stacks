@@ -155,7 +155,8 @@
         "textMode": "value_and_name",
         "justifyMode": "center",
         "orientation": "auto",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {}
       },
       "id": 1,
       "gridPos": {
