@@ -970,27 +970,28 @@ def schema_kk():
     # Textfelder links/rechts (schmal)
     c.box(20, 20, 420, 530, "Verdampferseite & Verdichter", "rgba(87,148,242,0.06)", border="#3A4A66", size=12)
     c.box(1460, 20, 420, 530, "Kondensatorseite & Effizienz", "rgba(242,73,92,0.06)", border="#663A42", size=12)
-    links = [[("Verdampfer BT16", "Verdampfer BT16", False), ("Verdampfer-ΔT", "Verdampfer-ΔT", False),
-              ("Niederdruck BP8", "Niederdruck BP8", False)],
-             [("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True),
-              ("Inverter (Verdichter)", "Inverter-Temp.", False)]]
-    rechts = [[("Kondensation BP9", "Kondensation BP9", False), ("Carnot Kältemittel", "Carnot-COP", False),
-               ("Carnot Anlage", "Carnot-COP Anlage", False)],
-              [("Hub BP9 − BP8", "Temperaturhub", False), ("Gütegrad Kältem.", "Gütegrad", True),
-               ("Gütegrad Anlage", "Gütegrad Anlage", True)]]
-    for x0, spalten in ((40, links), (1480, rechts)):
-        for sp, eintraege in enumerate(spalten):
-            for zl, (lab, f, col) in enumerate(eintraege):
+    # Zeilenweise Paare (links | rechts)
+    links = [[("Verdampfer-ΔT", "Verdampfer-ΔT", False), ("Niederdruck BP8", "Niederdruck BP8", False)],
+             [("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)],
+             [("Inverter (Verdichter)", "Inverter-Temp.", False)]]
+    rechts = [[("Carnot Kältemittel", "Carnot-COP", False), ("Gütegrad Kältem.", "Gütegrad", True)],
+              [("Carnot Anlage", "Carnot-COP Anlage", False), ("Gütegrad Anlage", "Gütegrad Anlage", True)],
+              [("Hub BP9 − BP8", "Temperaturhub", False)]]
+    for x0, zeilen in ((40, links), (1480, rechts)):
+        for zl, eintraege in enumerate(zeilen):
+            for sp, (lab, f, col) in enumerate(eintraege):
                 c.kv(x0 + sp * 200, 75 + zl * 160, lab, f, w=190, size=19, colored=col)
-    # Waermetauscher (Schrift um 1/4 der Hoehe nach oben, darunter der Ventilator)
-    ym = (BT + BB) / 2 - (BB - BT) * 0.25
+    # Waermetauscher: Name oben, darunter die Temperatur im Waermetauscher, im Verdampfer der Ventilator
+    ym = BT + 25
     c.box(VX - 65, BT, 130, BB - BT, "", "rgba(87,148,242,0.18)")
     c.box(KX - 65, BT, 130, BB - BT, "", "rgba(242,73,92,0.18)")
     for x, txt in ((VX, "Verdampfer"), (KX, "Kondensator")):
         c._add("text", x - 65, ym - 15, 130, 30, config={"text": {"fixed": txt, "mode": "fixed"},
                "align": "center", "valign": "middle", "color": {"fixed": "text"}, "size": round(13 * c.fs)})
-    c.luefter(VX, 322, 42)
-    c.value(VX - 65, 372, "Lüfter", w=130, size=15, align="center")
+    c.kv(VX - 65, BT + 52, "Verdampfer BT16", "Verdampfer BT16", w=130, size=18, align="center")
+    c.kv(KX - 65, BT + 52, "Kondensation BP9", "Kondensation BP9", w=130, size=18, align="center")
+    c.luefter(VX, 340, 38)
+    c.value(VX - 65, 384, "Lüfter", w=130, size=15, align="center")
     c.oval(MX - 70, T - 50, 140, 100, "Verdichter", "rgba(184,119,217,0.3)")
     c.box(MX - 50, U - 28, 100, 56, "EEV", "rgba(255,152,48,0.3)", valign="middle")
     # Kaeltekreis; nach links zeigende Dreiecke erscheinen in Grafana ~5 px nach rechts versetzt -> ausgleichen
@@ -1025,7 +1026,7 @@ def schema_kk():
     # Wasserseite: Vorlauf (raus) und Ruecklauf (rein) am Kondensator
     c.hpipe(KX + 65, 1430, 215, VL, PT); c.dreieck(1405, 215, "r", VL)
     ueber(KX + 75, 215, "Vorlauf BT12", "Vorlauf BT12", w=160)
-    c.hpipe(KX + 65, 1430, 385, RL, PT); c.dreieck(KX + 90 - KORR, 385, "l", RL)
+    c.hpipe(KX + 65, 1430, 385, RL, PT); c.dreieck(1405 - KORR, 385, "l", RL)
     unter(KX + 75, 385, "Rücklauf BT3", "Rücklauf BT3", w=160)
     c.skalieren(W, H)
     return c
