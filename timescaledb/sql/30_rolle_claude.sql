@@ -2,7 +2,7 @@
 -- Rolle claude_ro: Lesezugriff fuer Claude ueber die Grafana-API
 -- (Datenquelle "TimescaleDB (Claude)" in der Grafana-Organisation "Claude").
 --
--- Liest nur: alle Objekte in calc + raw.wp. Schreibt nichts.
+-- Liest alles in calc und raw (seit 2026-12-15, vorher nur raw.wp). Schreibt nichts.
 -- Idempotent, mehrfach ausfuehrbar. Das Passwort kommt aus dem Grafana-Container
 -- (Portainer-Variable CLAUDE_DB_PASSWORD im Stack grafana) und wird nicht angezeigt:
 --
@@ -11,7 +11,7 @@
 --     -v pw="$(docker exec grafana printenv CLAUDE_DB_PASSWORD)" \
 --     < timescaledb/sql/30_rolle_claude.sql
 --
--- Erwartete letzte Ausgabe: calc_wp_1h = t, raw_wp = t, raw_uvr1611 = f, insert_wp = f
+-- Erwartete letzte Ausgabe: calc_wp_1h = t, raw_wp = t, raw_uvr1611 = t, insert_wp = f
 -- Details: docs/claude-datenzugriff.md
 -- =====================================================================
 
@@ -42,8 +42,10 @@ GRANT USAGE ON SCHEMA calc, raw TO claude_ro;
 GRANT SELECT ON ALL TABLES IN SCHEMA calc TO claude_ro;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA calc GRANT SELECT ON TABLES TO claude_ro;
 
--- aus raw nur die Waermepumpe
-GRANT SELECT ON raw.wp TO claude_ro;
+-- raw komplett lesend, auch kuenftige Tabellen von telegraf-haus
+-- (Entscheidung Paul 2026-12-15: Grenze auf raw.wp brachte keinen echten Schutz)
+GRANT SELECT ON ALL TABLES IN SCHEMA raw TO claude_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE telegraf IN SCHEMA raw GRANT SELECT ON TABLES TO claude_ro;
 
 -- Pruefung
 SELECT has_table_privilege('claude_ro', 'calc.wp_1h', 'SELECT')     AS calc_wp_1h,
