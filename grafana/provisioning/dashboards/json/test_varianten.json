@@ -3191,8 +3191,8 @@
             "overrides": [
               {
                 "matcher": {
-                  "id": "byIndex",
-                  "options": 0
+                  "id": "byName",
+                  "options": "Außentemperatur"
                 },
                 "properties": [
                   {
@@ -5648,8 +5648,8 @@
             "overrides": [
               {
                 "matcher": {
-                  "id": "byIndex",
-                  "options": 0
+                  "id": "byName",
+                  "options": "Außentemp. Ø"
                 },
                 "properties": [
                   {

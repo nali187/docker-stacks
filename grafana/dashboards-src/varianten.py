@@ -167,7 +167,9 @@ def xy(title, sql, xunit, yunit, desc="", overrides=(), time_from=None, ymin=Non
          "options": {"mapping": "auto", "series": [{}],
                      "legend": {"showLegend": True, "displayMode": "list", "placement": "bottom", "calcs": []},
                      "tooltip": {"mode": "single", "sort": "none"}}}
-    p["fieldConfig"]["overrides"].insert(0, {"matcher": {"id": "byIndex", "options": 0},
+    # x-Feld = erste Spalte; "byIndex" gibt es als Matcher in Grafana 13 nicht mehr -> byName
+    xname = re.search(r'AS "([^"]+)"', sql).group(1)
+    p["fieldConfig"]["overrides"].insert(0, {"matcher": {"id": "byName", "options": xname},
                                              "properties": [{"id": "unit", "value": xunit}]})
     if time_from:
         p["timeFrom"] = time_from
@@ -1055,7 +1057,7 @@ ORDER BY w.tag DESC"""
         "Gleiche Kennzahlen wie die Kacheln. " + COP_DESC), overrides=[
         ov("Außentemp. Ø", unit="celsius", decimals=1),
         {"matcher": {"id": "byRegexp", "options": "Wärme WP|Strom WP|Solar"},
-         "properties": [{"id": "unit", "value": "kwatth"}, {"id": "decimals", "value": 0}]},
+         "properties": [{"id": "unit", "value": "suffix: kWh"}, {"id": "decimals", "value": 0}]},
         {"matcher": {"id": "byName", "options": "Wärme WP"},
          "properties": [{"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "basic",
                                                                "valueDisplayMode": "text"}},
@@ -1288,8 +1290,8 @@ def split():
     d.add(strom_a("Stromleistung WP nach Betriebsart", legend_calcs=("mean", "max"), legend_placement="right"),
           w=24, h=9)
     d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=24, h=9)
-    d.add(tage_tabelle(), w=12, h=9)
-    d.add(energiesignatur(), w=12, h=9)
+    d.add(tage_tabelle(), w=24, h=10)
+    d.add(energiesignatur(), w=24, h=10)
     out.append((d, "test_1_uebersicht.json"))
 
     d = Dash("test-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
