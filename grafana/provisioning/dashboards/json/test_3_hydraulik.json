@@ -111,7 +111,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT\n  avg(verdampfer_bt16)  AS \"Verdampfer BT16\", avg(aussenluft_bt28) AS \"Außenluft BT28\",\n  avg(ventilator_upm)   AS \"Lüfter\", max(enteisung_index) AS \"Enteisungs-Index\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung\",\n  avg(verdichterfrequenz) AS \"Frequenz Ist\", avg(temp_inverter) AS \"Inverter-Temp.\",\n  avg(oeffnung_eev) AS \"EEV-Öffnung\",\n  avg(sauggas_bt17) AS \"Sauggas BT17\", avg(niederdruck_bp8) AS \"Niederdruck BP8\",\n  avg(heissgas_bt14) AS \"Heißgas BT14\", avg(fluessigkeit_bt15) AS \"Flüssigkeit BT15\",\n  avg(niederdruck_bp8_dew) AS \"Verdampfung BP8\", avg(hochdruck_bp9_dew) AS \"Kondensation BP9\",\n  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Überhitzung\",\n  avg(ueberhitzung_ref_eev) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)               AS \"Überhitzung Soll\",\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad\",\n  avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS \"Wärmeleistung\", avg(stromaufnahme) AS \"Stromaufnahme\",\n  avg(vorlauf_bt12) AS \"Vorlauf BT12\", avg(ruecklauf_bt3) AS \"Rücklauf BT3\",\n  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0\n       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS \"Betriebsart\",\n  avg(volumenstrom_bf1) AS \"Volumenstrom BF1\", avg(ladepumpe_gp12) AS \"Ladepumpe GP12\",\n  avg(ww_bt6) AS \"Warmwasser BT6\", avg(ext_vorlauf_bt25) AS \"ext. Vorlauf BT25\",\n  avg(aussentemp_bt1) AS \"Außentemperatur BT1\"\nFROM raw.wp WHERE $__timeFilter(time)\n  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"
+          "rawSql": "SELECT\n  avg(verdampfer_bt16)  AS \"Verdampfer BT16\", avg(aussenluft_bt28) AS \"Außenluft BT28\",\n  avg(ventilator_upm)   AS \"Lüfter\", max(enteisung_index) AS \"Enteisungs-Index\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung\",\n  avg(verdichterfrequenz) AS \"Frequenz Ist\", avg(temp_inverter) AS \"Inverter-Temp.\",\n  avg(oeffnung_eev) AS \"EEV-Öffnung\",\n  avg(sauggas_bt17) AS \"Sauggas BT17\", avg(niederdruck_bp8) AS \"Niederdruck BP8\",\n  avg(heissgas_bt14) AS \"Heißgas BT14\", avg(fluessigkeit_bt15) AS \"Flüssigkeit BT15\",\n  avg(niederdruck_bp8_dew) AS \"Verdampfung BP8\", avg(hochdruck_bp9_dew) AS \"Kondensation BP9\",\n  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Überhitzung\",\n  avg(ueberhitzung_ref_eev) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)               AS \"Überhitzung Soll\",\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP Anlage\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad Anlage\",\n  avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS \"Wärmeleistung\", avg(stromaufnahme) AS \"Stromaufnahme\",\n  avg(vorlauf_bt12) AS \"Vorlauf BT12\", avg(ruecklauf_bt3) AS \"Rücklauf BT3\",\n  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0\n       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS \"Betriebsart\",\n  avg(volumenstrom_bf1) AS \"Volumenstrom BF1\", avg(ladepumpe_gp12) AS \"Ladepumpe GP12\",\n  avg(ww_bt6) AS \"Warmwasser BT6\", avg(ext_vorlauf_bt25) AS \"ext. Vorlauf BT25\",\n  avg(aussentemp_bt1) AS \"Außentemperatur BT1\"\nFROM raw.wp WHERE $__timeFilter(time)\n  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"
         },
         {
           "refId": "B",
@@ -836,6 +836,48 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Gütegrad Anlage"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.3
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.4
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "COP"
             },
             "properties": [
@@ -849,6 +891,18 @@
             "matcher": {
               "id": "byName",
               "options": "Carnot-COP"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Carnot-COP Anlage"
             },
             "properties": [
               {
@@ -929,7 +983,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "percent"
+                "value": "none"
               },
               {
                 "id": "decimals",
@@ -2074,10 +2128,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 78,
-                "top": 85,
+                "left": 77.5,
+                "top": 82.5,
                 "width": 5,
-                "height": 25
+                "height": 30
               },
               "config": {},
               "connections": [],
@@ -2103,9 +2157,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 80,
-                "top": 83,
-                "width": 205,
+                "left": 77.5,
+                "top": 82.5,
+                "width": 210,
                 "height": 5
               },
               "config": {},
@@ -2132,10 +2186,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 192,
-                "top": 76,
-                "width": 16,
-                "height": 18
+                "left": 187.0,
+                "top": 72.0,
+                "width": 26,
+                "height": 26
               },
               "config": {
                 "text": {
@@ -2334,9 +2388,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 395,
-                "top": 83,
-                "width": 205,
+                "left": 392.5,
+                "top": 82.5,
+                "width": 210,
                 "height": 5
               },
               "config": {},
@@ -2363,10 +2417,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 598,
-                "top": 85,
+                "left": 597.5,
+                "top": 82.5,
                 "width": 5,
-                "height": 25
+                "height": 30
               },
               "config": {},
               "connections": [],
@@ -2392,10 +2446,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 512,
-                "top": 76,
-                "width": 16,
-                "height": 18
+                "left": 507.0,
+                "top": 72.0,
+                "width": 26,
+                "height": 26
               },
               "config": {
                 "text": {
@@ -2513,10 +2567,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 598,
-                "top": 500,
+                "left": 597.5,
+                "top": 497.5,
                 "width": 5,
-                "height": 80
+                "height": 85
               },
               "config": {},
               "connections": [],
@@ -2542,9 +2596,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 380,
-                "top": 578,
-                "width": 220,
+                "left": 377.5,
+                "top": 577.5,
+                "width": 225,
                 "height": 5
               },
               "config": {},
@@ -2571,10 +2625,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 472,
-                "top": 571,
-                "width": 16,
-                "height": 18
+                "left": 467.0,
+                "top": 567.0,
+                "width": 26,
+                "height": 26
               },
               "config": {
                 "text": {
@@ -2692,9 +2746,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 80,
-                "top": 578,
-                "width": 220,
+                "left": 77.5,
+                "top": 577.5,
+                "width": 225,
                 "height": 5
               },
               "config": {},
@@ -2721,10 +2775,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 78,
-                "top": 500,
+                "left": 77.5,
+                "top": 497.5,
                 "width": 5,
-                "height": 80
+                "height": 85
               },
               "config": {},
               "connections": [],
@@ -2750,10 +2804,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 182,
-                "top": 571,
-                "width": 16,
-                "height": 18
+                "left": 177.0,
+                "top": 567.0,
+                "width": 26,
+                "height": 26
               },
               "config": {
                 "text": {
@@ -3766,9 +3820,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 640,
-                "top": 168,
-                "width": 440,
+                "left": 637.5,
+                "top": 167.5,
+                "width": 445,
                 "height": 5
               },
               "config": {},
@@ -3795,10 +3849,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 692,
-                "top": 161,
-                "width": 16,
-                "height": 18
+                "left": 687.0,
+                "top": 157.0,
+                "width": 26,
+                "height": 26
               },
               "config": {
                 "text": {
@@ -3835,9 +3889,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 640,
-                "top": 438,
-                "width": 220,
+                "left": 637.5,
+                "top": 437.5,
+                "width": 225,
                 "height": 5
               },
               "config": {},
@@ -3864,10 +3918,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 858,
-                "top": 440,
+                "left": 857.5,
+                "top": 437.5,
                 "width": 5,
-                "height": 175
+                "height": 180
               },
               "config": {},
               "connections": [],
@@ -3893,9 +3947,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 860,
-                "top": 613,
-                "width": 285,
+                "left": 857.5,
+                "top": 612.5,
+                "width": 290,
                 "height": 5
               },
               "config": {},
@@ -3922,10 +3976,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1143,
-                "top": 580,
+                "left": 1142.5,
+                "top": 577.5,
                 "width": 5,
-                "height": 35
+                "height": 40
               },
               "config": {},
               "connections": [],
@@ -3951,10 +4005,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 692,
-                "top": 431,
-                "width": 16,
-                "height": 18
+                "left": 687.0,
+                "top": 427.0,
+                "width": 26,
+                "height": 26
               },
               "config": {
                 "text": {
@@ -4437,10 +4491,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 803,
-                "top": 170,
+                "left": 802.5,
+                "top": 167.5,
                 "width": 5,
-                "height": 60
+                "height": 65
               },
               "config": {},
               "connections": [],
@@ -4466,10 +4520,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 803,
-                "top": 380,
+                "left": 802.5,
+                "top": 377.5,
                 "width": 5,
-                "height": 60
+                "height": 65
               },
               "config": {},
               "connections": [],
@@ -4859,10 +4913,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 928,
-                "top": 90,
+                "left": 927.5,
+                "top": 87.5,
                 "width": 5,
-                "height": 160
+                "height": 165
               },
               "config": {},
               "connections": [],
@@ -4888,10 +4942,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 988,
-                "top": 90,
+                "left": 987.5,
+                "top": 87.5,
                 "width": 5,
-                "height": 160
+                "height": 165
               },
               "config": {},
               "connections": [],
@@ -5080,9 +5134,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1025,
-                "top": 288,
-                "width": 55,
+                "left": 1022.5,
+                "top": 287.5,
+                "width": 60,
                 "height": 5
               },
               "config": {},
@@ -5109,9 +5163,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1025,
-                "top": 518,
-                "width": 55,
+                "left": 1022.5,
+                "top": 517.5,
+                "width": 60,
                 "height": 5
               },
               "config": {},
@@ -5746,10 +5800,10 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1233,
-                "top": 90,
+                "left": 1232.5,
+                "top": 87.5,
                 "width": 5,
-                "height": 470
+                "height": 475
               },
               "config": {},
               "connections": [],
@@ -5775,9 +5829,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1210,
-                "top": 558,
-                "width": 25,
+                "left": 1207.5,
+                "top": 557.5,
+                "width": 30,
                 "height": 5
               },
               "config": {},
@@ -5886,9 +5940,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1210,
-                "top": 168,
-                "width": 80,
+                "left": 1207.5,
+                "top": 167.5,
+                "width": 85,
                 "height": 5
               },
               "config": {},
@@ -5915,9 +5969,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1210,
-                "top": 238,
-                "width": 80,
+                "left": 1207.5,
+                "top": 237.5,
+                "width": 85,
                 "height": 5
               },
               "config": {},
@@ -6389,9 +6443,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1210,
-                "top": 338,
-                "width": 80,
+                "left": 1207.5,
+                "top": 337.5,
+                "width": 85,
                 "height": 5
               },
               "config": {},
@@ -6418,9 +6472,9 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 1210,
-                "top": 408,
-                "width": 80,
+                "left": 1207.5,
+                "top": 407.5,
+                "width": 85,
                 "height": 5
               },
               "config": {},

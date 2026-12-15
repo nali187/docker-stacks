@@ -326,13 +326,13 @@ SELECT time_bucket({IV}, time) AS time,
   avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Überhitzung BT17 − BP8",
   avg(ueberhitzung_eev) FILTER (WHERE {LAEUFT})                    AS "Überhitzung (Nibe)",
   avg(ueberhitzung_ref_eev) FILTER (WHERE {LAEUFT})                AS "Sollwert EEV",
-  avg(oeffnung_eev) FILTER (WHERE {LAEUFT})                        AS "EEV-Öffnung"
+  avg(oeffnung_eev) FILTER (WHERE {LAEUFT})                        AS "EEV-Öffnung (Rohwert)"
 FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
         unit="kelvin", decimals=1, interval="30s",
         overrides=[ov("Sollwert EEV", color="green", dash=True, width=2),
                    ov("Überhitzung BT17 − BP8", color="orange", width=2),
                    ov("Überhitzung (Nibe)", color="light-orange"),
-                   ov("EEV-Öffnung", unit="percent", axis="right", color="#8F8F8F", fill=10, min=0, max=100)],
+                   ov("EEV-Öffnung (Rohwert)", unit="none", axis="right", color="#8F8F8F", fill=10, min=0, decimals=0)],
         desc="Nur bei laufendem Verdichter, ohne Enteisung. Überhitzung = Sauggas BT17 − Verdampfungstemperatur "
              "(BP8 Taupunkt). Gute Regelung: Ist pendelt eng um den Sollwert. Dauerhaft zu hohe Überhitzung bei "
              "weit offenem Ventil = Hinweis auf Kältemittelmangel.")
@@ -362,20 +362,30 @@ SELECT time_bucket({IV}, time) AS time,
   sum({Q}) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)
     / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)
     / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))
-             FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)                  AS "Gütegrad",
+             FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)                  AS "Gütegrad Kältemittel",
   sum({Q}) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)
     / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0) AS "COP",
   avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))
-    FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)                               AS "Carnot-COP"
+    FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)                               AS "Carnot-COP",
+  sum({Q}) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)
+    / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)
+    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))
+             FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)                  AS "Gütegrad Anlage",
+  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))
+    FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)                               AS "Carnot-COP Anlage"
 FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
         unit="percentunit", decimals=2, interval="1m", min_=0, max_=1,
-        overrides=[ov("Gütegrad", color="green", width=2, fill=15),
+        overrides=[ov("Gütegrad Kältemittel", color="green", width=2, fill=15),
+                   ov("Gütegrad Anlage", color="blue", width=2),
+                   ov("Carnot-COP Anlage", unit="none", axis="right", color="#5A5A5A", dash=True, min=0, max=12),
                    ov("COP", unit="none", axis="right", color=C["heizen"], min=0, max=12),
                    ov("Carnot-COP", unit="none", axis="right", color="#8F8F8F", dash=True, min=0, max=12)],
         desc="Carnot-COP = T_Kond / (T_Kond − T_Verd) aus den Taupunkten BP9/BP8 (Kelvin). Der COP hängt stark "
              "von Außen- und Vorlauftemperatur ab, der Gütegrad kaum: Er zeigt, wie gut die Maschine selbst "
              "arbeitet. Fällt er über Monate bei vergleichbaren Bedingungen, ist das ein Verschleiß-/Füllmengen-"
-             "Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung.")
+             "Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung. „Anlage“ rechnet mit Vorlauf BT12 und Außenluft BT28 "
+             "statt mit den Kältemittel-Taupunkten und enthält damit auch die Verluste der Wärmetauscher "
+             "(vereister/verschmutzter Verdampfer, Kondensator).")
 
 
 def kk_verdichter():
@@ -753,15 +763,17 @@ class Canvas:
                               "top": round(y / H * 100, 3), "bottom": round((H - y - h) / H * 100, 3)}
 
     def hpipe(self, x1, x2, y, color, t=5):
-        self._add("rectangle", min(x1, x2), y - t // 2, abs(x2 - x1), t, bg=color)
+        """Waagrechte Leitung, um t/2 verlaengert, damit Ecken mit senkrechten Leitungen geschlossen sind."""
+        self._add("rectangle", min(x1, x2) - t / 2, y - t / 2, abs(x2 - x1) + t, t, bg=color)
 
     def vpipe(self, x, y1, y2, color, t=5):
-        self._add("rectangle", x - t // 2, min(y1, y2), t, abs(y2 - y1), bg=color)
+        self._add("rectangle", x - t / 2, min(y1, y2) - t / 2, t, abs(y2 - y1) + t, bg=color)
 
-    def arrow(self, x, y, d, color):
-        self._add("text", x - 8, y - 9, 16, 18, config={
+    def arrow(self, x, y, d, color, size=13):
+        a = size * 2
+        self._add("text", x - a / 2, y - a / 2, a, a, config={
             "text": {"fixed": {"r": "▶", "l": "◀", "u": "▲", "d": "▼"}[d], "mode": "fixed"},
-            "align": "center", "valign": "middle", "color": {"fixed": color}, "size": 13})
+            "align": "center", "valign": "middle", "color": {"fixed": color}, "size": round(size * self.fs)})
 
 
 HEISS, FLUESSIG, SAUG, ZWEIPH = "#E02F44", "#FF9830", "#5794F2", "#8AB8FF"
@@ -897,8 +909,64 @@ def schema_canvas(hydraulik=True):
     return c
 
 
+def schema_kk():
+    """Kaeltekreis allein (Test 2): Kreis in der Mitte, Werte dort, wo sie gemessen werden.
+    Links Verdampferseite (Niederdruck), rechts Kondensatorseite + Effizienz, in der Mitte Leistung.
+    Verdichter und EEV liegen exakt uebereinander (Mittelachse MX)."""
+    c = Canvas(fs=1.3)
+    W, H, MX = 1900, 570, 950
+    T, U = 95, 495                                  # obere / untere Leitung
+    VX, KX = 700, 1200                              # Mitte Verdampfer / Kondensator
+    PT = 6                                          # Leitungsstaerke
+    # Zonen
+    c.box(20, 20, 560, 530, "Verdampferseite (Niederdruck)", "rgba(87,148,242,0.06)", border="#3A4A66", size=12)
+    c.box(1320, 20, 560, 530, "Kondensatorseite & Effizienz", "rgba(242,73,92,0.06)", border="#663A42", size=12)
+    for i, (lab, f, col) in enumerate([("Außenluft BT28", "Außenluft BT28", False),
+                                       ("Verdampfer BT16", "Verdampfer BT16", False),
+                                       ("Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", False),
+                                       ("Verdampfer-ΔT (BT28 − BP8)", "Verdampfer-ΔT", False),
+                                       ("Niederdruck BP8", "Niederdruck BP8", False), ("Lüfter", "Lüfter", False),
+                                       ("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)]):
+        c.kv(45 + (i // 4) * 270, 70 + (i % 4) * 118, lab, f, w=250, size=19, colored=col)
+    for i, (lab, f, col) in enumerate([("Kondensation BP9 (Taupunkt)", "Kondensation BP9", False),
+                                       ("Temperaturhub BP9 − BP8", "Temperaturhub", False),
+                                       ("Vorlauf BT12", "Vorlauf BT12", False), ("Rücklauf BT3", "Rücklauf BT3", False),
+                                       ("Carnot-COP Kältemittel", "Carnot-COP", False),
+                                       ("Gütegrad Kältemittel", "Gütegrad", True),
+                                       ("Carnot-COP Anlage", "Carnot-COP Anlage", False),
+                                       ("Gütegrad Anlage", "Gütegrad Anlage", True)]):
+        c.kv(1345 + (i // 4) * 270, 70 + (i % 4) * 118, lab, f, w=250, size=19, colored=col)
+    # Waermetauscher, Verdichter, EEV
+    c.box(VX - 60, 150, 120, 290, "Verdampfer", "rgba(87,148,242,0.18)", valign="middle")
+    c.box(KX - 60, 150, 120, 290, "Konden-\nsator", "rgba(242,73,92,0.18)", valign="middle")
+    c.oval(MX - 70, T - 50, 140, 100, "Verdichter", "rgba(184,119,217,0.3)")
+    c.box(MX - 50, U - 28, 100, 56, "EEV", "rgba(255,152,48,0.3)", valign="middle")
+    # Leitungen
+    c.vpipe(VX, T, 150, SAUG, PT); c.hpipe(VX, MX - 70, T, SAUG, PT); c.arrow(810, T, "r", SAUG, 16)
+    c.hpipe(MX + 70, KX, T, HEISS, PT); c.vpipe(KX, T, 150, HEISS, PT); c.arrow(1090, T, "r", HEISS, 16)
+    c.vpipe(KX, 440, U, FLUESSIG, PT); c.hpipe(MX + 50, KX, U, FLUESSIG, PT); c.arrow(1090, U, "l", FLUESSIG, 16)
+    c.hpipe(VX, MX - 50, U, ZWEIPH, PT); c.vpipe(VX, 440, U, ZWEIPH, PT); c.arrow(810, U, "l", ZWEIPH, 16)
+    # Werte an den Leitungen
+    c.kv(VX + 15, T - 72, "Sauggas BT17", "Sauggas BT17", w=150)
+    c.kv(VX + 75, T + 18, "Überhitzung (Soll)", "Überhitzung", w=170, colored=True)
+    c.value(VX + 160, T + 18 + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
+    c.kv(MX + 80, T - 72, "Heißgas BT14", "Heißgas BT14", w=150)
+    c.kv(MX + 90, T + 18, "Heißgas-Überh.", "Heißgas-Überhitzung", w=150)
+    c.kv(MX - 60, T + 60, "Frequenz", "Frequenz Ist", w=120, size=16)
+    c.kv(VX + 75, U - 70, "EEV-Öffnung", "EEV-Öffnung", w=110)
+    c.kv(MX + 70, U + 12, "Flüssigkeit BT15", "Flüssigkeit BT15", w=140)
+    c.kv(MX + 70, U - 70, "Unterkühlung", "Unterkühlung", w=140, colored=True)
+    # Mitte: Leistung
+    c.kv(MX - 150, 240, "Wärme", "Wärmeleistung", w=140, size=22)
+    c.kv(MX + 10, 240, "Strom", "Stromaufnahme", w=140, size=22)
+    c.kv(MX - 150, 320, "COP aktuell", "COP", w=140, size=26)
+    c.kv(MX + 10, 320, "Inverter", "Inverter-Temp.", w=140, size=16)
+    c.skalieren(W, H)
+    return c
+
+
 def schema_panel(hydraulik=True):
-    c = schema_canvas(hydraulik)
+    c = schema_canvas(hydraulik) if hydraulik else schema_kk()
     last60 = ("FROM raw.wp WHERE $__timeFilter(time)\n"
               "  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'")
     wp = f"""
@@ -921,6 +989,9 @@ SELECT
   avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE {LAEUFT}) AS "Carnot-COP",
   sum({Q}) FILTER (WHERE {LAEUFT}) / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT}), 0)
     / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE {LAEUFT}), 0) AS "Gütegrad",
+  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE {LAEUFT}) AS "Carnot-COP Anlage",
+  sum({Q}) FILTER (WHERE {LAEUFT}) / nullif(sum(stromaufnahme) FILTER (WHERE {LAEUFT}), 0)
+    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE {LAEUFT}), 0) AS "Gütegrad Anlage",
   avg({Q}) AS "Wärmeleistung", avg(stromaufnahme) AS "Stromaufnahme",
   avg(vorlauf_bt12) AS "Vorlauf BT12", avg(ruecklauf_bt3) AS "Rücklauf BT3",
   CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0
@@ -967,10 +1038,12 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
            thresholds=steps("orange", None, "green", 1.5, "orange", 10)),
         ov("Gütegrad", unit="percentunit", decimals=0, colormode="thresholds",
            thresholds=steps("red", None, "orange", 0.35, "green", 0.45)),
-        ov("COP", decimals=2), ov("Carnot-COP", decimals=1),
+        ov("Gütegrad Anlage", unit="percentunit", decimals=0, colormode="thresholds",
+           thresholds=steps("red", None, "orange", 0.3, "green", 0.4)),
+        ov("COP", decimals=2), ov("Carnot-COP", decimals=1), ov("Carnot-COP Anlage", decimals=1),
         ov("Wärmeleistung", unit="kwatt", decimals=1), ov("Stromaufnahme", unit="kwatt", decimals=2),
         ov("Frequenz Ist", unit="hertz", decimals=0), ov("Lüfter", unit="rotrpm", decimals=0),
-        ov("EEV-Öffnung", unit="percent", decimals=0), ov("Niederdruck BP8", unit="pressurebar", decimals=2),
+        ov("EEV-Öffnung", unit="none", decimals=0), ov("Niederdruck BP8", unit="pressurebar", decimals=2),
         ov("Enteisungs-Index", decimals=0), ov("Volumenstrom BF1", unit="l/min", decimals=1),
         ov("Ladepumpe GP12", unit="percent", decimals=0),
         ov("KS2 Mischer", decimals=0), ov("KS3 Mischer", decimals=0)]
