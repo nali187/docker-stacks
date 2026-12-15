@@ -728,19 +728,29 @@ class Canvas:
             "color": {"fixed": "text"}, "size": round(size * self.fs)})
 
     def label(self, x, y, txt, w=130, size=11, align="left", color="#A0A0A0"):
-        return self._add("text", x, y, w, 16, config={
+        return self._add("text", x, y, w, round(16 * self.fs), config={
             "text": {"fixed": txt, "mode": "fixed"}, "align": align, "valign": "middle",
             "color": {"fixed": color}, "size": round(size * self.fs)})
 
     def value(self, x, y, field, w=90, size=15, align="left", colored=False):
-        return self._add("metric-value", x, y, w, 22, config={
+        return self._add("metric-value", x, y, w, round(max(22, size * 1.4) * self.fs), config={
             "text": {"field": field, "fixed": "", "mode": "field"}, "align": align, "valign": "middle",
             "color": {"field": field, "fixed": "text"} if colored else {"fixed": "text"}, "size": round(size * self.fs)})
 
     def kv(self, x, y, txt, field, w=130, colored=False, size=15):
         """Beschriftung + Wert darunter."""
         self.label(x, y, txt, w=w)
-        self.value(x, y + 15, field, w=w, size=size, colored=colored)
+        self.value(x, y + round(15 * self.fs), field, w=w, size=size, colored=colored)
+
+    def skalieren(self, W, H):
+        """Alle Elemente auf Prozent-Platzierung (Constraint "scale") umstellen: das Schema fuellt dann
+        das Panel in jeder Groesse aus. W/H = Groesse der Entwurfsflaeche in px."""
+        for e in self.el:
+            pl = e["placement"]
+            x, y, w, h = pl["left"], pl["top"], pl["width"], pl["height"]
+            e["constraint"] = {"horizontal": "scale", "vertical": "scale"}
+            e["placement"] = {"left": round(x / W * 100, 3), "right": round((W - x - w) / W * 100, 3),
+                              "top": round(y / H * 100, 3), "bottom": round((H - y - h) / H * 100, 3)}
 
     def hpipe(self, x1, x2, y, color, t=5):
         self._add("rectangle", min(x1, x2), y - t // 2, abs(x2 - x1), t, bg=color)
@@ -761,41 +771,44 @@ VL, RL, GLYKOL = "#F2495C", "#3274D9", "#73BFB8"
 def schema_canvas(hydraulik=True):
     """Kaeltekreis links; mit hydraulik=True rechts die Wasserseite (Test 3), sonst rechts die Kennzahlen
     (Test 2, breites Format mit groesserer Schrift, damit es ueber die volle Panelbreite gut lesbar ist)."""
-    c = Canvas(fs=1.0 if hydraulik else 1.25)
+    c = Canvas(fs=1.0 if hydraulik else 1.3)
+    vb = 110 if hydraulik else 160                     # Breite Verdampfer-Spalte
     # Hoehen: hydraulik braucht den hohen Kondensator (Anschluesse VL/RL bei y=170/440)
     B, U = (500, 580) if hydraulik else (400, 470)      # Unterkante Waermetauscher, untere Leitung
     # ------------------------------------------------ Kaeltekreis (links)
     c.label(20, 4, "KÄLTEKREIS (Ø der letzten 60 s im gewählten Zeitraum)", w=520, size=12, color="text")
     # Verdampfer (breiter, damit Beschriftung und Wert nicht ueberlappen)
-    c.box(20, 110, 120, B - 110, "Verdampfer", "rgba(87,148,242,0.15)")
-    dy = (B - 190) // 5
+    c.box(20, 110, vb + 10, B - 110, "Verdampfer", "rgba(87,148,242,0.15)")
+    dy = (B - 190) // 5 if hydraulik else (B - 150) // 5
     for i, (lab, f, col) in enumerate([("Verdampfer BT16", "Verdampfer BT16", False),
                                        ("Außenluft BT28", "Außenluft BT28", False), ("Lüfter", "Lüfter", False),
                                        ("Enteisungs-Index", "Enteisungs-Index", False),
                                        ("Enteisung", "Enteisung", True)]):
-        c.kv(28, 140 + i * dy, lab, f, w=110, size=14, colored=col)
+        c.kv(28, 140 + i * dy, lab, f, w=vb, size=14, colored=col)
     # Verdichter
-    c.oval(285, 40, 110, 90, "Verdichter", "rgba(184,119,217,0.2)")
-    c.kv(405, 95, "Frequenz", "Frequenz Ist", w=90)
-    c.kv(405, 135, "Inverter", "Inverter-Temp.", w=90)
+    ox = 285 if hydraulik else 315
+    c.oval(ox, 40, 110, 90, "Verdichter", "rgba(184,119,217,0.2)")
+    c.kv(ox + 120, 95, "Frequenz", "Frequenz Ist", w=90 if hydraulik else 130)
+    c.kv(ox + 120, 135 if hydraulik else 145, "Inverter", "Inverter-Temp.", w=90 if hydraulik else 130)
     # Kondensator
     c.box(560, 110, 80, B - 110, "Konden-\nsator", "rgba(242,73,92,0.15)")
     # EEV
     c.box(300, U - 25, 80, 50, "EEV", "rgba(255,152,48,0.2)", valign="middle")
-    c.kv(390, U - 45, "Öffnung", "EEV-Öffnung", w=80)
+    c.kv(390, U - 45 if hydraulik else U - 62, "Öffnung", "EEV-Öffnung", w=80)
     # Leitungen: Sauggas Verdampfer oben -> Verdichter
-    c.vpipe(80, 85, 110, SAUG); c.hpipe(80, 285, 85, SAUG); c.arrow(200, 85, "r", SAUG)
+    c.vpipe(80, 85, 110, SAUG); c.hpipe(80, ox, 85, SAUG); c.arrow(200, 85, "r", SAUG)
     c.kv(95, 40, "Sauggas BT17", "Sauggas BT17", w=100)
-    c.kv(195, 40, "Niederdruck BP8", "Niederdruck BP8", w=90)
+    c.kv(195 if hydraulik else 200, 40, "Niederdruck BP8" if hydraulik else "Niederdr. BP8", "Niederdruck BP8",
+         w=90 if hydraulik else 110)
     # Heissgas Verdichter -> Kondensator oben
-    c.hpipe(395, 600, 85, HEISS); c.vpipe(600, 85, 110, HEISS); c.arrow(520, 85, "r", HEISS)
-    c.kv(500, 40, "Heißgas BT14", "Heißgas BT14", w=100)
+    c.hpipe(ox + 110, 600, 85, HEISS); c.vpipe(600, 85, 110, HEISS); c.arrow(520, 85, "r", HEISS)
+    c.kv(500, 40, "Heißgas BT14", "Heißgas BT14", w=100 if hydraulik else 160)
     # Fluessigkeit Kondensator unten -> EEV
     c.vpipe(600, B, U, FLUESSIG); c.hpipe(380, 600, U, FLUESSIG); c.arrow(480, U, "l", FLUESSIG)
-    c.kv(470, U + 12, "Flüssigkeit BT15", "Flüssigkeit BT15", w=120)
+    c.kv(470, U + 12, "Flüssigkeit BT15", "Flüssigkeit BT15", w=120 if hydraulik else 170)
     # nach EEV (2-phasig) -> Verdampfer unten
     c.hpipe(80, 300, U, ZWEIPH); c.vpipe(80, B, U, ZWEIPH); c.arrow(190, U, "l", ZWEIPH)
-    c.kv(100, U + 12, "Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", w=190)
+    c.kv(100, U + 12, "Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", w=190 if hydraulik else 300)
     # Kennzahlen: mit Hydraulik in der Mitte des Kreises, sonst rechts daneben
     kz = [("Überhitzung (Soll)", "Überhitzung", "Überhitzung Soll"),
           ("Unterkühlung", "Unterkühlung", None),
@@ -805,19 +818,29 @@ def schema_canvas(hydraulik=True):
           ("COP aktuell / Carnot", "COP", "Carnot-COP"),
           ("Gütegrad", "Gütegrad", None),
           ("Wärme / Strom", "Wärmeleistung", "Stromaufnahme")]
-    if hydraulik:
-        kx, ky, kw, kh, rh = 160, 150, 380, 385, 43
-    else:
-        kx, ky, kw, kh, rh = 690, 30, 470, 470, 52
+    if hydraulik:   # eine Spalte in der Mitte des Kreises
+        kx, ky, kw, kh = 160, 150, 380, 385
+        pos = [(kx + 12, ky + 32 + i * 43, kw) for i in range(len(kz))]
+        vs1, vs2 = 16, 14
+    else:           # rechts daneben, 2 Spalten x 4 Zeilen (breites Format fuer volle Panelbreite)
+        kx, ky, kw, kh = 700, 30, 1180, 520
+        pos = [(kx + 20 + (i // 4) * 590, ky + 60 + (i % 4) * 115, 590) for i in range(len(kz))]
+        vs1, vs2 = 22, 18
     c.box(kx, ky, kw, kh, "Kennzahlen (nur bei laufendem Verdichter)", "rgba(128,128,128,0.08)",
           border="#555555", size=12)
-    for i, (lab, f1, f2) in enumerate(kz):
-        yy = ky + 32 + i * rh
-        c.label(kx + 12, yy + 3, lab, w=kw - 200, size=12)
-        c.value(kx + kw - 185, yy, f1, w=90, size=16, colored=f1 in ("Überhitzung", "Gütegrad", "Unterkühlung"))
-        if f2:
-            c.value(kx + kw - 95, yy, f2, w=90, size=14)
+    for (lab, f1, f2), (x0, yy, cw) in zip(kz, pos):
+        if hydraulik:
+            c.label(x0, yy + 3, lab, w=cw - 200, size=12)
+            c.value(x0 + cw - 197, yy, f1, w=90, size=vs1, colored=f1 in ("Überhitzung", "Gütegrad", "Unterkühlung"))
+            if f2:
+                c.value(x0 + cw - 107, yy, f2, w=90, size=vs2)
+        else:       # Beschriftung oben, Werte gross darunter
+            c.label(x0, yy, lab, w=cw - 40, size=13)
+            c.value(x0, yy + 30, f1, w=200, size=vs1, colored=f1 in ("Überhitzung", "Gütegrad", "Unterkühlung"))
+            if f2:
+                c.value(x0 + 210, yy + 30, f2, w=200, size=vs2)
     if not hydraulik:
+        c.skalieren(1900, 570)
         return c
     # ------------------------------------------------ Wasserseite / Hydraulik (rechts)
     c.label(690, 4, "HYDRAULIK", w=200, size=12, color="text")
@@ -976,7 +999,7 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
                                          "thresholds": {"mode": "absolute", "steps": steps("text", None)}},
                             "overrides": ovs},
             "options": {"inlineEditing": False, "showAdvancedTypes": True, "panZoom": False,
-                        "zoomToContent": True, "infinitePan": False,
+                        "zoomToContent": hydraulik, "infinitePan": False,
                         "tooltip": {"mode": "single", "disableForOneClick": False},
                         "root": {"type": "frame", "name": "root", "elements": c.el,
                                  "background": {"color": {"fixed": "transparent"}},
@@ -1281,6 +1304,7 @@ def split():
     # Zeitreihen volle Breite (Zeitachsen untereinander), Legende rechts = immer vollstaendig sichtbar
     for q in (kk_guetegrad(), kk_verdichter(), kk_ueberhitzung(), kk_kennzahlen(), ent_index()):
         q["options"]["legend"]["placement"] = "right"
+        q["options"]["legend"]["width"] = 420     # gleiche Breite -> Zeitachsen exakt untereinander
         d.add(q, w=24, h=8)
     d.add(ent_liste(), w=12, h=9)
     d.add(ent_tage("14d"), w=12, h=9)
