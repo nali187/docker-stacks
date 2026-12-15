@@ -4,6 +4,9 @@ Ziel: Claude-Sitzungen in der Cloud können TimescaleDB-Daten **lesend** abfrage
 neuen Port am Pi. Weg: Cloud-Sitzung → Cloudflare-Tunnel →
 Grafana-API (Service-Konto) → Datenquelle mit eigener DB-Rolle `claude_ro`.
 
+**Stand 2026-12-15: eingerichtet und getestet.** `raw.wp` und `calc` lesbar, `raw.uvr1611` abgelehnt,
+Datenquelle `timescaledb-home` aus Org 1 für das Service-Konto unsichtbar (`Data source not found`).
+
 ## Aufbau und Sicherheitsgrenzen
 
 | Ebene | Was | Grenze |
