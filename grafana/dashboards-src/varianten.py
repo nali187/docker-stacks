@@ -1006,8 +1006,8 @@ FROM (SELECT{COP_SUMMEN}
         kachel("Solar", "SELECT greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) "
                         "AS \"Solar\" FROM calc.solar_1h WHERE $__timeFilter(bucket)", KWH, 1,
                desc="Solarwärme K1 (Heizen + WW) und K2 im gewählten Zeitraum. Kleine negative Summen (Fühlerrauschen bei stehender Anlage) werden als 0 gezeigt."),
-        stat("Enteisungen", ent, decimals=0, value_size=KACHEL_WERT, title_size=14,
-             desc=f"Links normale Enteisungen, rechts Notenteisungen (Enteisungs-Index springt beim Start auf {NOT_INDEX})."),
+        stat("Enteisungen", ent, decimals=0, value_size=KACHEL_WERT, text_mode="value",
+             desc=f"Weiß = normale Enteisungen, rot = Notenteisungen (Enteisungs-Index springt beim Start auf {NOT_INDEX})."),
         kachel("Starts", f"SELECT sum(starts) AS \"Starts\" {WP_ZEITRAUM}", decimals=0,
                desc="Verdichterstarts im gewählten Zeitraum."),
         kachel("Außentemp.", "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp WHERE $__timeFilter(time) "

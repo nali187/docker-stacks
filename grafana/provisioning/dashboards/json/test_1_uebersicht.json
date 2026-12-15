@@ -443,7 +443,7 @@
     {
       "type": "stat",
       "title": "Enteisungen",
-      "description": "Links normale Enteisungen, rechts Notenteisungen (Enteisungs-Index springt beim Start auf 11000).",
+      "description": "Weiß = normale Enteisungen, rot = Notenteisungen (Enteisungs-Index springt beim Start auf 11000).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -521,13 +521,12 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 40,
-          "titleSize": 14
+          "valueSize": 40
         }
       },
       "id": 6,
