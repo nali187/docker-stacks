@@ -976,7 +976,7 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
 # =========================================================================
 # Kacheln fuer die Uebersicht (folgen dem Zeitraum oben, Standard: heute)
 # =========================================================================
-KACHEL_WERT = 26                    # gleiche Schriftgroesse in allen Kacheln
+KACHEL_WERT = 40                    # gleiche Schriftgroesse in allen Kacheln
 KWH = "suffix: kWh"                 # fest kWh, Grafana soll nicht auf Wh/MWh umschalten
 COP_STUFEN = steps("red", None, "orange", 2.5, "green", 3.5)
 WP_ZEITRAUM = "FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"

@@ -149,7 +149,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 1,
@@ -215,7 +215,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 2,
@@ -289,7 +289,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 3,
@@ -363,7 +363,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 4,
@@ -429,7 +429,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 5,
@@ -526,7 +526,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26,
+          "valueSize": 40,
           "titleSize": 14
         }
       },
@@ -593,7 +593,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 7,
@@ -659,7 +659,7 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 26
+          "valueSize": 40
         }
       },
       "id": 8,
