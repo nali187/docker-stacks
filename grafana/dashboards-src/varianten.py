@@ -700,7 +700,8 @@ def leistung_perioden(unit, time_from, title):
 # Panel: Schema (Canvas) Kaeltekreis + Hydraulik
 # =========================================================================
 class Canvas:
-    def __init__(self):
+    def __init__(self, fs=1.0):
+        self.fs = fs              # Schriftfaktor
         self.el = []
         self.n = 0
         self.fields = {}          # feldname -> (unit, decimals, thresholds)
@@ -719,22 +720,22 @@ class Canvas:
     def box(self, x, y, w, h, label, bg, border="#8F8F8F", size=13, radius=6, valign="top"):
         return self._add("rectangle", x, y, w, h, bg=bg, border=border, radius=radius, config={
             "text": {"fixed": label, "mode": "fixed"}, "align": "center", "valign": valign,
-            "color": {"fixed": "text"}, "size": size})
+            "color": {"fixed": "text"}, "size": round(size * self.fs)})
 
     def oval(self, x, y, w, h, label, bg, size=13):
         return self._add("ellipse", x, y, w, h, bg=bg, border="#8F8F8F", config={
             "text": {"fixed": label, "mode": "fixed"}, "align": "center", "valign": "middle",
-            "color": {"fixed": "text"}, "size": size})
+            "color": {"fixed": "text"}, "size": round(size * self.fs)})
 
     def label(self, x, y, txt, w=130, size=11, align="left", color="#A0A0A0"):
         return self._add("text", x, y, w, 16, config={
             "text": {"fixed": txt, "mode": "fixed"}, "align": align, "valign": "middle",
-            "color": {"fixed": color}, "size": size})
+            "color": {"fixed": color}, "size": round(size * self.fs)})
 
     def value(self, x, y, field, w=90, size=15, align="left", colored=False):
         return self._add("metric-value", x, y, w, 22, config={
             "text": {"field": field, "fixed": "", "mode": "field"}, "align": align, "valign": "middle",
-            "color": {"field": field, "fixed": "text"} if colored else {"fixed": "text"}, "size": size})
+            "color": {"field": field, "fixed": "text"} if colored else {"fixed": "text"}, "size": round(size * self.fs)})
 
     def kv(self, x, y, txt, field, w=130, colored=False, size=15):
         """Beschriftung + Wert darunter."""
@@ -758,40 +759,44 @@ VL, RL, GLYKOL = "#F2495C", "#3274D9", "#73BFB8"
 
 
 def schema_canvas(hydraulik=True):
-    c = Canvas()
+    """Kaeltekreis links; mit hydraulik=True rechts die Wasserseite (Test 3), sonst rechts die Kennzahlen
+    (Test 2, breites Format mit groesserer Schrift, damit es ueber die volle Panelbreite gut lesbar ist)."""
+    c = Canvas(fs=1.0 if hydraulik else 1.25)
+    # Hoehen: hydraulik braucht den hohen Kondensator (Anschluesse VL/RL bei y=170/440)
+    B, U = (500, 580) if hydraulik else (400, 470)      # Unterkante Waermetauscher, untere Leitung
     # ------------------------------------------------ Kaeltekreis (links)
-    c.label(20, 4, "KÄLTEKREIS (Ø der letzten 60 s im gewählten Zeitraum)", w=420, size=12, color="text")
-    # Verdampfer
-    c.box(30, 110, 80, 390, "Verdampfer", "rgba(87,148,242,0.15)")
-    c.kv(30, 200, "Verdampfer BT16", "Verdampfer BT16", w=80, size=14)
-    c.kv(30, 250, "Außenluft BT28", "Außenluft BT28", w=80, size=14)
-    c.kv(30, 300, "Lüfter", "Lüfter", w=80, size=14)
-    c.kv(30, 350, "Enteisungs-Index", "Enteisungs-Index", w=80, size=14)
-    c.kv(30, 400, "Enteisung", "Enteisung", w=80, size=14, colored=True)
+    c.label(20, 4, "KÄLTEKREIS (Ø der letzten 60 s im gewählten Zeitraum)", w=520, size=12, color="text")
+    # Verdampfer (breiter, damit Beschriftung und Wert nicht ueberlappen)
+    c.box(20, 110, 120, B - 110, "Verdampfer", "rgba(87,148,242,0.15)")
+    dy = (B - 190) // 5
+    for i, (lab, f, col) in enumerate([("Verdampfer BT16", "Verdampfer BT16", False),
+                                       ("Außenluft BT28", "Außenluft BT28", False), ("Lüfter", "Lüfter", False),
+                                       ("Enteisungs-Index", "Enteisungs-Index", False),
+                                       ("Enteisung", "Enteisung", True)]):
+        c.kv(28, 140 + i * dy, lab, f, w=110, size=14, colored=col)
     # Verdichter
     c.oval(285, 40, 110, 90, "Verdichter", "rgba(184,119,217,0.2)")
-    c.kv(400, 40, "Frequenz", "Frequenz Ist", w=90)
-    c.kv(400, 80, "Inverter", "Inverter-Temp.", w=90)
+    c.kv(405, 95, "Frequenz", "Frequenz Ist", w=90)
+    c.kv(405, 135, "Inverter", "Inverter-Temp.", w=90)
     # Kondensator
-    c.box(560, 110, 80, 390, "Konden-\nsator", "rgba(242,73,92,0.15)")
+    c.box(560, 110, 80, B - 110, "Konden-\nsator", "rgba(242,73,92,0.15)")
     # EEV
-    c.box(300, 555, 80, 50, "EEV", "rgba(255,152,48,0.2)", valign="middle")
-    c.kv(390, 560, "Öffnung", "EEV-Öffnung", w=80)
+    c.box(300, U - 25, 80, 50, "EEV", "rgba(255,152,48,0.2)", valign="middle")
+    c.kv(390, U - 45, "Öffnung", "EEV-Öffnung", w=80)
     # Leitungen: Sauggas Verdampfer oben -> Verdichter
-    c.vpipe(70, 85, 110, SAUG); c.hpipe(70, 285, 85, SAUG); c.arrow(200, 85, "r", SAUG)
-    c.kv(110, 45, "Sauggas BT17", "Sauggas BT17", w=90)
-    c.kv(200, 45, "Niederdruck BP8", "Niederdruck BP8", w=90)
+    c.vpipe(80, 85, 110, SAUG); c.hpipe(80, 285, 85, SAUG); c.arrow(200, 85, "r", SAUG)
+    c.kv(95, 40, "Sauggas BT17", "Sauggas BT17", w=100)
+    c.kv(195, 40, "Niederdruck BP8", "Niederdruck BP8", w=90)
     # Heissgas Verdichter -> Kondensator oben
     c.hpipe(395, 600, 85, HEISS); c.vpipe(600, 85, 110, HEISS); c.arrow(520, 85, "r", HEISS)
     c.kv(500, 40, "Heißgas BT14", "Heißgas BT14", w=100)
     # Fluessigkeit Kondensator unten -> EEV
-    c.vpipe(600, 500, 580, FLUESSIG); c.hpipe(380, 600, 580, FLUESSIG); c.arrow(480, 580, "l", FLUESSIG)
-    c.kv(480, 595, "Flüssigkeit BT15", "Flüssigkeit BT15", w=110)
+    c.vpipe(600, B, U, FLUESSIG); c.hpipe(380, 600, U, FLUESSIG); c.arrow(480, U, "l", FLUESSIG)
+    c.kv(470, U + 12, "Flüssigkeit BT15", "Flüssigkeit BT15", w=120)
     # nach EEV (2-phasig) -> Verdampfer unten
-    c.hpipe(70, 300, 580, ZWEIPH); c.vpipe(70, 500, 580, ZWEIPH); c.arrow(180, 580, "l", ZWEIPH)
-    c.kv(120, 595, "Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", w=170)
-    # Kennzahlen in der Mitte
-    c.box(135, 150, 400, 385, "Kennzahlen", "rgba(128,128,128,0.08)", border="#555555", size=12)
+    c.hpipe(80, 300, U, ZWEIPH); c.vpipe(80, B, U, ZWEIPH); c.arrow(190, U, "l", ZWEIPH)
+    c.kv(100, U + 12, "Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", w=190)
+    # Kennzahlen: mit Hydraulik in der Mitte des Kreises, sonst rechts daneben
     kz = [("Überhitzung (Soll)", "Überhitzung", "Überhitzung Soll"),
           ("Unterkühlung", "Unterkühlung", None),
           ("Verdampfer-ΔT (BT28 − BP8)", "Verdampfer-ΔT", None),
@@ -800,12 +805,18 @@ def schema_canvas(hydraulik=True):
           ("COP aktuell / Carnot", "COP", "Carnot-COP"),
           ("Gütegrad", "Gütegrad", None),
           ("Wärme / Strom", "Wärmeleistung", "Stromaufnahme")]
+    if hydraulik:
+        kx, ky, kw, kh, rh = 160, 150, 380, 385, 43
+    else:
+        kx, ky, kw, kh, rh = 690, 30, 470, 470, 52
+    c.box(kx, ky, kw, kh, "Kennzahlen (nur bei laufendem Verdichter)", "rgba(128,128,128,0.08)",
+          border="#555555", size=12)
     for i, (lab, f1, f2) in enumerate(kz):
-        yy = 178 + i * 43
-        c.label(150, yy + 3, lab, w=200, size=12)
-        c.value(355, yy, f1, w=85, size=16, colored=f1 in ("Überhitzung", "Gütegrad", "Unterkühlung"))
+        yy = ky + 32 + i * rh
+        c.label(kx + 12, yy + 3, lab, w=kw - 200, size=12)
+        c.value(kx + kw - 185, yy, f1, w=90, size=16, colored=f1 in ("Überhitzung", "Gütegrad", "Unterkühlung"))
         if f2:
-            c.value(440, yy, f2, w=85, size=14)
+            c.value(kx + kw - 95, yy, f2, w=90, size=14)
     if not hydraulik:
         return c
     # ------------------------------------------------ Wasserseite / Hydraulik (rechts)
@@ -961,7 +972,7 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
             "description": "Werte = Mittel der letzten 60 s am Ende des gewählten Zeitraums (Solar: letzter "
                            "Minutenwert). Für einen bestimmten Moment den Zeitraum so wählen, dass er dort endet. "
                            "Kennzahlen nur bei laufendem Verdichter ohne Enteisung, sonst leer.",
-            "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "text"},
+            "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "text"}, "noValue": "–",
                                          "thresholds": {"mode": "absolute", "steps": steps("text", None)}},
                             "overrides": ovs},
             "options": {"inlineEditing": False, "showAdvancedTypes": True, "panZoom": False,
@@ -1266,10 +1277,11 @@ def split():
              "Probe-Aufteilung: Kältekreis. Generiert von varianten.py.", tags=tags)
     d.links = SPLIT_LINKS
     d.annotations = annotations(True)
-    d.stack_right(schema_panel(False), (12, 17), [(kk_guetegrad(), 9), (kk_verdichter(), 8)])
-    d.add(kk_ueberhitzung(), w=12, h=9)
-    d.add(kk_kennzahlen(), w=12, h=9)
-    d.add(ent_index(), w=24, h=9)
+    d.add(schema_panel(False), w=24, h=17)
+    # Zeitreihen volle Breite (Zeitachsen untereinander), Legende rechts = immer vollstaendig sichtbar
+    for q in (kk_guetegrad(), kk_verdichter(), kk_ueberhitzung(), kk_kennzahlen(), ent_index()):
+        q["options"]["legend"]["placement"] = "right"
+        d.add(q, w=24, h=8)
     d.add(ent_liste(), w=12, h=9)
     d.add(ent_tage("14d"), w=12, h=9)
     out.append((d, "test_2_kaeltekreis.json"))
