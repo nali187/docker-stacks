@@ -1015,6 +1015,100 @@ FROM (SELECT{COP_SUMMEN}
 
 
 # =========================================================================
+# Vorschlaege statt "Waerme je Tag nach Quelle" auf der Uebersicht
+# =========================================================================
+BIS = "$__timeTo()::timestamptz"
+TAG_GEWAEHLT = f"time_bucket(INTERVAL '1 day', {BIS} - INTERVAL '1 second', '{TZ}')"
+SOLAR_TAG = ("SELECT time_bucket(INTERVAL '1 day', bucket, '{tz}') AS {col},\n"
+             "         greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) AS solar\n"
+             "  FROM calc.solar_1h WHERE bucket >= {von} AND bucket < {bis} GROUP BY 1")
+WOCHENTAG = "(ARRAY['Mo','Di','Mi','Do','Fr','Sa','So'])[extract(isodow FROM {t} AT TIME ZONE '%s')::int]" % TZ
+
+
+def tage_tabelle(tage=7):
+    von = f"({TAG_GEWAEHLT} - INTERVAL '{tage - 1} days')"
+    tag = WOCHENTAG.format(t="w.tag")
+    sql = f"""WITH w AS (
+  SELECT time_bucket(INTERVAL '1 day', bucket, '{TZ}') AS tag, avg(at_bt1) AS at,
+         sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) AS waerme, sum(strom_kwh) AS strom,
+         sum(b_waerme_kwh) / nullif(sum(heizraum_kwh), 0) AS az, sum(starts) AS starts, sum(minuten) AS minuten
+  FROM calc.v_wp_1h WHERE bucket >= {von} AND bucket < {BIS} GROUP BY 1
+), c AS (
+  SELECT time_bucket(INTERVAL '1 day', bucket, '{TZ}') AS tag,{COP_SUMMEN}
+  FROM calc.wp_1m WHERE bucket >= {von} AND bucket < {BIS} GROUP BY 1
+), s AS (
+  {SOLAR_TAG.format(tz=TZ, col="tag", von=von, bis=BIS)}
+), e AS (
+  SELECT time_bucket(INTERVAL '1 day', start, '{TZ}') AS tag,
+         count(*) FILTER (WHERE typ = 'normal') AS normal, count(*) FILTER (WHERE typ = 'Notenteisung') AS nott
+  FROM ({enteisungen(von, BIS)}) ev GROUP BY 1
+)
+SELECT {tag} || to_char(w.tag AT TIME ZONE '{TZ}', ' DD.MM.') || CASE WHEN w.minuten < 1380 THEN ' *' ELSE '' END AS "Tag",
+       w.at AS "Außentemp. Ø", w.waerme AS "Wärme WP", w.strom AS "Strom WP",
+       c.w_mit / nullif(c.s_mit, 0) AS "COP", w.az AS "AZ System", coalesce(s.solar, 0) AS "Solar",
+       coalesce(e.normal, 0) AS "Enteisungen", coalesce(e.nott, 0) AS "Notenteisungen", w.starts AS "Starts"
+FROM w LEFT JOIN c USING (tag) LEFT JOIN s USING (tag) LEFT JOIN e USING (tag)
+ORDER BY w.tag DESC"""
+    farbe = {"id": "custom.cellOptions", "value": {"type": "color-text"}}
+    p = table(f"A: Letzte {tage} Tage", sql, desc=(
+        "Eine Zeile je Tag, endet mit dem oben gewählten Tag. * = Tag noch nicht vollständig. "
+        "Gleiche Kennzahlen wie die Kacheln. " + COP_DESC), overrides=[
+        ov("Außentemp. Ø", unit="celsius", decimals=1),
+        {"matcher": {"id": "byRegexp", "options": "Wärme WP|Strom WP|Solar"},
+         "properties": [{"id": "unit", "value": "kwatth"}, {"id": "decimals", "value": 0}]},
+        {"matcher": {"id": "byName", "options": "Wärme WP"},
+         "properties": [{"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "basic",
+                                                               "valueDisplayMode": "text"}},
+                        {"id": "min", "value": 0}, {"id": "color", "value": {"mode": "fixed", "fixedColor": C["heizen"]}}]},
+        {"matcher": {"id": "byRegexp", "options": "COP|AZ System"},
+         "properties": [{"id": "decimals", "value": 2}, farbe,
+                        {"id": "thresholds", "value": {"mode": "absolute", "steps": COP_STUFEN}}]},
+        {"matcher": {"id": "byName", "options": "Notenteisungen"},
+         "properties": [farbe, {"id": "thresholds", "value": {"mode": "absolute", "steps": steps("text", None, "red", 1)}}]},
+    ])
+    p["fieldConfig"]["defaults"]["custom"]["align"] = "center"
+    return p
+
+
+def energiesignatur(tage=60):
+    von = f"{BIS} - INTERVAL '{tage + 1} days'"
+    return xy(f"C: Energiesignatur – Wärme je Tag über Außentemperatur ({tage} Tage)", f"""
+WITH t AS (
+  SELECT w.tag, w.at_bt1 AS at, w.minuten,
+         (w.b_heizen_kwh + w.b_ww_kwh + w.b_enteisung_kwh + coalesce(s.solar, 0)) * 1440.0 / nullif(w.minuten, 0) AS waerme,
+         w.tag = {TAG_GEWAEHLT} AS ist_tag,
+         w.tag = {TAG_GEWAEHLT} - INTERVAL '1 day' AS ist_vortag
+  FROM calc.v_wp_tag w
+  LEFT JOIN ({SOLAR_TAG.format(tz=TZ, col="p", von=von, bis=BIS)}) s ON s.p = w.tag
+  WHERE w.tag >= {von} AND w.tag < {BIS} AND w.minuten >= 60
+), r AS (
+  SELECT regr_slope(waerme, at) AS k, regr_intercept(waerme, at) AS d
+  FROM t WHERE minuten >= 1380 AND NOT ist_tag
+)
+SELECT t.at AS "Außentemp. Ø",
+       CASE WHEN NOT ist_tag AND NOT ist_vortag AND minuten >= 1380 THEN waerme END AS "Tage",
+       CASE WHEN ist_vortag THEN waerme END AS "Vortag",
+       CASE WHEN ist_tag THEN waerme END AS "gewählter Tag",
+       r.d + r.k * t.at AS "Trend"
+FROM t CROSS JOIN r
+ORDER BY t.at""", "celsius", "kwatth", ymin=0, overrides=[
+        ov("Tage", color="#8F8F8F"),
+        {"matcher": {"id": "byName", "options": "Vortag"},
+         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "light-blue"}},
+                        {"id": "custom.pointSize", "value": {"fixed": 9}}]},
+        {"matcher": {"id": "byName", "options": "gewählter Tag"},
+         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": C["heizen"]}},
+                        {"id": "custom.pointSize", "value": {"fixed": 11}}]},
+        {"matcher": {"id": "byName", "options": "Trend"},
+         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#5A5A5A"}},
+                        {"id": "custom.show", "value": "lines"}, {"id": "custom.lineWidth", "value": 2}]}],
+        desc=(f"1 Punkt = 1 Tag der letzten {tage} Tage: Wärme gesamt (WP netto + Solar) über der mittleren "
+              "Außentemperatur. Graue Linie = Trend (lineare Regression). Liegt der Tag über der Linie, wurde "
+              "fürs Wetter mehr Wärme gebraucht als üblich. Der gewählte Tag wird, solange er nicht vorbei ist, "
+              "auf 24 h hochgerechnet (grob: nachts wird mehr geheizt als tagsüber)."))
+
+
+# =========================================================================
 # Layout
 # =========================================================================
 class Dash:
@@ -1194,6 +1288,8 @@ def split():
     d.add(strom_a("Stromleistung WP nach Betriebsart", legend_calcs=("mean", "max"), legend_placement="right"),
           w=24, h=9)
     d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=24, h=9)
+    d.add(tage_tabelle(), w=12, h=9)
+    d.add(energiesignatur(), w=12, h=9)
     out.append((d, "test_1_uebersicht.json"))
 
     d = Dash("test-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
