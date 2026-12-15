@@ -65,7 +65,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT start AS time, ende AS timeend,\n  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index-Sprung ' || round(idx_hub::numeric) || ')' AS text,\n  typ AS tags\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e\nWHERE typ = 'normal'"
+          "rawSql": "SELECT start AS time, ende AS timeend,\n  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index vorher ' || round(idx_vorher::numeric) || ')' AS text,\n  typ AS tags\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_vorher, j.idx_start, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT (SELECT enteisung_index FROM raw.wp w\n                              WHERE w.time < s.start AND w.time > s.start - INTERVAL '10 minutes'\n                              ORDER BY w.time DESC LIMIT 1) AS idx_vorher,\n                             (SELECT max(enteisung_index) FROM raw.wp w\n                              WHERE w.time BETWEEN s.start AND s.start + INTERVAL '30 seconds') AS idx_start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_start >= 11000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e\nWHERE typ = 'normal'"
         }
       },
       {
@@ -86,7 +86,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT start AS time, ende AS timeend,\n  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index-Sprung ' || round(idx_hub::numeric) || ')' AS text,\n  typ AS tags\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e\nWHERE typ = 'Notenteisung'"
+          "rawSql": "SELECT start AS time, ende AS timeend,\n  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index vorher ' || round(idx_vorher::numeric) || ')' AS text,\n  typ AS tags\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_vorher, j.idx_start, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT (SELECT enteisung_index FROM raw.wp w\n                              WHERE w.time < s.start AND w.time > s.start - INTERVAL '10 minutes'\n                              ORDER BY w.time DESC LIMIT 1) AS idx_vorher,\n                             (SELECT max(enteisung_index) FROM raw.wp w\n                              WHERE w.time BETWEEN s.start AND s.start + INTERVAL '30 seconds') AS idx_start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_start >= 11000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e\nWHERE typ = 'Notenteisung'"
         }
       }
     ]
@@ -117,7 +117,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth",
+          "unit": "suffix: kWh",
           "decimals": 0,
           "color": {
             "mode": "thresholds"
@@ -149,12 +149,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 1,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 0,
         "y": 0
@@ -183,7 +183,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth",
+          "unit": "suffix: kWh",
           "decimals": 1,
           "color": {
             "mode": "thresholds"
@@ -215,12 +215,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 2,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 3,
         "y": 0
@@ -289,12 +289,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 3,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 6,
         "y": 0
@@ -363,12 +363,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 4,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 9,
         "y": 0
@@ -397,8 +397,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth",
-          "decimals": 0,
+          "unit": "suffix: kWh",
+          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -429,12 +429,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 5,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 12,
         "y": 0
@@ -443,7 +443,7 @@
     {
       "type": "stat",
       "title": "Enteisungen",
-      "description": "Links normale Enteisungen, rechts Notenteisungen (Index-Sprung > 2000 kurz vor dem Start).",
+      "description": "Links normale Enteisungen, rechts Notenteisungen (Enteisungs-Index springt beim Start auf 11000).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -458,7 +458,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT count(*) FILTER (WHERE typ = 'normal') AS \"normal\", count(*) FILTER (WHERE typ = 'Notenteisung') AS \"Not\"\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e"
+          "rawSql": "SELECT count(*) FILTER (WHERE typ = 'normal') AS \"normal\", count(*) FILTER (WHERE typ = 'Notenteisung') AS \"Not\"\nFROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= $__timeFrom()::timestamptz\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_vorher, j.idx_start, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT (SELECT enteisung_index FROM raw.wp w\n                              WHERE w.time < s.start AND w.time > s.start - INTERVAL '10 minutes'\n                              ORDER BY w.time DESC LIMIT 1) AS idx_vorher,\n                             (SELECT max(enteisung_index) FROM raw.wp w\n                              WHERE w.time BETWEEN s.start AND s.start + INTERVAL '30 seconds') AS idx_start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_start >= 11000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) e"
         }
       ],
       "fieldConfig": {
@@ -526,13 +526,13 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36,
+          "valueSize": 26,
           "titleSize": 14
         }
       },
       "id": 6,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 15,
         "y": 0
@@ -593,12 +593,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 7,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 18,
         "y": 0
@@ -659,12 +659,12 @@
         "orientation": "auto",
         "wideLayout": true,
         "text": {
-          "valueSize": 36
+          "valueSize": 26
         }
       },
       "id": 8,
       "gridPos": {
-        "h": 4,
+        "h": 3,
         "w": 3,
         "x": 21,
         "y": 0
@@ -1112,7 +1112,7 @@
         "h": 13,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 3
       }
     },
     {
@@ -1761,7 +1761,7 @@
         "h": 14,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 16
       }
     },
     {
@@ -1936,271 +1936,12 @@
         "h": 9,
         "w": 24,
         "x": 0,
-        "y": 31
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Wärme je Tag nach Quelle (14d)",
-      "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "timescaledb-home"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "timescaledb-home"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT g.p AS time, coalesce(heizen, 0) AS \"WP Heizen\", coalesce(ww, 0) AS \"WP Warmwasser\", coalesce(k1h, 0) AS \"Solar K1 Heizen\", coalesce(k1w, 0) AS \"Solar K1 WW\", coalesce(k2, 0) AS \"Solar K2\", coalesce(ent, 0) AS \"WP Enteisung\", strom AS \"Strom WP\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 day', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 day', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT coalesce(w.p, s.p) AS p, w.heizen, w.ww, w.ent, w.strom, w.at, s.k1h, s.k1w, s.k2\n  FROM (\n    SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p,\n           sum(b_heizen_kwh) AS heizen, sum(b_ww_kwh) AS ww, sum(b_enteisung_kwh) AS ent,\n           sum(strom_kwh) AS strom, avg(at_bt1) AS at\n    FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) w\n  FULL JOIN (\n    SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p,\n           sum(a_k1_heizen_kwh) AS k1h, sum(a_k1_ww_kwh) AS k1w, sum(a_k2_kwh) AS k2\n    FROM calc.solar_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) s USING (p)\n) d ON d.p = g.p\nORDER BY 1"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "kwatth",
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 80,
-            "showPoints": "never",
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "barAlignment": 1,
-            "barWidthFactor": 0.8,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "axisPlacement": "auto",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "decimals": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "WP Heizen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-orange"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "WP Warmwasser"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Solar K1 Heizen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "super-light-green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Solar K1 WW"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Solar K2"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "semi-dark-green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "WP Enteisung"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Strom WP"
-            },
-            "properties": [
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8F8F8F"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "custom.showPoints",
-                "value": "always"
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    10,
-                    6
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Außentemp. Ø"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "celsius"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "sum",
-            "mean"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "timeFrom": "14d",
-      "id": 12,
-      "gridPos": {
-        "h": 9,
-        "w": 24,
-        "x": 0,
-        "y": 40
+        "y": 30
       }
     },
     {
       "type": "table",
-      "title": "A: Letzte 7 Tage",
+      "title": "Letzte 7 Tage",
       "description": "Eine Zeile je Tag, endet mit dem oben gewählten Tag. * = Tag noch nicht vollständig. Gleiche Kennzahlen wie die Kacheln. COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -2216,7 +1957,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH w AS (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag, avg(at_bt1) AS at,\n         sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) AS waerme, sum(strom_kwh) AS strom,\n         sum(b_waerme_kwh) / nullif(sum(heizraum_kwh), 0) AS az, sum(starts) AS starts, sum(minuten) AS minuten\n  FROM calc.v_wp_1h WHERE bucket >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') AND bucket < $__timeTo()::timestamptz GROUP BY 1\n), c AS (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag,\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE bucket >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') AND bucket < $__timeTo()::timestamptz GROUP BY 1\n), s AS (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag,\n         greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) AS solar\n  FROM calc.solar_1h WHERE bucket >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') AND bucket < $__timeTo()::timestamptz GROUP BY 1\n), e AS (\n  SELECT time_bucket(INTERVAL '1 day', start, 'Europe/Vienna') AS tag,\n         count(*) FILTER (WHERE typ = 'normal') AS normal, count(*) FILTER (WHERE typ = 'Notenteisung') AS nott\n  FROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days')\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,\n                             max(enteisung_index) AS idx_max\n                      FROM raw.wp w\n                      WHERE w.time BETWEEN s.start - INTERVAL '5 minutes' AND s.start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_hub > 2000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) ev GROUP BY 1\n)\nSELECT (ARRAY['Mo','Di','Mi','Do','Fr','Sa','So'])[extract(isodow FROM w.tag AT TIME ZONE 'Europe/Vienna')::int] || to_char(w.tag AT TIME ZONE 'Europe/Vienna', ' DD.MM.') || CASE WHEN w.minuten < 1380 THEN ' *' ELSE '' END AS \"Tag\",\n       w.at AS \"Außentemp. Ø\", w.waerme AS \"Wärme WP\", w.strom AS \"Strom WP\",\n       c.w_mit / nullif(c.s_mit, 0) AS \"COP\", w.az AS \"AZ System\", coalesce(s.solar, 0) AS \"Solar\",\n       coalesce(e.normal, 0) AS \"Enteisungen\", coalesce(e.nott, 0) AS \"Notenteisungen\", w.starts AS \"Starts\"\nFROM w LEFT JOIN c USING (tag) LEFT JOIN s USING (tag) LEFT JOIN e USING (tag)\nORDER BY w.tag DESC"
+          "rawSql": "WITH w AS (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag, avg(at_bt1) AS at,\n         sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) AS waerme, sum(strom_kwh) AS strom,\n         sum(b_waerme_kwh) / nullif(sum(heizraum_kwh), 0) AS az, sum(starts) AS starts, sum(minuten) AS minuten\n  FROM calc.v_wp_1h WHERE bucket >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') AND bucket < $__timeTo()::timestamptz GROUP BY 1\n), c AS (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag,\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE bucket >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') AND bucket < $__timeTo()::timestamptz GROUP BY 1\n), s AS (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS tag,\n         greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) AS solar\n  FROM calc.solar_1h WHERE bucket >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') AND bucket < $__timeTo()::timestamptz GROUP BY 1\n), e AS (\n  SELECT time_bucket(INTERVAL '1 day', start, 'Europe/Vienna') AS tag,\n         count(*) FILTER (WHERE typ = 'normal') AS normal, count(*) FILTER (WHERE typ = 'Notenteisung') AS nott\n  FROM (\nWITH starts AS (\n  SELECT time AS start\n  FROM (SELECT time, enteisung, lag(enteisung) OVER (ORDER BY time) AS vorher\n        FROM raw.wp\n        WHERE time BETWEEN (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days') - INTERVAL '1 hour' AND $__timeTo()::timestamptz) x\n  WHERE enteisung = 1 AND coalesce(vorher, 0) = 0 AND time >= (time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '6 days')\n), ev AS (\n  SELECT s.start,\n         coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,\n         j.idx_vorher, j.idx_start, m.at, m.waerme_kw, m.strom_kw\n  FROM starts s\n  CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w\n                      WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'\n                        AND coalesce(w.enteisung, 0) = 0) e\n  CROSS JOIN LATERAL (SELECT (SELECT enteisung_index FROM raw.wp w\n                              WHERE w.time < s.start AND w.time > s.start - INTERVAL '10 minutes'\n                              ORDER BY w.time DESC LIMIT 1) AS idx_vorher,\n                             (SELECT max(enteisung_index) FROM raw.wp w\n                              WHERE w.time BETWEEN s.start AND s.start + INTERVAL '30 seconds') AS idx_start) j\n  CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS waerme_kw, avg(stromaufnahme) AS strom_kw\n                      FROM raw.wp w\n                      WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m\n)\nSELECT ev.*,\n       CASE WHEN idx_start >= 11000 THEN 'Notenteisung' ELSE 'normal' END AS typ,\n       extract(epoch FROM ende - start) / 60.0 AS dauer_min\nFROM ev) ev GROUP BY 1\n)\nSELECT (ARRAY['Mo','Di','Mi','Do','Fr','Sa','So'])[extract(isodow FROM w.tag AT TIME ZONE 'Europe/Vienna')::int] || to_char(w.tag AT TIME ZONE 'Europe/Vienna', ' DD.MM.') || CASE WHEN w.minuten < 1380 THEN ' *' ELSE '' END AS \"Tag\",\n       w.at AS \"Außentemp. Ø\", w.waerme AS \"Wärme WP\", w.strom AS \"Strom WP\",\n       c.w_mit / nullif(c.s_mit, 0) AS \"COP\", w.az AS \"AZ System\", coalesce(s.solar, 0) AS \"Solar\",\n       coalesce(e.normal, 0) AS \"Enteisungen\", coalesce(e.nott, 0) AS \"Notenteisungen\", w.starts AS \"Starts\"\nFROM w LEFT JOIN c USING (tag) LEFT JOIN s USING (tag) LEFT JOIN e USING (tag)\nORDER BY w.tag DESC"
         }
       ],
       "fieldConfig": {
@@ -2284,6 +2025,33 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "light-orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-green"
                 }
               }
             ]
@@ -2365,179 +2133,12 @@
           "show": false
         }
       },
-      "id": 13,
+      "id": 12,
       "gridPos": {
         "h": 11,
         "w": 24,
         "x": 0,
-        "y": 49
-      }
-    },
-    {
-      "type": "xychart",
-      "title": "C: Energiesignatur – Wärme je Tag über Außentemperatur (60 Tage)",
-      "description": "1 Punkt = 1 Tag der letzten 60 Tage: Wärme gesamt (WP netto + Solar) über der mittleren Außentemperatur. Graue Linie = Trend (lineare Regression). Liegt der Tag über der Linie, wurde fürs Wetter mehr Wärme gebraucht als üblich. Der gewählte Tag wird, solange er nicht vorbei ist, auf 24 h hochgerechnet (grob: nachts wird mehr geheizt als tagsüber).",
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "timescaledb-home"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "timescaledb-home"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "WITH t AS (\n  SELECT w.tag, w.at_bt1 AS at, w.minuten,\n         (w.b_heizen_kwh + w.b_ww_kwh + w.b_enteisung_kwh + coalesce(s.solar, 0)) * 1440.0 / nullif(w.minuten, 0) AS waerme,\n         w.tag = time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') AS ist_tag,\n         w.tag = time_bucket(INTERVAL '1 day', $__timeTo()::timestamptz - INTERVAL '1 second', 'Europe/Vienna') - INTERVAL '1 day' AS ist_vortag\n  FROM calc.v_wp_tag w\n  LEFT JOIN (SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p,\n         greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) AS solar\n  FROM calc.solar_1h WHERE bucket >= $__timeTo()::timestamptz - INTERVAL '61 days' AND bucket < $__timeTo()::timestamptz GROUP BY 1) s ON s.p = w.tag\n  WHERE w.tag >= $__timeTo()::timestamptz - INTERVAL '61 days' AND w.tag < $__timeTo()::timestamptz AND w.minuten >= 60\n), r AS (\n  SELECT regr_slope(waerme, at) AS k, regr_intercept(waerme, at) AS d\n  FROM t WHERE minuten >= 1380 AND NOT ist_tag\n)\nSELECT t.at AS \"Außentemp. Ø\",\n       CASE WHEN NOT ist_tag AND NOT ist_vortag AND minuten >= 1380 THEN waerme END AS \"Tage\",\n       CASE WHEN ist_vortag THEN waerme END AS \"Vortag\",\n       CASE WHEN ist_tag THEN waerme END AS \"gewählter Tag\",\n       r.d + r.k * t.at AS \"Trend\"\nFROM t CROSS JOIN r\nORDER BY t.at"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "kwatth",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "show": "points",
-            "pointSize": {
-              "fixed": 4
-            },
-            "pointShape": "circle",
-            "pointStrokeWidth": 0,
-            "fillOpacity": 60,
-            "axisPlacement": "auto",
-            "lineWidth": 1,
-            "lineStyle": {
-              "fill": "solid"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            }
-          },
-          "min": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Außentemp. Ø"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "celsius"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Tage"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8F8F8F"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Vortag"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-blue"
-                }
-              },
-              {
-                "id": "custom.pointSize",
-                "value": {
-                  "fixed": 9
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "gewählter Tag"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-orange"
-                }
-              },
-              {
-                "id": "custom.pointSize",
-                "value": {
-                  "fixed": 11
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Trend"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#5A5A5A"
-                }
-              },
-              {
-                "id": "custom.show",
-                "value": "lines"
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "mapping": "auto",
-        "series": [
-          {}
-        ],
-        "legend": {
-          "showLegend": true,
-          "displayMode": "list",
-          "placement": "bottom",
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "id": 14,
-      "gridPos": {
-        "h": 10,
-        "w": 24,
-        "x": 0,
-        "y": 60
+        "y": 39
       }
     }
   ]

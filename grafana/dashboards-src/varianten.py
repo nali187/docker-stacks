@@ -34,10 +34,10 @@ IV = "($__interval_ms * INTERVAL '1 millisecond')"
 # Waermeleistung je 10-s-Zeile in kW (wie calc.wp_1m)
 Q = "(volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))"
 LAEUFT = "verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0"
-# Notenteisung: Enteisungs-Index springt kurz vor dem Start um mehr als diesen Wert
-# (normal zaehlt er ueber Stunden langsam bis 10000 hoch)
-SPRUNG_SCHWELLE = 2000
-SPRUNG_FENSTER = "5 minutes"
+# Notenteisung: Der Enteisungs-Index zaehlt normal langsam bis 10000, dann wird enteist.
+# Bei einer Notenteisung springt er beim Start sofort auf 11000 (Beobachtung Paul,
+# an den Daten 8.-15.12.2026 bestaetigt: Start-Index exakt 11000, normal 10000-10250).
+NOT_INDEX = 11000
 
 # Farben wie im Original
 C = {"heizen": "light-orange", "ww": "light-red", "enteisung": "light-blue", "standby": "text",
@@ -237,21 +237,22 @@ WITH starts AS (
 ), ev AS (
   SELECT s.start,
          coalesce(e.ende, s.start + INTERVAL '10 seconds') AS ende,
-         j.idx_hub, j.idx_max, m.at, m.waerme_kw, m.strom_kw
+         j.idx_vorher, j.idx_start, m.at, m.waerme_kw, m.strom_kw
   FROM starts s
   CROSS JOIN LATERAL (SELECT min(time) AS ende FROM raw.wp w
                       WHERE w.time > s.start AND w.time < s.start + INTERVAL '2 hours'
                         AND coalesce(w.enteisung, 0) = 0) e
-  CROSS JOIN LATERAL (SELECT max(enteisung_index) - min(enteisung_index) AS idx_hub,
-                             max(enteisung_index) AS idx_max
-                      FROM raw.wp w
-                      WHERE w.time BETWEEN s.start - INTERVAL '{SPRUNG_FENSTER}' AND s.start) j
+  CROSS JOIN LATERAL (SELECT (SELECT enteisung_index FROM raw.wp w
+                              WHERE w.time < s.start AND w.time > s.start - INTERVAL '10 minutes'
+                              ORDER BY w.time DESC LIMIT 1) AS idx_vorher,
+                             (SELECT max(enteisung_index) FROM raw.wp w
+                              WHERE w.time BETWEEN s.start AND s.start + INTERVAL '30 seconds') AS idx_start) j
   CROSS JOIN LATERAL (SELECT avg(aussentemp_bt1) AS at, avg({Q}) AS waerme_kw, avg(stromaufnahme) AS strom_kw
                       FROM raw.wp w
                       WHERE w.time >= s.start AND w.time < coalesce(e.ende, s.start + INTERVAL '10 seconds')) m
 )
 SELECT ev.*,
-       CASE WHEN idx_hub > {SPRUNG_SCHWELLE} THEN 'Notenteisung' ELSE 'normal' END AS typ,
+       CASE WHEN idx_start >= {NOT_INDEX} THEN 'Notenteisung' ELSE 'normal' END AS typ,
        extract(epoch FROM ende - start) / 60.0 AS dauer_min
 FROM ev"""
 
@@ -268,7 +269,7 @@ def annotations(enable=True):
             "type": "dashboard"}]
     for a in ANNOTATIONS:
         sql = (f"SELECT start AS time, ende AS timeend,\n"
-               f"  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index-Sprung ' || round(idx_hub::numeric) || ')' AS text,\n"
+               f"  typ || ' (' || round(dauer_min::numeric, 1) || ' min, Index vorher ' || round(idx_vorher::numeric) || ')' AS text,\n"
                f"  typ AS tags\nFROM ({enteisungen()}) e\nWHERE typ = '{a['typ']}'")
         out.append({"name": a["name"], "datasource": DS, "enable": enable, "hide": False,
                     "iconColor": a["iconColor"], "target": target(sql, ref="Anno")})
@@ -415,14 +416,14 @@ FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
                       decimals=1, min=-25, max=25)],
         desc="Normal steigt der Index bei laufendem Verdichter langsam bis 10 000 (rote Linie), dann folgt die "
              "Enteisung (hellblaue Fläche) und der Index fällt auf 0. Eine Notenteisung erkennt man am senkrechten "
-             f"Sprung über 10 000. Zusätzlich markiert die Annotation „Notenteisung“ (rot) automatisch jeden Start, "
-             f"vor dem der Index in {SPRUNG_FENSTER.replace('minutes', 'min')} um mehr als {SPRUNG_SCHWELLE} gesprungen ist.")
+             f"Sprung auf {NOT_INDEX}. Zusätzlich markiert die Annotation „Notenteisung“ (rot) automatisch jeden Start, "
+             f"bei dem der Index auf {NOT_INDEX} springt.")
 
 
 def ent_liste():
     return table("B: Enteisungen als Liste", f"""
 SELECT start AS "Start", typ AS "Typ", dauer_min AS "Dauer",
-       idx_hub AS "Index-Sprung vor Start", at AS "Außentemp.",
+       idx_vorher AS "Index vor Start", at AS "Außentemp.",
        waerme_kw * dauer_min / 60.0 AS "Wärme entzogen", strom_kw * dauer_min / 60.0 AS "Strom"
 FROM ({enteisungen()}) e
 ORDER BY start DESC""", overrides=[
@@ -430,11 +431,11 @@ ORDER BY start DESC""", overrides=[
             {"id": "custom.cellOptions", "value": {"type": "color-background", "mode": "basic"}},
             {"id": "mappings", "value": [{"type": "value", "options": {
                 "Notenteisung": {"color": "red", "index": 0}, "normal": {"color": "transparent", "index": 1}}}]}]},
-        ov("Dauer", unit="m", decimals=1), ov("Index-Sprung vor Start", decimals=0),
+        ov("Dauer", unit="m", decimals=1), ov("Index vor Start", decimals=0),
         ov("Außentemp.", unit="celsius", decimals=1), ov("Wärme entzogen", unit="kwatth", decimals=2),
         ov("Strom", unit="kwatth", decimals=2), ov("Start", unit="dateTimeAsLocal")],
-        desc=f"Typ „Notenteisung“ = Index ist in den {SPRUNG_FENSTER.replace('minutes', 'min')} vor dem Start um mehr als "
-             f"{SPRUNG_SCHWELLE} gesprungen. Wärme entzogen = negative Wärme aus dem Heizkreis während der Enteisung.")
+        desc=f"Typ „Notenteisung“ = Index springt beim Start auf {NOT_INDEX} (normal: langsam bis 10 000). "
+             f"„Index vor Start“ zeigt, wie weit er normal schon gezählt hatte. Wärme entzogen = negative Wärme aus dem Heizkreis während der Enteisung.")
 
 
 def ent_tage(time_from="30d"):
@@ -975,7 +976,8 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
 # =========================================================================
 # Kacheln fuer die Uebersicht (folgen dem Zeitraum oben, Standard: heute)
 # =========================================================================
-KACHEL_WERT = 36                    # gleiche Schriftgroesse in allen Kacheln
+KACHEL_WERT = 26                    # gleiche Schriftgroesse in allen Kacheln
+KWH = "suffix: kWh"                 # fest kWh, Grafana soll nicht auf Wh/MWh umschalten
 COP_STUFEN = steps("red", None, "orange", 2.5, "green", 3.5)
 WP_ZEITRAUM = "FROM calc.v_wp_1h WHERE $__timeFilter(bucket)"
 
@@ -991,8 +993,8 @@ def kacheln_heute():
            f"FROM ({enteisungen()}) e")
     out = [
         kachel("Wärme WP", f"SELECT sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) AS \"Wärme\" {WP_ZEITRAUM}",
-               "kwatth", 0, desc="Wärme der WP (Heizen + WW, abzüglich Enteisung) im gewählten Zeitraum."),
-        kachel("Strom WP", f"SELECT sum(strom_kwh) AS \"Strom\" {WP_ZEITRAUM}", "kwatth", 1,
+               KWH, 0, desc="Wärme der WP (Heizen + WW, abzüglich Enteisung) im gewählten Zeitraum."),
+        kachel("Strom WP", f"SELECT sum(strom_kwh) AS \"Strom\" {WP_ZEITRAUM}", KWH, 1,
                desc="Stromaufnahme der WP (Reg. 2305) im gewählten Zeitraum."),
         kachel("COP", f"""SELECT w_mit / nullif(s_mit, 0) AS "COP"
 FROM (SELECT{COP_SUMMEN}
@@ -1002,10 +1004,10 @@ FROM (SELECT{COP_SUMMEN}
                decimals=2, thresholds=COP_STUFEN,
                desc="Arbeitszahl System = Wärme WP ÷ Strom des ganzen Heizraums (Shelly, inkl. Pumpen und Standby)."),
         kachel("Solar", "SELECT greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) "
-                        "AS \"Solar\" FROM calc.solar_1h WHERE $__timeFilter(bucket)", "kwatth", 0,
+                        "AS \"Solar\" FROM calc.solar_1h WHERE $__timeFilter(bucket)", KWH, 1,
                desc="Solarwärme K1 (Heizen + WW) und K2 im gewählten Zeitraum. Kleine negative Summen (Fühlerrauschen bei stehender Anlage) werden als 0 gezeigt."),
         stat("Enteisungen", ent, decimals=0, value_size=KACHEL_WERT, title_size=14,
-             desc=f"Links normale Enteisungen, rechts Notenteisungen (Index-Sprung > {SPRUNG_SCHWELLE} kurz vor dem Start)."),
+             desc=f"Links normale Enteisungen, rechts Notenteisungen (Enteisungs-Index springt beim Start auf {NOT_INDEX})."),
         kachel("Starts", f"SELECT sum(starts) AS \"Starts\" {WP_ZEITRAUM}", decimals=0,
                desc="Verdichterstarts im gewählten Zeitraum."),
         kachel("Außentemp.", "SELECT aussentemp_bt1 AS \"BT1\" FROM raw.wp WHERE $__timeFilter(time) "
@@ -1025,6 +1027,14 @@ SOLAR_TAG = ("SELECT time_bucket(INTERVAL '1 day', bucket, '{tz}') AS {col},\n"
              "         greatest(sum(coalesce(a_k1_heizen_kwh, 0) + coalesce(a_k1_ww_kwh, 0) + coalesce(a_k2_kwh, 0)), 0) AS solar\n"
              "  FROM calc.solar_1h WHERE bucket >= {von} AND bucket < {bis} GROUP BY 1")
 WOCHENTAG = "(ARRAY['Mo','Di','Mi','Do','Fr','Sa','So'])[extract(isodow FROM {t} AT TIME ZONE '%s')::int]" % TZ
+
+
+def balken(name, farbe):
+    """Tabellenzelle mit Balken (Gauge) und Wert, Skala ab 0."""
+    return {"matcher": {"id": "byName", "options": name},
+            "properties": [{"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "basic",
+                                                                  "valueDisplayMode": "text"}},
+                           {"id": "min", "value": 0}, {"id": "color", "value": {"mode": "fixed", "fixedColor": farbe}}]}
 
 
 def tage_tabelle(tage=7):
@@ -1052,16 +1062,14 @@ SELECT {tag} || to_char(w.tag AT TIME ZONE '{TZ}', ' DD.MM.') || CASE WHEN w.min
 FROM w LEFT JOIN c USING (tag) LEFT JOIN s USING (tag) LEFT JOIN e USING (tag)
 ORDER BY w.tag DESC"""
     farbe = {"id": "custom.cellOptions", "value": {"type": "color-text"}}
-    p = table(f"A: Letzte {tage} Tage", sql, desc=(
+    p = table(f"Letzte {tage} Tage", sql, desc=(
         "Eine Zeile je Tag, endet mit dem oben gewählten Tag. * = Tag noch nicht vollständig. "
         "Gleiche Kennzahlen wie die Kacheln. " + COP_DESC), overrides=[
         ov("Außentemp. Ø", unit="celsius", decimals=1),
         {"matcher": {"id": "byRegexp", "options": "Wärme WP|Strom WP|Solar"},
          "properties": [{"id": "unit", "value": "suffix: kWh"}, {"id": "decimals", "value": 0}]},
-        {"matcher": {"id": "byName", "options": "Wärme WP"},
-         "properties": [{"id": "custom.cellOptions", "value": {"type": "gauge", "mode": "basic",
-                                                               "valueDisplayMode": "text"}},
-                        {"id": "min", "value": 0}, {"id": "color", "value": {"mode": "fixed", "fixedColor": C["heizen"]}}]},
+        balken("Wärme WP", C["heizen"]),
+        balken("Solar", C["k1_heizen"]),
         {"matcher": {"id": "byRegexp", "options": "COP|AZ System"},
          "properties": [{"id": "decimals", "value": 2}, farbe,
                         {"id": "thresholds", "value": {"mode": "absolute", "steps": COP_STUFEN}}]},
@@ -1070,44 +1078,6 @@ ORDER BY w.tag DESC"""
     ])
     p["fieldConfig"]["defaults"]["custom"]["align"] = "center"
     return p
-
-
-def energiesignatur(tage=60):
-    von = f"{BIS} - INTERVAL '{tage + 1} days'"
-    return xy(f"C: Energiesignatur – Wärme je Tag über Außentemperatur ({tage} Tage)", f"""
-WITH t AS (
-  SELECT w.tag, w.at_bt1 AS at, w.minuten,
-         (w.b_heizen_kwh + w.b_ww_kwh + w.b_enteisung_kwh + coalesce(s.solar, 0)) * 1440.0 / nullif(w.minuten, 0) AS waerme,
-         w.tag = {TAG_GEWAEHLT} AS ist_tag,
-         w.tag = {TAG_GEWAEHLT} - INTERVAL '1 day' AS ist_vortag
-  FROM calc.v_wp_tag w
-  LEFT JOIN ({SOLAR_TAG.format(tz=TZ, col="p", von=von, bis=BIS)}) s ON s.p = w.tag
-  WHERE w.tag >= {von} AND w.tag < {BIS} AND w.minuten >= 60
-), r AS (
-  SELECT regr_slope(waerme, at) AS k, regr_intercept(waerme, at) AS d
-  FROM t WHERE minuten >= 1380 AND NOT ist_tag
-)
-SELECT t.at AS "Außentemp. Ø",
-       CASE WHEN NOT ist_tag AND NOT ist_vortag AND minuten >= 1380 THEN waerme END AS "Tage",
-       CASE WHEN ist_vortag THEN waerme END AS "Vortag",
-       CASE WHEN ist_tag THEN waerme END AS "gewählter Tag",
-       r.d + r.k * t.at AS "Trend"
-FROM t CROSS JOIN r
-ORDER BY t.at""", "celsius", "kwatth", ymin=0, overrides=[
-        ov("Tage", color="#8F8F8F"),
-        {"matcher": {"id": "byName", "options": "Vortag"},
-         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "light-blue"}},
-                        {"id": "custom.pointSize", "value": {"fixed": 9}}]},
-        {"matcher": {"id": "byName", "options": "gewählter Tag"},
-         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": C["heizen"]}},
-                        {"id": "custom.pointSize", "value": {"fixed": 11}}]},
-        {"matcher": {"id": "byName", "options": "Trend"},
-         "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#5A5A5A"}},
-                        {"id": "custom.show", "value": "lines"}, {"id": "custom.lineWidth", "value": 2}]}],
-        desc=(f"1 Punkt = 1 Tag der letzten {tage} Tage: Wärme gesamt (WP netto + Solar) über der mittleren "
-              "Außentemperatur. Graue Linie = Trend (lineare Regression). Liegt der Tag über der Linie, wurde "
-              "fürs Wetter mehr Wärme gebraucht als üblich. Der gewählte Tag wird, solange er nicht vorbei ist, "
-              "auf 24 h hochgerechnet (grob: nachts wird mehr geheizt als tagsüber)."))
 
 
 # =========================================================================
@@ -1201,8 +1171,8 @@ nur die geöffnete Zeile rechnet. Rückmeldung am einfachsten als *Thema: Varian
 z. B. „Enteisung: A + C, B weg“.
 
 * Zeitraum oben gilt für alle Panels ohne eigenen Zeitraum (steht dann im Titel, z. B. „30d“).
-* Annotationen **Enteisung / Notenteisung** oben ein-/ausschaltbar (Notenteisung = Index-Sprung > {SPRUNG_SCHWELLE}
-  in den {SPRUNG_FENSTER.replace('minutes', 'min')} vor dem Start – bitte an einer echten Notenteisung prüfen).
+* Annotationen **Enteisung / Notenteisung** oben ein-/ausschaltbar (Notenteisung = Index springt beim Start
+  auf {NOT_INDEX}).
 * Solar/Puffer bleiben leer, bis die CMI in telegraf-haus läuft. Langzeit-Panels füllen sich mit dem Altdaten-Import.
 """), h=6)
 
@@ -1284,14 +1254,12 @@ def split():
              "Probe-Aufteilung: Übersicht. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
     for k in kacheln_heute():
-        d.add(k, w=3, h=4)
+        d.add(k, w=3, h=3)
     d.add(original(2, " (unverändert)"), w=24, h=13)
     d.add(original(54, " (unverändert)"), w=24, h=14)
     d.add(strom_a("Stromleistung WP nach Betriebsart", legend_calcs=("mean", "max"), legend_placement="right"),
           w=24, h=9)
-    d.add(leistung_perioden("day", "14d", "Wärme je Tag nach Quelle (14d)"), w=24, h=9)
     d.add(tage_tabelle(), w=24, h=11)   # 7 Zeilen + Kopf ohne Scrollen
-    d.add(energiesignatur(), w=24, h=10)
     out.append((d, "test_1_uebersicht.json"))
 
     d = Dash("test-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
