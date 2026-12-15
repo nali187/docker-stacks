@@ -1014,7 +1014,7 @@ FROM (SELECT{COP_SUMMEN}
                              "AND aussentemp_bt1 IS NOT NULL ORDER BY time DESC LIMIT 1", "celsius", 1,
                desc="Letzter Wert BT1 im gewählten Zeitraum (heute: aktuell)."),
     ]
-    out[5]["fieldConfig"]["overrides"] = [ov("Not", colormode="thresholds", thresholds=steps("text", None, "red", 1))]
+    out[5]["fieldConfig"]["overrides"] = [ov("Not", colormode="thresholds", thresholds=steps("red", None))]
     return out
 
 
