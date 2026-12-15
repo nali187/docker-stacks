@@ -866,7 +866,7 @@
               },
               "config": {
                 "text": {
-                  "fixed": "Verdampferseite",
+                  "fixed": "Verdampferseite & Verdichter",
                   "mode": "fixed"
                 },
                 "align": "center",
@@ -1345,6 +1345,87 @@
                 "vertical": "scale"
               },
               "placement": {
+                "left": 12.632,
+                "right": 77.368,
+                "top": 69.298,
+                "bottom": 27.018
+              },
+              "config": {
+                "text": {
+                  "fixed": "Inverter (Verdichter)",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E14",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 12.632,
+                "right": 77.368,
+                "top": 72.807,
+                "bottom": 21.053
+              },
+              "config": {
+                "text": {
+                  "field": "Inverter-Temp.",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 25
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E15",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
                 "left": 77.895,
                 "right": 12.105,
                 "top": 13.158,
@@ -1379,7 +1460,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E14",
+              "name": "E16",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1420,7 +1501,7 @@
             },
             {
               "type": "text",
-              "name": "E15",
+              "name": "E17",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1460,7 +1541,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E16",
+              "name": "E18",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1501,7 +1582,7 @@
             },
             {
               "type": "text",
-              "name": "E17",
+              "name": "E19",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1541,7 +1622,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E18",
+              "name": "E20",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1582,7 +1663,7 @@
             },
             {
               "type": "text",
-              "name": "E19",
+              "name": "E21",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1622,7 +1703,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E20",
+              "name": "E22",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1663,7 +1744,7 @@
             },
             {
               "type": "text",
-              "name": "E21",
+              "name": "E23",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1703,7 +1784,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E22",
+              "name": "E24",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1745,7 +1826,7 @@
             },
             {
               "type": "text",
-              "name": "E23",
+              "name": "E25",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1785,7 +1866,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E24",
+              "name": "E26",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1827,7 +1908,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E25",
+              "name": "E27",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1835,8 +1916,8 @@
               "placement": {
                 "left": 33.421,
                 "right": 59.737,
-                "top": 26.316,
-                "bottom": 22.807
+                "top": 30.702,
+                "bottom": 25.439
               },
               "config": {
                 "text": {
@@ -1867,7 +1948,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E26",
+              "name": "E28",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1875,8 +1956,8 @@
               "placement": {
                 "left": 59.737,
                 "right": 33.421,
-                "top": 26.316,
-                "bottom": 22.807
+                "top": 30.702,
+                "bottom": 25.439
               },
               "config": {
                 "text": {
@@ -1907,7 +1988,7 @@
             },
             {
               "type": "text",
-              "name": "E27",
+              "name": "E29",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1915,8 +1996,8 @@
               "placement": {
                 "left": 33.421,
                 "right": 59.737,
-                "top": 36.404,
-                "bottom": 58.333
+                "top": 39.035,
+                "bottom": 55.702
               },
               "config": {
                 "text": {
@@ -1947,7 +2028,7 @@
             },
             {
               "type": "text",
-              "name": "E28",
+              "name": "E30",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1955,8 +2036,8 @@
               "placement": {
                 "left": 59.737,
                 "right": 33.421,
-                "top": 36.404,
-                "bottom": 58.333
+                "top": 39.035,
+                "bottom": 55.702
               },
               "config": {
                 "text": {
@@ -1987,7 +2068,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E29",
+              "name": "E31",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1995,8 +2076,8 @@
               "placement": {
                 "left": 34.632,
                 "right": 60.947,
-                "top": 50.526,
-                "bottom": 34.737
+                "top": 49.123,
+                "bottom": 36.14
               },
               "config": {},
               "connections": [],
@@ -2016,7 +2097,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E30",
+              "name": "E32",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2024,68 +2105,8 @@
               "placement": {
                 "left": 36.378,
                 "right": 62.694,
-                "top": 51.705,
-                "bottom": 42.547
-              },
-              "config": {},
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "#C8C8C8"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "ellipse",
-              "name": "E31",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 37.239,
-                "right": 61.832,
-                "top": 56.679,
-                "bottom": 37.574,
-                "rotation": 120
-              },
-              "config": {},
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "#C8C8C8"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "ellipse",
-              "name": "E32",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 35.516,
-                "right": 63.555,
-                "top": 56.679,
-                "bottom": 37.574,
-                "rotation": 240
+                "top": 50.302,
+                "bottom": 43.951
               },
               "config": {},
               "connections": [],
@@ -2111,10 +2132,70 @@
                 "vertical": "scale"
               },
               "placement": {
+                "left": 37.239,
+                "right": 61.832,
+                "top": 55.275,
+                "bottom": 38.977,
+                "rotation": 120
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#C8C8C8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "ellipse",
+              "name": "E34",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 35.516,
+                "right": 63.555,
+                "top": 55.275,
+                "bottom": 38.977,
+                "rotation": 240
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#C8C8C8"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "ellipse",
+              "name": "E35",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
                 "left": 36.4,
                 "right": 62.716,
-                "top": 56.421,
-                "bottom": 40.632
+                "top": 55.018,
+                "bottom": 42.035
               },
               "config": {},
               "connections": [],
@@ -2134,7 +2215,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E34",
+              "name": "E36",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2142,8 +2223,8 @@
               "placement": {
                 "left": 33.421,
                 "right": 59.737,
-                "top": 66.667,
-                "bottom": 28.246
+                "top": 65.263,
+                "bottom": 29.649
               },
               "config": {
                 "text": {
@@ -2175,7 +2256,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E35",
+              "name": "E37",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2215,7 +2296,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E36",
+              "name": "E38",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2223,8 +2304,8 @@
               "placement": {
                 "left": 47.368,
                 "right": 47.368,
-                "top": 81.93,
-                "bottom": 8.246
+                "top": 82.807,
+                "bottom": 7.368
               },
               "config": {
                 "text": {
@@ -2255,7 +2336,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E37",
+              "name": "E39",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2264,7 +2345,7 @@
                 "left": 36.684,
                 "right": 63.0,
                 "top": 16.14,
-                "bottom": 73.158
+                "bottom": 68.772
               },
               "config": {},
               "connections": [],
@@ -2284,7 +2365,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E38",
+              "name": "E40",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2313,7 +2394,7 @@
             },
             {
               "type": "triangle",
-              "name": "E39",
+              "name": "E41",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2343,7 +2424,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E40",
+              "name": "E42",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2372,7 +2453,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E41",
+              "name": "E43",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2381,7 +2462,7 @@
                 "left": 63.0,
                 "right": 36.684,
                 "top": 16.14,
-                "bottom": 73.158
+                "bottom": 68.772
               },
               "config": {},
               "connections": [],
@@ -2401,7 +2482,7 @@
             },
             {
               "type": "triangle",
-              "name": "E42",
+              "name": "E44",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2431,7 +2512,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E43",
+              "name": "E45",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2439,67 +2520,8 @@
               "placement": {
                 "left": 63.0,
                 "right": 36.684,
-                "top": 76.667,
-                "bottom": 12.632
-              },
-              "config": {},
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "#FF9830"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "rectangle",
-              "name": "E44",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 52.474,
-                "right": 36.684,
-                "top": 86.316,
-                "bottom": 12.632
-              },
-              "config": {},
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "#FF9830"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "triangle",
-              "name": "E45",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 55.684,
-                "right": 42.526,
-                "top": 83.86,
-                "bottom": 10.175,
-                "rotation": 270
+                "top": 74.035,
+                "bottom": 11.754
               },
               "config": {},
               "connections": [],
@@ -2525,46 +2547,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 36.684,
-                "right": 52.474,
-                "top": 86.316,
-                "bottom": 12.632
+                "left": 52.474,
+                "right": 36.684,
+                "top": 87.193,
+                "bottom": 11.754
               },
               "config": {},
               "connections": [],
               "links": [],
               "background": {
                 "color": {
-                  "fixed": "#8AB8FF"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "rectangle",
-              "name": "E47",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 36.684,
-                "right": 63.0,
-                "top": 76.667,
-                "bottom": 12.632
-              },
-              "config": {},
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "#8AB8FF"
+                  "fixed": "#FF9830"
                 }
               },
               "border": {
@@ -2577,17 +2570,46 @@
             },
             {
               "type": "triangle",
+              "name": "E47",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 55.421,
+                "right": 42.789,
+                "top": 84.737,
+                "bottom": 9.298,
+                "rotation": 270
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#FF9830"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
               "name": "E48",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 42.526,
-                "right": 55.684,
-                "top": 83.86,
-                "bottom": 10.175,
-                "rotation": 270
+                "left": 36.684,
+                "right": 52.474,
+                "top": 87.193,
+                "bottom": 11.754
               },
               "config": {},
               "connections": [],
@@ -2608,6 +2630,65 @@
             {
               "type": "rectangle",
               "name": "E49",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 36.684,
+                "right": 63.0,
+                "top": 74.035,
+                "bottom": 11.754
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#8AB8FF"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "triangle",
+              "name": "E50",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 42.263,
+                "right": 55.947,
+                "top": 84.737,
+                "bottom": 9.298,
+                "rotation": 270
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#8AB8FF"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E51",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2636,7 +2717,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E50",
+              "name": "E52",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2665,7 +2746,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E51",
+              "name": "E53",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2673,8 +2754,8 @@
               "placement": {
                 "left": 62.974,
                 "right": 36.658,
-                "top": 86.228,
-                "bottom": 12.544
+                "top": 87.105,
+                "bottom": 11.667
               },
               "config": {},
               "connections": [],
@@ -2694,7 +2775,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E52",
+              "name": "E54",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2702,8 +2783,8 @@
               "placement": {
                 "left": 36.658,
                 "right": 62.974,
-                "top": 86.228,
-                "bottom": 12.544
+                "top": 87.105,
+                "bottom": 11.667
               },
               "config": {},
               "connections": [],
@@ -2723,7 +2804,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E53",
+              "name": "E55",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2731,8 +2812,8 @@
               "placement": {
                 "left": 36.579,
                 "right": 55.526,
-                "top": 4.737,
-                "bottom": 90.175
+                "top": 5.789,
+                "bottom": 89.123
               },
               "config": {
                 "text": {
@@ -2764,7 +2845,7 @@
             },
             {
               "type": "text",
-              "name": "E54",
+              "name": "E56",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2772,8 +2853,8 @@
               "placement": {
                 "left": 36.579,
                 "right": 55.526,
-                "top": 9.474,
-                "bottom": 86.842
+                "top": 10.526,
+                "bottom": 85.789
               },
               "config": {
                 "text": {
@@ -2804,7 +2885,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E55",
+              "name": "E57",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2812,8 +2893,8 @@
               "placement": {
                 "left": 55.526,
                 "right": 36.579,
-                "top": 4.737,
-                "bottom": 90.175
+                "top": 5.789,
+                "bottom": 89.123
               },
               "config": {
                 "text": {
@@ -2845,7 +2926,7 @@
             },
             {
               "type": "text",
-              "name": "E56",
+              "name": "E58",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2853,8 +2934,8 @@
               "placement": {
                 "left": 55.526,
                 "right": 36.579,
-                "top": 9.474,
-                "bottom": 86.842
+                "top": 10.526,
+                "bottom": 85.789
               },
               "config": {
                 "text": {
@@ -2885,7 +2966,7 @@
             },
             {
               "type": "text",
-              "name": "E57",
+              "name": "E59",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2893,8 +2974,8 @@
               "placement": {
                 "left": 55.526,
                 "right": 36.579,
-                "top": 89.298,
-                "bottom": 7.018
+                "top": 90.175,
+                "bottom": 6.14
               },
               "config": {
                 "text": {
@@ -2925,7 +3006,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E58",
+              "name": "E60",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2933,8 +3014,8 @@
               "placement": {
                 "left": 55.526,
                 "right": 36.579,
-                "top": 92.807,
-                "bottom": 2.105
+                "top": 93.684,
+                "bottom": 1.228
               },
               "config": {
                 "text": {
@@ -2966,101 +3047,20 @@
             },
             {
               "type": "text",
-              "name": "E59",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 36.579,
-                "right": 55.526,
-                "top": 89.298,
-                "bottom": 7.018
-              },
-              "config": {
-                "text": {
-                  "fixed": "Verdampfung BP8",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E60",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 36.579,
-                "right": 55.526,
-                "top": 92.807,
-                "bottom": 2.105
-              },
-              "config": {
-                "text": {
-                  "field": "Verdampfung BP8",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 20
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
               "name": "E61",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 40.526,
-                "right": 50.526,
-                "top": 22.807,
-                "bottom": 73.509
+                "left": 36.579,
+                "right": 55.526,
+                "top": 90.175,
+                "bottom": 6.14
               },
               "config": {
                 "text": {
-                  "fixed": "Überhitzung (Soll)",
+                  "fixed": "Verdampfung BP8",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -3093,10 +3093,91 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 40.526,
-                "right": 50.526,
-                "top": 26.316,
-                "bottom": 68.596
+                "left": 36.579,
+                "right": 55.526,
+                "top": 93.684,
+                "bottom": 1.228
+              },
+              "config": {
+                "text": {
+                  "field": "Verdampfung BP8",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E63",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 37.474,
+                "right": 53.579,
+                "top": 19.123,
+                "bottom": 77.193
+              },
+              "config": {
+                "text": {
+                  "fixed": "Überhitzung (Soll)",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E64",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 37.474,
+                "right": 53.579,
+                "top": 22.632,
+                "bottom": 72.281
               },
               "config": {
                 "text": {
@@ -3129,16 +3210,16 @@
             },
             {
               "type": "metric-value",
-              "name": "E63",
+              "name": "E65",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 45.0,
-                "right": 50.789,
-                "top": 26.316,
-                "bottom": 68.596
+                "left": 42.105,
+                "right": 53.684,
+                "top": 22.632,
+                "bottom": 72.281
               },
               "config": {
                 "text": {
@@ -3170,16 +3251,16 @@
             },
             {
               "type": "text",
-              "name": "E64",
+              "name": "E66",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 40.526,
-                "top": 22.807,
-                "bottom": 73.509
+                "left": 53.579,
+                "right": 37.474,
+                "top": 19.123,
+                "bottom": 77.193
               },
               "config": {
                 "text": {
@@ -3210,16 +3291,16 @@
             },
             {
               "type": "metric-value",
-              "name": "E65",
+              "name": "E67",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 40.526,
-                "top": 26.316,
-                "bottom": 68.596
+                "left": 53.579,
+                "right": 37.474,
+                "top": 22.632,
+                "bottom": 72.281
               },
               "config": {
                 "text": {
@@ -3251,16 +3332,16 @@
             },
             {
               "type": "metric-value",
-              "name": "E66",
+              "name": "E68",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 40.526,
-                "top": 74.561,
-                "bottom": 20.351
+                "left": 53.579,
+                "right": 37.474,
+                "top": 76.842,
+                "bottom": 18.07
               },
               "config": {
                 "text": {
@@ -3293,16 +3374,16 @@
             },
             {
               "type": "text",
-              "name": "E67",
+              "name": "E69",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 40.526,
-                "top": 79.298,
-                "bottom": 17.018
+                "left": 53.579,
+                "right": 37.474,
+                "top": 81.579,
+                "bottom": 14.737
               },
               "config": {
                 "text": {
@@ -3333,7 +3414,7 @@
             },
             {
               "type": "text",
-              "name": "E68",
+              "name": "E70",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3341,8 +3422,8 @@
               "placement": {
                 "left": 46.053,
                 "right": 46.053,
-                "top": 27.193,
-                "bottom": 69.123
+                "top": 27.895,
+                "bottom": 68.421
               },
               "config": {
                 "text": {
@@ -3373,7 +3454,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E69",
+              "name": "E71",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3381,8 +3462,8 @@
               "placement": {
                 "left": 46.053,
                 "right": 46.053,
-                "top": 30.702,
-                "bottom": 63.509
+                "top": 31.404,
+                "bottom": 62.807
               },
               "config": {
                 "text": {
@@ -3414,7 +3495,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E70",
+              "name": "E72",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3422,8 +3503,8 @@
               "placement": {
                 "left": 46.053,
                 "right": 46.053,
-                "top": 71.053,
-                "bottom": 23.158
+                "top": 71.228,
+                "bottom": 22.982
               },
               "config": {
                 "text": {
@@ -3455,7 +3536,7 @@
             },
             {
               "type": "text",
-              "name": "E71",
+              "name": "E73",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3463,8 +3544,8 @@
               "placement": {
                 "left": 46.053,
                 "right": 46.053,
-                "top": 76.491,
-                "bottom": 19.825
+                "top": 76.667,
+                "bottom": 19.649
               },
               "config": {
                 "text": {
@@ -3495,101 +3576,20 @@
             },
             {
               "type": "text",
-              "name": "E72",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 41.579,
-                "right": 50.526,
-                "top": 37.719,
-                "bottom": 58.596
-              },
-              "config": {
-                "text": {
-                  "fixed": "Wärme",
-                  "mode": "fixed"
-                },
-                "align": "center",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E73",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 41.579,
-                "right": 50.526,
-                "top": 41.228,
-                "bottom": 52.456
-              },
-              "config": {
-                "text": {
-                  "field": "Wärmeleistung",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "center",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 26
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
               "name": "E74",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 41.579,
-                "top": 37.719,
-                "bottom": 58.596
+                "left": 41.579,
+                "right": 50.526,
+                "top": 40.0,
+                "bottom": 56.316
               },
               "config": {
                 "text": {
-                  "fixed": "Strom",
+                  "fixed": "Wärme",
                   "mode": "fixed"
                 },
                 "align": "center",
@@ -3622,14 +3622,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 41.579,
-                "top": 41.228,
-                "bottom": 52.456
+                "left": 41.579,
+                "right": 50.526,
+                "top": 43.509,
+                "bottom": 50.175
               },
               "config": {
                 "text": {
-                  "field": "Stromaufnahme",
+                  "field": "Wärmeleistung",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -3663,14 +3663,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 41.579,
-                "right": 50.526,
-                "top": 52.632,
-                "bottom": 43.684
+                "left": 50.526,
+                "right": 41.579,
+                "top": 40.0,
+                "bottom": 56.316
               },
               "config": {
                 "text": {
-                  "fixed": "COP aktuell",
+                  "fixed": "Strom",
                   "mode": "fixed"
                 },
                 "align": "center",
@@ -3703,14 +3703,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 41.579,
-                "right": 50.526,
-                "top": 56.14,
-                "bottom": 36.14
+                "left": 50.526,
+                "right": 41.579,
+                "top": 43.509,
+                "bottom": 50.175
               },
               "config": {
                 "text": {
-                  "field": "COP",
+                  "field": "Stromaufnahme",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -3719,7 +3719,7 @@
                 "color": {
                   "fixed": "text"
                 },
-                "size": 31
+                "size": 26
               },
               "connections": [],
               "links": [],
@@ -3744,14 +3744,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 41.579,
-                "top": 52.632,
-                "bottom": 43.684
+                "left": 41.579,
+                "right": 50.526,
+                "top": 54.386,
+                "bottom": 41.93
               },
               "config": {
                 "text": {
-                  "fixed": "Inverter",
+                  "fixed": "COP aktuell",
                   "mode": "fixed"
                 },
                 "align": "center",
@@ -3784,14 +3784,95 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 41.579,
-                "top": 56.14,
-                "bottom": 37.544
+                "left": 41.579,
+                "right": 50.526,
+                "top": 57.895,
+                "bottom": 34.386
               },
               "config": {
                 "text": {
-                  "field": "Inverter-Temp.",
+                  "field": "COP",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 31
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E80",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 50.526,
+                "right": 41.579,
+                "top": 54.386,
+                "bottom": 41.93
+              },
+              "config": {
+                "text": {
+                  "fixed": "Volumenstrom BF1",
+                  "mode": "fixed"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E81",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 50.526,
+                "right": 41.579,
+                "top": 57.895,
+                "bottom": 35.789
+              },
+              "config": {
+                "text": {
+                  "field": "Volumenstrom BF1",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -3819,7 +3900,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E80",
+              "name": "E82",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3827,8 +3908,8 @@
               "placement": {
                 "left": 25.0,
                 "right": 67.632,
-                "top": 37.719,
-                "bottom": 60.526
+                "top": 38.596,
+                "bottom": 59.649
               },
               "config": {},
               "connections": [],
@@ -3848,7 +3929,7 @@
             },
             {
               "type": "triangle",
-              "name": "E81",
+              "name": "E83",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3856,8 +3937,8 @@
               "placement": {
                 "left": 31.579,
                 "right": 66.526,
-                "top": 35.439,
-                "bottom": 58.246,
+                "top": 36.316,
+                "bottom": 57.368,
                 "rotation": 90
               },
               "config": {},
@@ -3878,7 +3959,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E82",
+              "name": "E84",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3886,8 +3967,8 @@
               "placement": {
                 "left": 25.263,
                 "right": 66.316,
-                "top": 26.316,
-                "bottom": 68.596
+                "top": 28.596,
+                "bottom": 66.316
               },
               "config": {
                 "text": {
@@ -3919,7 +4000,7 @@
             },
             {
               "type": "text",
-              "name": "E83",
+              "name": "E85",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3927,8 +4008,8 @@
               "placement": {
                 "left": 25.263,
                 "right": 66.316,
-                "top": 31.053,
-                "bottom": 65.263
+                "top": 33.333,
+                "bottom": 62.982
               },
               "config": {
                 "text": {
@@ -3959,7 +4040,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E84",
+              "name": "E86",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3967,8 +4048,8 @@
               "placement": {
                 "left": 66.421,
                 "right": 24.579,
-                "top": 34.561,
-                "bottom": 64.386
+                "top": 37.193,
+                "bottom": 61.754
               },
               "config": {},
               "connections": [],
@@ -3988,7 +4069,7 @@
             },
             {
               "type": "triangle",
-              "name": "E85",
+              "name": "E87",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3996,8 +4077,8 @@
               "placement": {
                 "left": 73.053,
                 "right": 25.158,
-                "top": 32.105,
-                "bottom": 61.93,
+                "top": 34.737,
+                "bottom": 59.298,
                 "rotation": 90
               },
               "config": {},
@@ -4018,7 +4099,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E86",
+              "name": "E88",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4026,8 +4107,8 @@
               "placement": {
                 "left": 67.105,
                 "right": 24.474,
-                "top": 22.456,
-                "bottom": 72.456
+                "top": 26.842,
+                "bottom": 68.07
               },
               "config": {
                 "text": {
@@ -4059,7 +4140,7 @@
             },
             {
               "type": "text",
-              "name": "E87",
+              "name": "E89",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4067,8 +4148,8 @@
               "placement": {
                 "left": 67.105,
                 "right": 24.474,
-                "top": 27.193,
-                "bottom": 69.123
+                "top": 31.579,
+                "bottom": 64.737
               },
               "config": {
                 "text": {
@@ -4099,7 +4180,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E88",
+              "name": "E90",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4107,8 +4188,8 @@
               "placement": {
                 "left": 66.421,
                 "right": 24.579,
-                "top": 67.895,
-                "bottom": 31.053
+                "top": 67.018,
+                "bottom": 31.93
               },
               "config": {},
               "connections": [],
@@ -4128,16 +4209,16 @@
             },
             {
               "type": "triangle",
-              "name": "E89",
+              "name": "E91",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 67.0,
-                "right": 31.211,
-                "top": 65.439,
-                "bottom": 28.596,
+                "left": 66.737,
+                "right": 31.474,
+                "top": 64.561,
+                "bottom": 29.474,
                 "rotation": 270
               },
               "config": {},
@@ -4158,7 +4239,7 @@
             },
             {
               "type": "text",
-              "name": "E90",
+              "name": "E92",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4166,8 +4247,8 @@
               "placement": {
                 "left": 67.105,
                 "right": 24.474,
-                "top": 71.053,
-                "bottom": 25.263
+                "top": 70.0,
+                "bottom": 26.316
               },
               "config": {
                 "text": {
@@ -4198,7 +4279,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E91",
+              "name": "E93",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4206,8 +4287,8 @@
               "placement": {
                 "left": 67.105,
                 "right": 24.474,
-                "top": 74.561,
-                "bottom": 20.351
+                "top": 73.509,
+                "bottom": 21.404
               },
               "config": {
                 "text": {
