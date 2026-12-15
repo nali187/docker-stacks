@@ -748,9 +748,35 @@ class Canvas:
             "color": {"field": field, "fixed": "text"} if colored else {"fixed": "text"}, "size": round(size * self.fs)})
 
     def kv(self, x, y, txt, field, w=130, colored=False, size=15, align="left"):
-        """Beschriftung + Wert darunter."""
+        """Beschriftung + Wert darunter (fuer Felder unter einer Leitung: Beschriftung naeher an der Leitung)."""
         self.label(x, y, txt, w=w, align=align)
         self.value(x, y + round(15 * self.fs), field, w=w, size=size, colored=colored, align=align)
+
+    def vk(self, x, y, txt, field, w=130, colored=False, size=15, align="left"):
+        """Wert oben, Beschriftung darunter (fuer Felder ueber einer Leitung). y = Oberkante des Werts."""
+        hv = round(max(22, size * 1.4) * self.fs)
+        self.value(x, y, field, w=w, size=size, colored=colored, align=align)
+        self.label(x, y + hv - 2, txt, w=w, align=align)
+
+    def dreieck(self, x, y, d, color, a=34):
+        """Pfeilspitze als Dreieck, Mittelpunkt genau auf der Leitung (x, y)."""
+        e = self._add("triangle", x - a / 2, y - a / 2, a, a, bg=color)
+        e["placement"]["rotation"] = {"r": 90, "l": 270, "u": 0, "d": 180}[d]
+        return e
+
+    def luefter(self, cx, cy, r, color="#C8C8C8"):
+        """Ventilator-Symbol: Ring, Nabe, 3 Fluegel (gedrehte Ellipsen)."""
+        import math
+        self._add("ellipse", cx - r, cy - r, 2 * r, 2 * r, border=color).update(
+            {"border": {"color": {"fixed": color}, "width": 3, "radius": 0}})
+        lw, lh = r * 0.42, r * 0.78               # Fluegel: Breite x Laenge
+        for wnk in (0, 120, 240):
+            bx = cx + math.sin(math.radians(wnk)) * r * 0.45
+            by = cy - math.cos(math.radians(wnk)) * r * 0.45
+            e = self._add("ellipse", bx - lw / 2, by - lh / 2, lw, lh, bg=color)
+            e["placement"]["rotation"] = wnk
+        self._add("ellipse", cx - r * 0.2, cy - r * 0.2, r * 0.4, r * 0.4, bg="#22252B",
+                  border=color)
 
     def ecke(self, x, y, color, t=5):
         """Quadrat auf einem Leitungsknick, damit die Ecke sicher geschlossen aussieht."""
@@ -764,7 +790,8 @@ class Canvas:
             x, y, w, h = pl["left"], pl["top"], pl["width"], pl["height"]
             e["constraint"] = {"horizontal": "scale", "vertical": "scale"}
             e["placement"] = {"left": round(x / W * 100, 3), "right": round((W - x - w) / W * 100, 3),
-                              "top": round(y / H * 100, 3), "bottom": round((H - y - h) / H * 100, 3)}
+                              "top": round(y / H * 100, 3), "bottom": round((H - y - h) / H * 100, 3),
+                              **({"rotation": pl["rotation"]} if pl.get("rotation") else {})}
 
     def hpipe(self, x1, x2, y, color, t=5):
         """Waagrechte Leitung, um t/2 verlaengert, damit Ecken mit senkrechten Leitungen geschlossen sind."""
@@ -939,45 +966,50 @@ def schema_kk():
         for sp, eintraege in enumerate(spalten):
             for zl, (lab, f, col) in enumerate(eintraege):
                 c.kv(x0 + sp * 200, 75 + zl * 160, lab, f, w=190, size=19, colored=col)
-    # Waermetauscher, Verdichter, EEV
-    c.box(VX - 65, BT, 130, BB - BT, "Verdampfer", "rgba(87,148,242,0.18)", valign="middle")
-    c.box(KX - 65, BT, 130, BB - BT, "Kondensator", "rgba(242,73,92,0.18)", valign="middle")
+    # Waermetauscher (Schrift um 1/4 der Hoehe nach oben, darunter Platz fuer den Ventilator)
+    ym = (BT + BB) / 2 - (BB - BT) * 0.25
+    c.box(VX - 65, BT, 130, BB - BT, "", "rgba(87,148,242,0.18)")
+    c.box(KX - 65, BT, 130, BB - BT, "", "rgba(242,73,92,0.18)")
+    c._add("text", VX - 65, ym - 15, 130, 30, config={"text": {"fixed": "Verdampfer", "mode": "fixed"},
+           "align": "center", "valign": "middle", "color": {"fixed": "text"}, "size": round(13 * c.fs)})
+    c._add("text", KX - 65, ym - 15, 130, 30, config={"text": {"fixed": "Kondensator", "mode": "fixed"},
+           "align": "center", "valign": "middle", "color": {"fixed": "text"}, "size": round(13 * c.fs)})
+    c.luefter(VX, 330, 42)
+    c.value(VX - 65, 380, "Lüfter", w=130, size=15, align="center")
     c.oval(MX - 70, T - 50, 140, 100, "Verdichter", "rgba(184,119,217,0.3)")
     c.box(MX - 50, U - 28, 100, 56, "EEV", "rgba(255,152,48,0.3)", valign="middle")
     # Kaeltekreis
-    c.vpipe(VX, T, BT, SAUG, PT); c.hpipe(VX, MX - 70, T, SAUG, PT); c.arrow(820, T, "r", SAUG, 16)
-    c.hpipe(MX + 70, KX, T, HEISS, PT); c.vpipe(KX, T, BT, HEISS, PT); c.arrow(1080, T, "r", HEISS, 16)
-    c.vpipe(KX, BB, U, FLUESSIG, PT); c.hpipe(MX + 50, KX, U, FLUESSIG, PT); c.arrow(1080, U, "l", FLUESSIG, 16)
-    c.hpipe(VX, MX - 50, U, ZWEIPH, PT); c.vpipe(VX, BB, U, ZWEIPH, PT); c.arrow(820, U, "l", ZWEIPH, 16)
+    c.vpipe(VX, T, BT, SAUG, PT); c.hpipe(VX, MX - 70, T, SAUG, PT); c.dreieck(825, T, "r", SAUG)
+    c.hpipe(MX + 70, KX, T, HEISS, PT); c.vpipe(KX, T, BT, HEISS, PT); c.dreieck(1075, T, "r", HEISS)
+    c.vpipe(KX, BB, U, FLUESSIG, PT); c.hpipe(MX + 50, KX, U, FLUESSIG, PT); c.dreieck(1075, U, "l", FLUESSIG)
+    c.hpipe(VX, MX - 50, U, ZWEIPH, PT); c.vpipe(VX, BB, U, ZWEIPH, PT); c.dreieck(825, U, "l", ZWEIPH)
     c.ecke(VX, T, SAUG, PT); c.ecke(KX, T, HEISS, PT); c.ecke(KX, U, FLUESSIG, PT); c.ecke(VX, U, ZWEIPH, PT)
-    # Die vier Zustaende: immer aussen an der Ecke (oben ueber, unten unter der Leitung)
-    c.kv(VX - 5, T - 75, "Sauggas BT17", "Sauggas BT17", w=150)
-    c.kv(KX - 145, T - 75, "Heißgas BT14", "Heißgas BT14", w=150, align="right")
+    # Regel: die Beschriftung steht immer naeher an der Leitung als der Wert.
+    # Die vier Zustaende aussen an den Ecken (oben: Wert ueber Beschriftung, unten: Beschriftung ueber Wert)
+    c.vk(VX - 5, T - 68, "Sauggas BT17", "Sauggas BT17", w=150)
+    c.vk(KX - 145, T - 68, "Heißgas BT14", "Heißgas BT14", w=150, align="right")
     c.kv(KX - 145, U + 14, "Flüssigkeit BT15", "Flüssigkeit BT15", w=150, align="right")
     c.kv(VX - 5, U + 14, "Verdampfung BP8", "Verdampfung BP8", w=150)
     # Differenzen innen an den Ecken
     c.kv(VX + 70, T + 35, "Überhitzung (Soll)", "Überhitzung", w=170, colored=True)
     c.value(VX + 155, T + 35 + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
     c.kv(KX - 240, T + 35, "Heißgas-Überh.", "Heißgas-Überhitzung", w=170, align="right")
-    c.kv(KX - 245, U - 75, "Unterkühlung", "Unterkühlung", w=170, colored=True, align="right")
+    c.vk(KX - 240, U - 70, "Unterkühlung", "Unterkühlung", w=170, colored=True, align="right")
     # Mittelachse: Frequenz unter dem Verdichter, EEV-Oeffnung ueber dem EEV
     c.kv(MX - 75, T + 60, "Frequenz", "Frequenz Ist", w=150, size=18, align="center")
-    c.kv(MX - 75, U - 92, "EEV-Öffnung", "EEV-Öffnung", w=150, size=18, align="center")
-    # Mitte: Leistung
+    c.vk(MX - 75, U - 90, "EEV-Öffnung", "EEV-Öffnung", w=150, size=18, align="center")
+    # Mitte: Leistung (alle gleich gross, COP groesser)
     c.kv(MX - 160, 215, "Wärme", "Wärmeleistung", w=150, size=20, align="center")
     c.kv(MX + 10, 215, "Strom", "Stromaufnahme", w=150, size=20, align="center")
     c.kv(MX - 160, 300, "COP aktuell", "COP", w=150, size=24, align="center")
-    c.kv(MX + 10, 300, "Inverter", "Inverter-Temp.", w=150, size=16, align="center")
-    # Luftseite: Aussenluft als gruener Pfeil in den Verdampfer, Luefter darunter
-    c.hpipe(480, VX - 65, 220, LUFT, 10); c.arrow(VX - 78, 220, "r", LUFT, 20)
-    c.kv(470, 150, "Außenluft BT28", "Außenluft BT28", w=160)
-    c.oval(500, 320, 70, 70, "✣", "rgba(115,191,105,0.15)", size=22)
-    c.hpipe(570, VX - 65, 355, "#5A5A5A", 2)
-    c.kv(480, 395, "Lüfter", "Lüfter", w=140)
+    c.kv(MX + 10, 300, "Inverter", "Inverter-Temp.", w=150, size=20, align="center")
+    # Luftseite: Aussenluft als gruener Pfeil in den Verdampfer
+    c.hpipe(480, VX - 90, 220, LUFT, 10); c.dreieck(VX - 82, 220, "r", LUFT, 36)
+    c.vk(480, 150, "Außenluft BT28", "Außenluft BT28", w=160)
     # Wasserseite: Vorlauf (oben, raus) und Ruecklauf (unten, rein) am Kondensator
-    c.hpipe(KX + 65, 1430, 200, VL, PT); c.arrow(1400, 200, "r", VL, 16)
-    c.kv(KX + 75, 130, "Vorlauf BT12", "Vorlauf BT12", w=160)
-    c.hpipe(KX + 65, 1430, 390, RL, PT); c.arrow(KX + 95, 390, "l", RL, 16)
+    c.hpipe(KX + 65, 1430, 200, VL, PT); c.dreieck(1405, 200, "r", VL)
+    c.vk(KX + 75, 128, "Vorlauf BT12", "Vorlauf BT12", w=160)
+    c.hpipe(KX + 65, 1430, 390, RL, PT); c.dreieck(KX + 90, 390, "l", RL)
     c.kv(KX + 75, 405, "Rücklauf BT3", "Rücklauf BT3", w=160)
     c.skalieren(W, H)
     return c
