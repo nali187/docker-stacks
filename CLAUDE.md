@@ -16,6 +16,10 @@ Raspberry Pi OS bookworm). Persistente Daten liegen unter `/srv/docker/<stack>`.
 - Die Stacks laufen über Portainer (Git-Repo, Branch `main`, „Enable relative path volumes“).
   Ablauf: commit/push → Paul macht `git pull` bzw. Redeploy in Portainer. Direkt in `main` arbeiten ist ok.
 - Portainer selbst läuft als Host-Compose und wird **nicht** von Portainer verwaltet.
+- **Grafana-Dashboards** (`grafana/provisioning`): Nach Redeploy in Portainer den Container `grafana` neu starten.
+  Portainer legt den Repo-Ordner neu an, der laufende Container hängt sonst am gelöschten Ordner
+  (geprüft 2026-12-15: Datei im Container „No such file“). Prüfen:
+  `docker exec grafana ls /etc/grafana/provisioning/dashboards/json`.
 - `pymodbus_nibe/` (nibe-frequenz-regler) wird als Image aus dem Repo gebaut: nach Code-Änderungen
   den Image-Tag in der Compose-Datei hochzählen, sonst läuft das alte Image weiter. Details im README dort.
 - `backup/` ist **kein** Stack. Es läuft auf dem Host per systemd-Timer (täglich 00:00,
