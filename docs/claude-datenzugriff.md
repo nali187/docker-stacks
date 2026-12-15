@@ -10,7 +10,7 @@ Grafana-API (Service-Konto) → Datenquelle mit eigener DB-Rolle `claude_ro`.
 |---|---|---|
 | Cloudflare Access | Service-Token `claude-grafana`, eigene Policy „Service Auth“ in der Grafana-Anwendung | Nur wer Client-ID + Secret hat, kommt durch. Die bestehende E-Mail-Policy bleibt unverändert. |
 | Grafana | Eigene Organisation **„Claude“** (orgId 2), darin Service-Konto `claude-api` mit Rolle Viewer | Grafana OSS hat keine Rechte pro Datenquelle: Ein Viewer in der Haupt-Org könnte *jede* Datenquelle abfragen (auch InfluxDB2 und die Datenquelle mit User `grafana`). Die eigene Org ist deshalb die eigentliche Grenze: Dort gibt es nur eine Datenquelle. |
-| Grafana-Datenquelle | `TimescaleDB (Claude)`, uid `timescaledb-claude`, aus `grafana/provisioning/datasources/timescaledb-claude.yaml` | Verbindet als `claude_ro`. |
+| Grafana-Datenquelle | `TimescaleDB (Claude)`, uid `timescaledb-claude`, aus `timescaledb-claude.yaml` (bis Etappe 1b in `grafana/spaeter/`, danach in `grafana/provisioning/datasources/`) | Verbindet als `claude_ro`. |
 | TimescaleDB | Rolle `claude_ro` aus `timescaledb/sql/30_rolle_claude.sql` | Liest alles in `calc` und `raw.wp`, sonst nichts. Jede Transaktion read-only, 30 s Zeitlimit, max. 3 Verbindungen. |
 
 Die Views in `calc` lesen teils andere `raw`-Tabellen (z. B. `calc.solar_1m` aus
@@ -20,8 +20,10 @@ die Rohtabellen außer `raw.wp` nicht.
 ## Einrichtung (Etappen)
 
 Alles geht im Browser und per Browser-SSH, also auch vom Firmenlaptop.
-**Reihenfolge einhalten:** Die Organisation muss existieren, bevor Grafana mit der
-neuen Datenquellen-Datei neu startet.
+**Reihenfolge einhalten:** Die Organisation muss existieren, bevor die Datenquellen-Datei
+in `grafana/provisioning/datasources/` liegt. Sonst startet Grafana nicht
+(`org.notFound … failed to get org by ID: 2`, passiert am 2026-12-15). Deshalb liegt die Datei
+zunächst in `grafana/spaeter/` und wird erst nach Etappe 1 verschoben (Etappe 1b).
 
 ### Etappe 1 – Organisation „Claude“ anlegen (Grafana-UI)
 
@@ -30,6 +32,11 @@ neuen Datenquellen-Datei neu startet.
 3. Prüfen: In der Liste **Administration → General → Organizations** steht `Claude` mit **ID 2**.
    Steht dort eine andere Zahl, nicht weitermachen und die Zahl melden
    (dann muss `orgId` in der YAML-Datei angepasst werden).
+
+### Etappe 1b – Datenquelle aktivieren (Claude, Repo)
+
+Claude verschiebt `grafana/spaeter/timescaledb-claude.yaml` nach
+`grafana/provisioning/datasources/` und pusht nach `main`. Erst danach Etappe 2.
 
 ### Etappe 2 – Passwort setzen und Grafana neu ausrollen (Bitwarden + Portainer)
 
