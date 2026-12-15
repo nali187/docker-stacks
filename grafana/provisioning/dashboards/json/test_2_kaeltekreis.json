@@ -4201,8 +4201,8 @@
               "placement": {
                 "left": 25.0,
                 "right": 67.632,
-                "top": 38.596,
-                "bottom": 59.649
+                "top": 58.772,
+                "bottom": 39.474
               },
               "config": {},
               "connections": [],
@@ -4230,8 +4230,8 @@
               "placement": {
                 "left": 31.579,
                 "right": 66.526,
-                "top": 36.316,
-                "bottom": 57.368,
+                "top": 56.491,
+                "bottom": 37.193,
                 "rotation": 90
               },
               "config": {},
@@ -4260,8 +4260,8 @@
               "placement": {
                 "left": 25.263,
                 "right": 66.316,
-                "top": 28.596,
-                "bottom": 66.316
+                "top": 48.772,
+                "bottom": 46.14
               },
               "config": {
                 "text": {
@@ -4301,8 +4301,8 @@
               "placement": {
                 "left": 25.263,
                 "right": 66.316,
-                "top": 33.333,
-                "bottom": 62.982
+                "top": 53.509,
+                "bottom": 42.807
               },
               "config": {
                 "text": {

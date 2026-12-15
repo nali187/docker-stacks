@@ -1036,8 +1036,8 @@ def schema_kk():
     c.kv(MX - 160, 310, "COP aktuell", "COP", w=150, size=24, align="center")
     c.kv(MX + 10, 310, "Volumenstrom BF1", "Volumenstrom BF1", w=150, size=20, align="center")
     # Luftseite: Aussenluft als gruener Pfeil in den Verdampfer
-    c.hpipe(480, VX - 90, 225, LUFT, 10); c.dreieck(VX - 82, 225, "r", LUFT, 36)
-    ueber(480, 225, "Außenluft BT28", "Außenluft BT28", w=160)
+    c.hpipe(480, VX - 90, 340, LUFT, 10); c.dreieck(VX - 82, 340, "r", LUFT, 36)   # Hoehe = Ventilator-Mitte
+    ueber(480, 340, "Außenluft BT28", "Außenluft BT28", w=160)
     # Wasserseite: Vorlauf (raus) und Ruecklauf (rein) am Kondensator
     c.hpipe(KX + 65, 1430, 245, VL, PT); c.dreieck(1405, 245, "r", VL)
     ueber(KX + 75, 245, "Vorlauf BT12", "Vorlauf BT12", w=160)
