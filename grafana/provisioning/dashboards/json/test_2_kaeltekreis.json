@@ -111,7 +111,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT\n  avg(verdampfer_bt16)  AS \"Verdampfer BT16\", avg(aussenluft_bt28) AS \"Außenluft BT28\",\n  avg(ventilator_upm)   AS \"Lüfter\", max(enteisung_index) AS \"Enteisungs-Index\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung\",\n  avg(verdichterfrequenz) AS \"Frequenz Ist\", avg(temp_inverter) AS \"Inverter-Temp.\",\n  avg(oeffnung_eev) AS \"EEV-Öffnung\",\n  avg(sauggas_bt17) AS \"Sauggas BT17\", avg(niederdruck_bp8) AS \"Niederdruck BP8\",\n  avg(heissgas_bt14) AS \"Heißgas BT14\", avg(fluessigkeit_bt15) AS \"Flüssigkeit BT15\",\n  avg(niederdruck_bp8_dew) AS \"Verdampfung BP8\", avg(hochdruck_bp9_dew) AS \"Kondensation BP9\",\n  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Überhitzung\",\n  avg(ueberhitzung_ref_eev) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)               AS \"Überhitzung Soll\",\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP Anlage\",\n  avg((exp(9.775034 - 2216.3694 / (hochdruck_bp9_dew + 269.65)) - 1.013)) AS \"Hochdruck BP9\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad Anlage\",\n  avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS \"Wärmeleistung\", avg(stromaufnahme) AS \"Stromaufnahme\",\n  avg(vorlauf_bt12) AS \"Vorlauf BT12\", avg(ruecklauf_bt3) AS \"Rücklauf BT3\",\n  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0\n       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS \"Betriebsart\",\n  avg(volumenstrom_bf1) AS \"Volumenstrom BF1\", avg(ladepumpe_gp12) AS \"Ladepumpe GP12\",\n  avg(ww_bt6) AS \"Warmwasser BT6\", avg(ext_vorlauf_bt25) AS \"ext. Vorlauf BT25\",\n  avg(aussentemp_bt1) AS \"Außentemperatur BT1\"\nFROM raw.wp WHERE $__timeFilter(time)\n  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"
+          "rawSql": "SELECT\n  avg(verdampfer_bt16)  AS \"Verdampfer BT16\", avg(aussenluft_bt28) AS \"Außenluft BT28\",\n  avg(ventilator_upm)   AS \"Lüfter\", max(enteisung_index) AS \"Enteisungs-Index\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung Status\", max(coalesce(enteisung, 0)) AS \"Enteisung Text\",\n  avg(verdichterfrequenz) AS \"Frequenz Ist\", avg(temp_inverter) AS \"Inverter-Temp.\",\n  avg(oeffnung_eev) AS \"EEV-Öffnung\",\n  avg(sauggas_bt17) AS \"Sauggas BT17\", avg(niederdruck_bp8) AS \"Niederdruck BP8\",\n  avg(heissgas_bt14) AS \"Heißgas BT14\", avg(fluessigkeit_bt15) AS \"Flüssigkeit BT15\",\n  avg(niederdruck_bp8_dew) AS \"Verdampfung BP8\", avg(hochdruck_bp9_dew) AS \"Kondensation BP9\",\n  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Überhitzung\",\n  avg(ueberhitzung_ref_eev) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)               AS \"Überhitzung Soll\",\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP Anlage\",\n  avg((exp(9.775034 - 2216.3694 / (hochdruck_bp9_dew + 269.65)) - 1.013)) AS \"Hochdruck BP9\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad Anlage\",\n  avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS \"Wärmeleistung\", avg(stromaufnahme) AS \"Stromaufnahme\",\n  avg(vorlauf_bt12) AS \"Vorlauf BT12\", avg(ruecklauf_bt3) AS \"Rücklauf BT3\",\n  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0\n       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS \"Betriebsart\",\n  avg(volumenstrom_bf1) AS \"Volumenstrom BF1\", avg(ladepumpe_gp12) AS \"Ladepumpe GP12\",\n  avg(ww_bt6) AS \"Warmwasser BT6\", avg(ext_vorlauf_bt25) AS \"ext. Vorlauf BT25\",\n  avg(aussentemp_bt1) AS \"Außentemperatur BT1\"\nFROM raw.wp WHERE $__timeFilter(time)\n  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"
         }
       ],
       "description": "Werte = Mittel der letzten 60 s am Ende des gewählten Zeitraums (Solar: letzter Minutenwert). Für einen bestimmten Moment den Zeitraum so wählen, dass er dort endet. Kennzahlen nur bei laufendem Verdichter ohne Enteisung, sonst leer.",
@@ -810,6 +810,74 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Enteisung Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Verdampfer",
+                        "color": "rgba(87,148,242,0.18)",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Enteisung",
+                        "color": "rgba(138,184,255,0.8)",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Enteisung Text"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": " ",
+                        "color": "transparent",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "ENTEISUNG",
+                        "color": "#8AB8FF",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Betriebsart"
             },
             "properties": [
@@ -875,818 +943,6 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 1.053,
-                "right": 76.842,
-                "top": 3.509,
-                "bottom": 3.509
-              },
-              "config": {
-                "text": {
-                  "fixed": "Verdampferseite & Verdichter",
-                  "mode": "fixed"
-                },
-                "align": "center",
-                "valign": "top",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 16
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "rgba(87,148,242,0.06)"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "#3A4A66"
-                },
-                "width": 1,
-                "radius": 6
-              }
-            },
-            {
-              "type": "rectangle",
-              "name": "E2",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 76.842,
-                "right": 1.053,
-                "top": 3.509,
-                "bottom": 3.509
-              },
-              "config": {
-                "text": {
-                  "fixed": "Kondensatorseite & Effizienz",
-                  "mode": "fixed"
-                },
-                "align": "center",
-                "valign": "top",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 16
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "rgba(242,73,92,0.06)"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "#663A42"
-                },
-                "width": 1,
-                "radius": 6
-              }
-            },
-            {
-              "type": "text",
-              "name": "E3",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 2.105,
-                "right": 87.895,
-                "top": 13.158,
-                "bottom": 83.158
-              },
-              "config": {
-                "text": {
-                  "fixed": "Verdampfer-ΔT",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E4",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 2.105,
-                "right": 87.895,
-                "top": 16.667,
-                "bottom": 77.193
-              },
-              "config": {
-                "text": {
-                  "field": "Verdampfer-ΔT",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E5",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 12.632,
-                "right": 77.368,
-                "top": 13.158,
-                "bottom": 83.158
-              },
-              "config": {
-                "text": {
-                  "fixed": "Inverter (Verdichter)",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E6",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 12.632,
-                "right": 77.368,
-                "top": 16.667,
-                "bottom": 77.193
-              },
-              "config": {
-                "text": {
-                  "field": "Inverter-Temp.",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E7",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 2.105,
-                "right": 87.895,
-                "top": 41.228,
-                "bottom": 55.088
-              },
-              "config": {
-                "text": {
-                  "fixed": "Enteisungs-Index",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E8",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 2.105,
-                "right": 87.895,
-                "top": 44.737,
-                "bottom": 49.123
-              },
-              "config": {
-                "text": {
-                  "field": "Enteisungs-Index",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E9",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 12.632,
-                "right": 77.368,
-                "top": 41.228,
-                "bottom": 55.088
-              },
-              "config": {
-                "text": {
-                  "fixed": "Enteisung",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E10",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 12.632,
-                "right": 77.368,
-                "top": 44.737,
-                "bottom": 49.123
-              },
-              "config": {
-                "text": {
-                  "field": "Enteisung",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "field": "Enteisung",
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E11",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 77.895,
-                "right": 12.105,
-                "top": 13.158,
-                "bottom": 83.158
-              },
-              "config": {
-                "text": {
-                  "fixed": "Carnot Kältemittel",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E12",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 77.895,
-                "right": 12.105,
-                "top": 16.667,
-                "bottom": 77.193
-              },
-              "config": {
-                "text": {
-                  "field": "Carnot-COP",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E13",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 88.421,
-                "right": 1.579,
-                "top": 13.158,
-                "bottom": 83.158
-              },
-              "config": {
-                "text": {
-                  "fixed": "Gütegrad Kältem.",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E14",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 88.421,
-                "right": 1.579,
-                "top": 16.667,
-                "bottom": 77.193
-              },
-              "config": {
-                "text": {
-                  "field": "Gütegrad",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "field": "Gütegrad",
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E15",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 77.895,
-                "right": 12.105,
-                "top": 41.228,
-                "bottom": 55.088
-              },
-              "config": {
-                "text": {
-                  "fixed": "Carnot Anlage",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E16",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 77.895,
-                "right": 12.105,
-                "top": 44.737,
-                "bottom": 49.123
-              },
-              "config": {
-                "text": {
-                  "field": "Carnot-COP Anlage",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E17",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 88.421,
-                "right": 1.579,
-                "top": 41.228,
-                "bottom": 55.088
-              },
-              "config": {
-                "text": {
-                  "fixed": "Gütegrad Anlage",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E18",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 88.421,
-                "right": 1.579,
-                "top": 44.737,
-                "bottom": 49.123
-              },
-              "config": {
-                "text": {
-                  "field": "Gütegrad Anlage",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "field": "Gütegrad Anlage",
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E19",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 77.895,
-                "right": 12.105,
-                "top": 69.298,
-                "bottom": 27.018
-              },
-              "config": {
-                "text": {
-                  "fixed": "Hub BP9 − BP8",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E20",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 77.895,
-                "right": 12.105,
-                "top": 72.807,
-                "bottom": 21.053
-              },
-              "config": {
-                "text": {
-                  "field": "Temperaturhub",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "rectangle",
-              "name": "E21",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
                 "left": 33.421,
                 "right": 59.737,
                 "top": 30.702,
@@ -1708,6 +964,7 @@
               "links": [],
               "background": {
                 "color": {
+                  "field": "Enteisung Status",
                   "fixed": "rgba(87,148,242,0.18)"
                 }
               },
@@ -1721,7 +978,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E22",
+              "name": "E2",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1761,7 +1018,7 @@
             },
             {
               "type": "text",
-              "name": "E23",
+              "name": "E3",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1801,7 +1058,7 @@
             },
             {
               "type": "text",
-              "name": "E24",
+              "name": "E4",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1841,7 +1098,7 @@
             },
             {
               "type": "text",
-              "name": "E25",
+              "name": "E5",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1881,7 +1138,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E26",
+              "name": "E6",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1922,7 +1179,7 @@
             },
             {
               "type": "text",
-              "name": "E27",
+              "name": "E7",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -1962,7 +1219,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E28",
+              "name": "E8",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2003,7 +1260,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E29",
+              "name": "E9",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2032,7 +1289,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E30",
+              "name": "E10",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2061,7 +1318,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E31",
+              "name": "E11",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2090,7 +1347,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E32",
+              "name": "E12",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2120,7 +1377,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E33",
+              "name": "E13",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2150,7 +1407,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E34",
+              "name": "E14",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2179,7 +1436,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E35",
+              "name": "E15",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2208,7 +1465,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E36",
+              "name": "E16",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2249,7 +1506,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E37",
+              "name": "E17",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2289,7 +1546,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E38",
+              "name": "E18",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2329,7 +1586,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E39",
+              "name": "E19",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2358,7 +1615,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E40",
+              "name": "E20",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2387,7 +1644,7 @@
             },
             {
               "type": "triangle",
-              "name": "E41",
+              "name": "E21",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2417,7 +1674,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E42",
+              "name": "E22",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2446,7 +1703,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E43",
+              "name": "E23",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2475,7 +1732,7 @@
             },
             {
               "type": "triangle",
-              "name": "E44",
+              "name": "E24",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2505,7 +1762,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E45",
+              "name": "E25",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2534,7 +1791,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E46",
+              "name": "E26",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2563,7 +1820,7 @@
             },
             {
               "type": "triangle",
-              "name": "E47",
+              "name": "E27",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2593,7 +1850,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E48",
+              "name": "E28",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2622,7 +1879,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E49",
+              "name": "E29",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2651,7 +1908,7 @@
             },
             {
               "type": "triangle",
-              "name": "E50",
+              "name": "E30",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2681,7 +1938,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E51",
+              "name": "E31",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2710,7 +1967,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E52",
+              "name": "E32",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2739,7 +1996,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E53",
+              "name": "E33",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2768,7 +2025,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E54",
+              "name": "E34",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2808,7 +2065,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E55",
+              "name": "E35",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2837,7 +2094,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E56",
+              "name": "E36",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2877,7 +2134,7 @@
             },
             {
               "type": "text",
-              "name": "E57",
+              "name": "E37",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2917,7 +2174,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E58",
+              "name": "E38",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2958,7 +2215,7 @@
             },
             {
               "type": "text",
-              "name": "E59",
+              "name": "E39",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2998,7 +2255,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E60",
+              "name": "E40",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3039,7 +2296,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E61",
+              "name": "E41",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3068,7 +2325,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E62",
+              "name": "E42",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3097,7 +2354,130 @@
             },
             {
               "type": "metric-value",
-              "name": "E63",
+              "name": "E43",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.526,
+                "right": 64.211,
+                "top": 78.07,
+                "bottom": 16.667
+              },
+              "config": {
+                "text": {
+                  "field": "Enteisung Text",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "field": "Enteisung Text",
+                  "fixed": "text"
+                },
+                "size": 21
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E44",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.526,
+                "right": 67.105,
+                "top": 32.456,
+                "bottom": 63.86
+              },
+              "config": {
+                "text": {
+                  "fixed": "Enteisungs-Index",
+                  "mode": "fixed"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E45",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.526,
+                "right": 67.105,
+                "top": 35.965,
+                "bottom": 58.947
+              },
+              "config": {
+                "text": {
+                  "field": "Enteisungs-Index",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E46",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3138,7 +2518,7 @@
             },
             {
               "type": "text",
-              "name": "E64",
+              "name": "E47",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3178,7 +2558,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E65",
+              "name": "E48",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3219,7 +2599,7 @@
             },
             {
               "type": "text",
-              "name": "E66",
+              "name": "E49",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3259,7 +2639,7 @@
             },
             {
               "type": "text",
-              "name": "E67",
+              "name": "E50",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3299,7 +2679,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E68",
+              "name": "E51",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3340,7 +2720,7 @@
             },
             {
               "type": "text",
-              "name": "E69",
+              "name": "E52",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3380,7 +2760,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E70",
+              "name": "E53",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3421,7 +2801,7 @@
             },
             {
               "type": "text",
-              "name": "E71",
+              "name": "E54",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3461,7 +2841,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E72",
+              "name": "E55",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3503,7 +2883,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E73",
+              "name": "E56",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3544,7 +2924,7 @@
             },
             {
               "type": "text",
-              "name": "E74",
+              "name": "E57",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3584,7 +2964,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E75",
+              "name": "E58",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3625,7 +3005,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E76",
+              "name": "E59",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3667,7 +3047,7 @@
             },
             {
               "type": "text",
-              "name": "E77",
+              "name": "E60",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3706,8 +3086,89 @@
               }
             },
             {
+              "type": "metric-value",
+              "name": "E61",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 38.316,
+                "right": 52.737,
+                "top": 76.842,
+                "bottom": 18.07
+              },
+              "config": {
+                "text": {
+                  "field": "Temperaturhub",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
               "type": "text",
-              "name": "E78",
+              "name": "E62",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 38.316,
+                "right": 52.737,
+                "top": 81.579,
+                "bottom": 14.737
+              },
+              "config": {
+                "text": {
+                  "fixed": "Hub BP9 − BP8",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E63",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3747,7 +3208,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E79",
+              "name": "E64",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3788,7 +3249,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E80",
+              "name": "E65",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3829,7 +3290,7 @@
             },
             {
               "type": "text",
-              "name": "E81",
+              "name": "E66",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3869,7 +3330,7 @@
             },
             {
               "type": "text",
-              "name": "E82",
+              "name": "E67",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3877,8 +3338,8 @@
               "placement": {
                 "left": 41.579,
                 "right": 50.526,
-                "top": 40.0,
-                "bottom": 56.316
+                "top": 38.246,
+                "bottom": 58.07
               },
               "config": {
                 "text": {
@@ -3909,7 +3370,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E83",
+              "name": "E68",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3917,8 +3378,8 @@
               "placement": {
                 "left": 41.579,
                 "right": 50.526,
-                "top": 43.509,
-                "bottom": 50.175
+                "top": 41.754,
+                "bottom": 51.93
               },
               "config": {
                 "text": {
@@ -3950,7 +3411,7 @@
             },
             {
               "type": "text",
-              "name": "E84",
+              "name": "E69",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3958,8 +3419,8 @@
               "placement": {
                 "left": 50.526,
                 "right": 41.579,
-                "top": 40.0,
-                "bottom": 56.316
+                "top": 38.246,
+                "bottom": 58.07
               },
               "config": {
                 "text": {
@@ -3990,7 +3451,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E85",
+              "name": "E70",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -3998,8 +3459,8 @@
               "placement": {
                 "left": 50.526,
                 "right": 41.579,
-                "top": 43.509,
-                "bottom": 50.175
+                "top": 41.754,
+                "bottom": 51.93
               },
               "config": {
                 "text": {
@@ -4031,7 +3492,7 @@
             },
             {
               "type": "text",
-              "name": "E86",
+              "name": "E71",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4039,8 +3500,8 @@
               "placement": {
                 "left": 41.579,
                 "right": 50.526,
-                "top": 54.386,
-                "bottom": 41.93
+                "top": 49.123,
+                "bottom": 47.193
               },
               "config": {
                 "text": {
@@ -4071,7 +3532,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E87",
+              "name": "E72",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4079,8 +3540,8 @@
               "placement": {
                 "left": 41.579,
                 "right": 50.526,
-                "top": 57.895,
-                "bottom": 34.386
+                "top": 52.632,
+                "bottom": 39.649
               },
               "config": {
                 "text": {
@@ -4112,7 +3573,7 @@
             },
             {
               "type": "text",
-              "name": "E88",
+              "name": "E73",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4120,8 +3581,8 @@
               "placement": {
                 "left": 50.526,
                 "right": 41.579,
-                "top": 54.386,
-                "bottom": 41.93
+                "top": 49.123,
+                "bottom": 47.193
               },
               "config": {
                 "text": {
@@ -4152,7 +3613,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E89",
+              "name": "E74",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4160,8 +3621,8 @@
               "placement": {
                 "left": 50.526,
                 "right": 41.579,
-                "top": 57.895,
-                "bottom": 35.789
+                "top": 52.632,
+                "bottom": 41.053
               },
               "config": {
                 "text": {
@@ -4192,8 +3653,172 @@
               }
             },
             {
+              "type": "text",
+              "name": "E75",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 41.579,
+                "right": 50.526,
+                "top": 61.053,
+                "bottom": 35.263
+              },
+              "config": {
+                "text": {
+                  "fixed": "Gütegrad Kältem.",
+                  "mode": "fixed"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E76",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 41.579,
+                "right": 50.526,
+                "top": 64.561,
+                "bottom": 30.351
+              },
+              "config": {
+                "text": {
+                  "field": "Gütegrad",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "field": "Gütegrad",
+                  "fixed": "text"
+                },
+                "size": 21
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E77",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 50.526,
+                "right": 41.579,
+                "top": 61.053,
+                "bottom": 35.263
+              },
+              "config": {
+                "text": {
+                  "fixed": "Gütegrad Anlage",
+                  "mode": "fixed"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E78",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 50.526,
+                "right": 41.579,
+                "top": 64.561,
+                "bottom": 30.351
+              },
+              "config": {
+                "text": {
+                  "field": "Gütegrad Anlage",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "field": "Gütegrad Anlage",
+                  "fixed": "text"
+                },
+                "size": 21
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
               "type": "rectangle",
-              "name": "E90",
+              "name": "E79",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4222,7 +3847,7 @@
             },
             {
               "type": "triangle",
-              "name": "E91",
+              "name": "E80",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4252,7 +3877,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E92",
+              "name": "E81",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4293,7 +3918,7 @@
             },
             {
               "type": "text",
-              "name": "E93",
+              "name": "E82",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4332,8 +3957,89 @@
               }
             },
             {
+              "type": "text",
+              "name": "E83",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.263,
+                "right": 66.842,
+                "top": 62.105,
+                "bottom": 34.211
+              },
+              "config": {
+                "text": {
+                  "fixed": "Verdampfer-ΔT",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E84",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.263,
+                "right": 66.842,
+                "top": 65.614,
+                "bottom": 29.298
+              },
+              "config": {
+                "text": {
+                  "field": "Verdampfer-ΔT",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
               "type": "rectangle",
-              "name": "E94",
+              "name": "E85",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4362,7 +4068,7 @@
             },
             {
               "type": "triangle",
-              "name": "E95",
+              "name": "E86",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4392,7 +4098,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E96",
+              "name": "E87",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4433,7 +4139,7 @@
             },
             {
               "type": "text",
-              "name": "E97",
+              "name": "E88",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4473,7 +4179,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E98",
+              "name": "E89",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4502,7 +4208,7 @@
             },
             {
               "type": "triangle",
-              "name": "E99",
+              "name": "E90",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4532,7 +4238,7 @@
             },
             {
               "type": "text",
-              "name": "E100",
+              "name": "E91",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -4572,7 +4278,7 @@
             },
             {
               "type": "metric-value",
-              "name": "E101",
+              "name": "E92",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"

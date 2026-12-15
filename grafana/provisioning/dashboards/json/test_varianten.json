@@ -7435,7 +7435,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT\n  avg(verdampfer_bt16)  AS \"Verdampfer BT16\", avg(aussenluft_bt28) AS \"Außenluft BT28\",\n  avg(ventilator_upm)   AS \"Lüfter\", max(enteisung_index) AS \"Enteisungs-Index\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung\",\n  avg(verdichterfrequenz) AS \"Frequenz Ist\", avg(temp_inverter) AS \"Inverter-Temp.\",\n  avg(oeffnung_eev) AS \"EEV-Öffnung\",\n  avg(sauggas_bt17) AS \"Sauggas BT17\", avg(niederdruck_bp8) AS \"Niederdruck BP8\",\n  avg(heissgas_bt14) AS \"Heißgas BT14\", avg(fluessigkeit_bt15) AS \"Flüssigkeit BT15\",\n  avg(niederdruck_bp8_dew) AS \"Verdampfung BP8\", avg(hochdruck_bp9_dew) AS \"Kondensation BP9\",\n  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Überhitzung\",\n  avg(ueberhitzung_ref_eev) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)               AS \"Überhitzung Soll\",\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP Anlage\",\n  avg((exp(9.775034 - 2216.3694 / (hochdruck_bp9_dew + 269.65)) - 1.013)) AS \"Hochdruck BP9\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad Anlage\",\n  avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS \"Wärmeleistung\", avg(stromaufnahme) AS \"Stromaufnahme\",\n  avg(vorlauf_bt12) AS \"Vorlauf BT12\", avg(ruecklauf_bt3) AS \"Rücklauf BT3\",\n  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0\n       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS \"Betriebsart\",\n  avg(volumenstrom_bf1) AS \"Volumenstrom BF1\", avg(ladepumpe_gp12) AS \"Ladepumpe GP12\",\n  avg(ww_bt6) AS \"Warmwasser BT6\", avg(ext_vorlauf_bt25) AS \"ext. Vorlauf BT25\",\n  avg(aussentemp_bt1) AS \"Außentemperatur BT1\"\nFROM raw.wp WHERE $__timeFilter(time)\n  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"
+              "rawSql": "SELECT\n  avg(verdampfer_bt16)  AS \"Verdampfer BT16\", avg(aussenluft_bt28) AS \"Außenluft BT28\",\n  avg(ventilator_upm)   AS \"Lüfter\", max(enteisung_index) AS \"Enteisungs-Index\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung\",\n  max(coalesce(enteisung, 0)) AS \"Enteisung Status\", max(coalesce(enteisung, 0)) AS \"Enteisung Text\",\n  avg(verdichterfrequenz) AS \"Frequenz Ist\", avg(temp_inverter) AS \"Inverter-Temp.\",\n  avg(oeffnung_eev) AS \"EEV-Öffnung\",\n  avg(sauggas_bt17) AS \"Sauggas BT17\", avg(niederdruck_bp8) AS \"Niederdruck BP8\",\n  avg(heissgas_bt14) AS \"Heißgas BT14\", avg(fluessigkeit_bt15) AS \"Flüssigkeit BT15\",\n  avg(niederdruck_bp8_dew) AS \"Verdampfung BP8\", avg(hochdruck_bp9_dew) AS \"Kondensation BP9\",\n  avg(sauggas_bt17 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Überhitzung\",\n  avg(ueberhitzung_ref_eev) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)               AS \"Überhitzung Soll\",\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Carnot-COP Anlage\",\n  avg((exp(9.775034 - 2216.3694 / (hochdruck_bp9_dew + 269.65)) - 1.013)) AS \"Hochdruck BP9\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0)) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0), 0) AS \"Gütegrad Anlage\",\n  avg((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) AS \"Wärmeleistung\", avg(stromaufnahme) AS \"Stromaufnahme\",\n  avg(vorlauf_bt12) AS \"Vorlauf BT12\", avg(ruecklauf_bt3) AS \"Rücklauf BT3\",\n  CASE WHEN max(coalesce(enteisung, 0)) = 1 THEN 3 WHEN max(verdichterfrequenz) = 0 THEN 0\n       WHEN max(prio) = 20 THEN 2 ELSE 1 END AS \"Betriebsart\",\n  avg(volumenstrom_bf1) AS \"Volumenstrom BF1\", avg(ladepumpe_gp12) AS \"Ladepumpe GP12\",\n  avg(ww_bt6) AS \"Warmwasser BT6\", avg(ext_vorlauf_bt25) AS \"ext. Vorlauf BT25\",\n  avg(aussentemp_bt1) AS \"Außentemperatur BT1\"\nFROM raw.wp WHERE $__timeFilter(time)\n  AND time > (SELECT max(time) FROM raw.wp WHERE $__timeFilter(time)) - INTERVAL '60 seconds'"
             },
             {
               "refId": "B",
@@ -8537,6 +8537,74 @@
                           "1": {
                             "text": "AKTIV",
                             "color": "light-blue",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Enteisung Status"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "Verdampfer",
+                            "color": "rgba(87,148,242,0.18)",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "Enteisung",
+                            "color": "rgba(138,184,255,0.8)",
+                            "index": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Enteisung Text"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": " ",
+                            "color": "transparent",
+                            "index": 0
+                          },
+                          "1": {
+                            "text": "ENTEISUNG",
+                            "color": "#8AB8FF",
                             "index": 1
                           }
                         }

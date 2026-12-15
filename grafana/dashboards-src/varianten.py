@@ -973,22 +973,12 @@ def schema_kk():
     def ueber(x, linie, txt, field, w=150, size=15, **kw):
         c.vk(x, linie - GAP - lh - hv(size) + 2, txt, field, w=w, size=size, **kw)
 
-    # Textfelder links/rechts (schmal)
-    c.box(20, 20, 420, 530, "Verdampferseite & Verdichter", "rgba(87,148,242,0.06)", border="#3A4A66", size=12)
-    c.box(1460, 20, 420, 530, "Kondensatorseite & Effizienz", "rgba(242,73,92,0.06)", border="#663A42", size=12)
-    # Zeilenweise Paare (links | rechts)
-    links = [[("Verdampfer-ΔT", "Verdampfer-ΔT", False), ("Inverter (Verdichter)", "Inverter-Temp.", False)],
-             [("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)]]
-    rechts = [[("Carnot Kältemittel", "Carnot-COP", False), ("Gütegrad Kältem.", "Gütegrad", True)],
-              [("Carnot Anlage", "Carnot-COP Anlage", False), ("Gütegrad Anlage", "Gütegrad Anlage", True)],
-              [("Hub BP9 − BP8", "Temperaturhub", False)]]
-    for x0, zeilen in ((40, links), (1480, rechts)):
-        for zl, eintraege in enumerate(zeilen):
-            for sp, (lab, f, col) in enumerate(eintraege):
-                c.kv(x0 + sp * 200, 75 + zl * 160, lab, f, w=190, size=19, colored=col)
+    # Keine Textfelder mehr (Paul 2026-12-15): links/rechts bleibt die Flaeche frei, damit der Kreis mittig bleibt.
     # Waermetauscher: Name oben, darunter die Temperatur im Waermetauscher, im Verdampfer der Ventilator
     ym = BT + 25
-    c.box(VX - 65, BT, 130, BB - BT, "", "rgba(87,148,242,0.18)")
+    # Verdampfer faerbt sich waehrend der Enteisung hellblau (Feld "Enteisung Status")
+    v = c.box(VX - 65, BT, 130, BB - BT, "", "rgba(87,148,242,0.18)")
+    v["background"]["color"] = {"field": "Enteisung Status", "fixed": "rgba(87,148,242,0.18)"}
     c.box(KX - 65, BT, 130, BB - BT, "", "rgba(242,73,92,0.18)")
     for x, txt in ((VX, "Verdampfer"), (KX, "Kondensator")):
         c._add("text", x - 65, ym - 15, 130, 30, config={"text": {"fixed": txt, "mode": "fixed"},
@@ -1017,6 +1007,11 @@ def schema_kk():
     c.kv(VX - 205, yp - 25, "Niederdruck BP8", "Niederdruck BP8", w=180, align="right")
     c.kv(KX + 25, yp - 25, "Hochdruck BP9 (berechnet)", "Hochdruck BP9", w=230)
     c.ecke(KX, U, FLUESSIG, PT); c.ecke(VX, U, ZWEIPH, PT)
+    # Enteisung: Hinweis links neben der Zweiphasen-Leitung (nur sichtbar, wenn aktiv), Index links am Verdampfer
+    c._add("metric-value", VX - 215, 445, 195, 30, config={
+        "text": {"field": "Enteisung Text", "fixed": "", "mode": "field"}, "align": "right", "valign": "middle",
+        "color": {"field": "Enteisung Text", "fixed": "text"}, "size": round(16 * c.fs)})
+    c.kv(VX - 215, BT + 10, "Enteisungs-Index", "Enteisungs-Index", w=140, align="right")
     # Zustaende aussen an den Ecken
     ueber(VX - 5, T, "Sauggas BT17", "Sauggas BT17")
     ueber(KX - 145, T, "Heißgas BT14", "Heißgas BT14", align="right")
@@ -1027,17 +1022,21 @@ def schema_kk():
     c.value(VX + 116, T + GAP + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
     unter(KX - 198, T, "Heißgas-Überh.", "Heißgas-Überhitzung", w=170, align="right")
     ueber(KX - 182, U, "Unterkühlung", "Unterkühlung", w=170, colored=True, align="right")
+    ueber(VX + 28, U, "Hub BP9 − BP8", "Temperaturhub", w=170)
     # Mittelachse: Frequenz unter dem Verdichter, EEV-Oeffnung ueber dem EEV
     unter(MX - 75, T + 50, "Frequenz", "Frequenz Ist", size=18, align="center")
     ueber(MX - 75, U - 28, "EEV-Öffnung", "EEV-Öffnung", size=18, align="center")
     # Mitte: Leistung
-    c.kv(MX - 160, 228, "Wärme", "Wärmeleistung", w=150, size=20, align="center")
-    c.kv(MX + 10, 228, "Strom", "Stromaufnahme", w=150, size=20, align="center")
-    c.kv(MX - 160, 310, "COP aktuell", "COP", w=150, size=24, align="center")
-    c.kv(MX + 10, 310, "Volumenstrom BF1", "Volumenstrom BF1", w=150, size=20, align="center")
+    c.kv(MX - 160, 218, "Wärme", "Wärmeleistung", w=150, size=20, align="center")
+    c.kv(MX + 10, 218, "Strom", "Stromaufnahme", w=150, size=20, align="center")
+    c.kv(MX - 160, 280, "COP aktuell", "COP", w=150, size=24, align="center")
+    c.kv(MX + 10, 280, "Volumenstrom BF1", "Volumenstrom BF1", w=150, size=20, align="center")
+    c.kv(MX - 160, 348, "Gütegrad Kältem.", "Gütegrad", w=150, size=16, align="center", colored=True)
+    c.kv(MX + 10, 348, "Gütegrad Anlage", "Gütegrad Anlage", w=150, size=16, align="center", colored=True)
     # Luftseite: Aussenluft als gruener Pfeil in den Verdampfer
     c.hpipe(480, VX - 90, 340, LUFT, 10); c.dreieck(VX - 82, 340, "r", LUFT, 36)   # Hoehe = Ventilator-Mitte
     ueber(480, 340, "Außenluft BT28", "Außenluft BT28", w=160)
+    unter(480, 340, "Verdampfer-ΔT", "Verdampfer-ΔT", w=150)
     # Wasserseite: Vorlauf (raus) und Ruecklauf (rein) am Kondensator
     c.hpipe(KX + 65, 1430, 245, VL, PT); c.dreieck(1405, 245, "r", VL)
     ueber(KX + 75, 245, "Vorlauf BT12", "Vorlauf BT12", w=160)
@@ -1056,6 +1055,7 @@ SELECT
   avg(verdampfer_bt16)  AS "Verdampfer BT16", avg(aussenluft_bt28) AS "Außenluft BT28",
   avg(ventilator_upm)   AS "Lüfter", max(enteisung_index) AS "Enteisungs-Index",
   max(coalesce(enteisung, 0)) AS "Enteisung",
+  max(coalesce(enteisung, 0)) AS "Enteisung Status", max(coalesce(enteisung, 0)) AS "Enteisung Text",
   avg(verdichterfrequenz) AS "Frequenz Ist", avg(temp_inverter) AS "Inverter-Temp.",
   avg(oeffnung_eev) AS "EEV-Öffnung",
   avg(sauggas_bt17) AS "Sauggas BT17", avg(niederdruck_bp8) AS "Niederdruck BP8",
@@ -1138,6 +1138,12 @@ FROM raw.uvr1611 WHERE $__timeFilter(time) ORDER BY time DESC LIMIT 1"""
         {"id": "mappings", "value": [{"type": "value", "options": {
             "0": {"text": "nein", "color": "#8F8F8F", "index": 0}, "1": {"text": "AKTIV", "color": "light-blue", "index": 1}}}]},
         {"id": "color", "value": {"mode": "thresholds"}}]})
+    for f, aus, an in (("Enteisung Status", ("Verdampfer", "rgba(87,148,242,0.18)"), ("Enteisung", "rgba(138,184,255,0.8)")),
+                       ("Enteisung Text", (" ", "transparent"), ("ENTEISUNG", "#8AB8FF"))):
+        ovs.append({"matcher": {"id": "byName", "options": f}, "properties": [
+            {"id": "mappings", "value": [{"type": "value", "options": {
+                "0": {"text": aus[0], "color": aus[1], "index": 0}, "1": {"text": an[0], "color": an[1], "index": 1}}}]},
+            {"id": "color", "value": {"mode": "thresholds"}}]})
     ovs.append({"matcher": {"id": "byName", "options": "Betriebsart"}, "properties": [
         {"id": "mappings", "value": [{"type": "value", "options": {
             "0": {"text": "Verdichter aus", "color": "#8F8F8F", "index": 0},
