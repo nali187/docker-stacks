@@ -971,9 +971,8 @@ def schema_kk():
     c.box(20, 20, 420, 530, "Verdampferseite & Verdichter", "rgba(87,148,242,0.06)", border="#3A4A66", size=12)
     c.box(1460, 20, 420, 530, "Kondensatorseite & Effizienz", "rgba(242,73,92,0.06)", border="#663A42", size=12)
     # Zeilenweise Paare (links | rechts)
-    links = [[("Verdampfer-ΔT", "Verdampfer-ΔT", False), ("Niederdruck BP8", "Niederdruck BP8", False)],
-             [("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)],
-             [("Inverter (Verdichter)", "Inverter-Temp.", False)]]
+    links = [[("Verdampfer-ΔT", "Verdampfer-ΔT", False), ("Inverter (Verdichter)", "Inverter-Temp.", False)],
+             [("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)]]
     rechts = [[("Carnot Kältemittel", "Carnot-COP", False), ("Gütegrad Kältem.", "Gütegrad", True)],
               [("Carnot Anlage", "Carnot-COP Anlage", False), ("Gütegrad Anlage", "Gütegrad Anlage", True)],
               [("Hub BP9 − BP8", "Temperaturhub", False)]]
@@ -989,7 +988,7 @@ def schema_kk():
         c._add("text", x - 65, ym - 15, 130, 30, config={"text": {"fixed": txt, "mode": "fixed"},
                "align": "center", "valign": "middle", "color": {"fixed": "text"}, "size": round(13 * c.fs)})
     c.kv(VX - 65, BT + 52, "Verdampfer BT16", "Verdampfer BT16", w=130, size=18, align="center")
-    c.kv(KX - 65, BT + 52, "Kondensation BP9", "Kondensation BP9", w=130, size=18, align="center")
+    c.kv(KX - 65, BT + 52, "BP9 berechnet", "Kondensation BP9", w=130, size=18, align="center")
     c.luefter(VX, 340, 38)
     c.value(VX - 65, 384, "Lüfter", w=130, size=15, align="center")
     c.oval(MX - 70, T - 50, 140, 100, "Verdichter", "rgba(184,119,217,0.3)")
@@ -1001,16 +1000,25 @@ def schema_kk():
     c.vpipe(KX, BB, U, FLUESSIG, PT); c.hpipe(MX + 50, KX, U, FLUESSIG, PT); c.dreieck(PR - KORR, U, "l", FLUESSIG)
     c.hpipe(VX, MX - 50, U, ZWEIPH, PT); c.vpipe(VX, BB, U, ZWEIPH, PT); c.dreieck(PL - KORR, U, "l", ZWEIPH)
     c.ecke(VX, T, SAUG, PT); c.ecke(KX, T, HEISS, PT)
+    # Druckgeber als Symbol an der senkrechten Saug- bzw. Heissgasleitung (Lage im Geraet nicht geprueft)
+    yp = (T + BT) / 2 + 5
+    for x, txt, col in ((VX, "Niederdruck BP8", SAUG), (KX, "Hochdruck BP9", HEISS)):
+        e = c._add("ellipse", x - 16, yp - 16, 32, 32, bg="#22252B", border=col)
+        e["border"]["width"] = 3
+        e["config"] = {"text": {"fixed": "P", "mode": "fixed"}, "align": "center", "valign": "middle",
+                       "color": {"fixed": "text"}, "size": round(12 * c.fs)}
+    c.kv(VX - 205, yp - 25, "Niederdruck BP8", "Niederdruck BP8", w=180, align="right")
+    c.label(KX + 25, yp - 12, "Hochdruck BP9 (nur als °C)", w=230)
     c.ecke(KX, U, FLUESSIG, PT); c.ecke(VX, U, ZWEIPH, PT)
     # Zustaende aussen an den Ecken
     ueber(VX - 5, T, "Sauggas BT17", "Sauggas BT17")
     ueber(KX - 145, T, "Heißgas BT14", "Heißgas BT14", align="right")
     unter(KX - 145, U, "Flüssigkeit BT15", "Flüssigkeit BT15", align="right")
-    unter(VX - 5, U, "Verdampfung BP8", "Verdampfung BP8")
+    unter(VX - 5, U, "Verdampfung BP8 (berechnet)", "Verdampfung BP8", w=220)
     # Differenzen innen in den Ecken
-    unter(VX + 12, T, "Überhitzung (Soll)", "Überhitzung", w=170, colored=True)
-    c.value(VX + 100, T + GAP + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
-    unter(KX - 182, T, "Heißgas-Überh.", "Heißgas-Überhitzung", w=170, align="right")
+    unter(VX + 28, T, "Überhitzung (Soll)", "Überhitzung", w=170, colored=True)
+    c.value(VX + 116, T + GAP + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
+    unter(KX - 198, T, "Heißgas-Überh.", "Heißgas-Überhitzung", w=170, align="right")
     ueber(KX - 182, U, "Unterkühlung", "Unterkühlung", w=170, colored=True, align="right")
     # Mittelachse: Frequenz unter dem Verdichter, EEV-Oeffnung ueber dem EEV
     unter(MX - 75, T + 50, "Frequenz", "Frequenz Ist", size=18, align="center")
