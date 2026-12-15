@@ -860,13 +860,13 @@
               },
               "placement": {
                 "left": 1.053,
-                "right": 69.474,
+                "right": 76.842,
                 "top": 3.509,
                 "bottom": 3.509
               },
               "config": {
                 "text": {
-                  "fixed": "Verdampferseite (Niederdruck)",
+                  "fixed": "Verdampferseite",
                   "mode": "fixed"
                 },
                 "align": "center",
@@ -899,7 +899,7 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 69.474,
+                "left": 76.842,
                 "right": 1.053,
                 "top": 3.509,
                 "bottom": 3.509
@@ -939,14 +939,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 12.281,
-                "bottom": 84.035
+                "left": 2.105,
+                "right": 87.895,
+                "top": 13.158,
+                "bottom": 83.158
               },
               "config": {
                 "text": {
-                  "fixed": "Außenluft BT28",
+                  "fixed": "Verdampfer BT16",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -979,14 +979,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 15.789,
-                "bottom": 78.07
+                "left": 2.105,
+                "right": 87.895,
+                "top": 16.667,
+                "bottom": 77.193
               },
               "config": {
                 "text": {
-                  "field": "Außenluft BT28",
+                  "field": "Verdampfer BT16",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1020,14 +1020,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 32.982,
-                "bottom": 63.333
+                "left": 2.105,
+                "right": 87.895,
+                "top": 41.228,
+                "bottom": 55.088
               },
               "config": {
                 "text": {
-                  "fixed": "Verdampfer BT16",
+                  "fixed": "Verdampfer-ΔT",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1060,14 +1060,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 36.491,
-                "bottom": 57.368
+                "left": 2.105,
+                "right": 87.895,
+                "top": 44.737,
+                "bottom": 49.123
               },
               "config": {
                 "text": {
-                  "field": "Verdampfer BT16",
+                  "field": "Verdampfer-ΔT",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1101,14 +1101,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 53.684,
-                "bottom": 42.632
+                "left": 2.105,
+                "right": 87.895,
+                "top": 69.298,
+                "bottom": 27.018
               },
               "config": {
                 "text": {
-                  "fixed": "Verdampfung BP8 (Taupunkt)",
+                  "fixed": "Niederdruck BP8",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1141,14 +1141,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 57.193,
-                "bottom": 36.667
+                "left": 2.105,
+                "right": 87.895,
+                "top": 72.807,
+                "bottom": 21.053
               },
               "config": {
                 "text": {
-                  "field": "Verdampfung BP8",
+                  "field": "Niederdruck BP8",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1182,14 +1182,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 74.386,
-                "bottom": 21.93
+                "left": 12.632,
+                "right": 77.368,
+                "top": 13.158,
+                "bottom": 83.158
               },
               "config": {
                 "text": {
-                  "fixed": "Verdampfer-ΔT (BT28 − BP8)",
+                  "fixed": "Enteisungs-Index",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1222,14 +1222,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 2.368,
-                "right": 84.474,
-                "top": 77.895,
-                "bottom": 15.965
+                "left": 12.632,
+                "right": 77.368,
+                "top": 16.667,
+                "bottom": 77.193
               },
               "config": {
                 "text": {
-                  "field": "Verdampfer-ΔT",
+                  "field": "Enteisungs-Index",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1263,14 +1263,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 12.281,
-                "bottom": 84.035
+                "left": 12.632,
+                "right": 77.368,
+                "top": 41.228,
+                "bottom": 55.088
               },
               "config": {
                 "text": {
-                  "fixed": "Niederdruck BP8",
+                  "fixed": "Enteisung",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1303,20 +1303,21 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 15.789,
-                "bottom": 78.07
+                "left": 12.632,
+                "right": 77.368,
+                "top": 44.737,
+                "bottom": 49.123
               },
               "config": {
                 "text": {
-                  "field": "Niederdruck BP8",
+                  "field": "Enteisung",
                   "fixed": "",
                   "mode": "field"
                 },
                 "align": "left",
                 "valign": "middle",
                 "color": {
+                  "field": "Enteisung",
                   "fixed": "text"
                 },
                 "size": 25
@@ -1344,14 +1345,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 32.982,
-                "bottom": 63.333
+                "left": 77.895,
+                "right": 12.105,
+                "top": 13.158,
+                "bottom": 83.158
               },
               "config": {
                 "text": {
-                  "fixed": "Lüfter",
+                  "fixed": "Kondensation BP9",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1384,14 +1385,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 36.491,
-                "bottom": 57.368
+                "left": 77.895,
+                "right": 12.105,
+                "top": 16.667,
+                "bottom": 77.193
               },
               "config": {
                 "text": {
-                  "field": "Lüfter",
+                  "field": "Kondensation BP9",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1425,14 +1426,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 53.684,
-                "bottom": 42.632
+                "left": 77.895,
+                "right": 12.105,
+                "top": 41.228,
+                "bottom": 55.088
               },
               "config": {
                 "text": {
-                  "fixed": "Enteisungs-Index",
+                  "fixed": "Carnot Kältemittel",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1465,14 +1466,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 57.193,
-                "bottom": 36.667
+                "left": 77.895,
+                "right": 12.105,
+                "top": 44.737,
+                "bottom": 49.123
               },
               "config": {
                 "text": {
-                  "field": "Enteisungs-Index",
+                  "field": "Carnot-COP",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1506,14 +1507,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 74.386,
-                "bottom": 21.93
+                "left": 77.895,
+                "right": 12.105,
+                "top": 69.298,
+                "bottom": 27.018
               },
               "config": {
                 "text": {
-                  "fixed": "Enteisung",
+                  "fixed": "Carnot Anlage",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1546,21 +1547,20 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 16.579,
-                "right": 70.263,
-                "top": 77.895,
-                "bottom": 15.965
+                "left": 77.895,
+                "right": 12.105,
+                "top": 72.807,
+                "bottom": 21.053
               },
               "config": {
                 "text": {
-                  "field": "Enteisung",
+                  "field": "Carnot-COP Anlage",
                   "fixed": "",
                   "mode": "field"
                 },
                 "align": "left",
                 "valign": "middle",
                 "color": {
-                  "field": "Enteisung",
                   "fixed": "text"
                 },
                 "size": 25
@@ -1588,14 +1588,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 12.281,
-                "bottom": 84.035
+                "left": 88.421,
+                "right": 1.579,
+                "top": 13.158,
+                "bottom": 83.158
               },
               "config": {
                 "text": {
-                  "fixed": "Kondensation BP9 (Taupunkt)",
+                  "fixed": "Hub BP9 − BP8",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1628,14 +1628,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 15.789,
-                "bottom": 78.07
+                "left": 88.421,
+                "right": 1.579,
+                "top": 16.667,
+                "bottom": 77.193
               },
               "config": {
                 "text": {
-                  "field": "Kondensation BP9",
+                  "field": "Temperaturhub",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -1669,14 +1669,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 32.982,
-                "bottom": 63.333
+                "left": 88.421,
+                "right": 1.579,
+                "top": 41.228,
+                "bottom": 55.088
               },
               "config": {
                 "text": {
-                  "fixed": "Temperaturhub BP9 − BP8",
+                  "fixed": "Gütegrad Kältem.",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1709,20 +1709,21 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 36.491,
-                "bottom": 57.368
+                "left": 88.421,
+                "right": 1.579,
+                "top": 44.737,
+                "bottom": 49.123
               },
               "config": {
                 "text": {
-                  "field": "Temperaturhub",
+                  "field": "Gütegrad",
                   "fixed": "",
                   "mode": "field"
                 },
                 "align": "left",
                 "valign": "middle",
                 "color": {
+                  "field": "Gütegrad",
                   "fixed": "text"
                 },
                 "size": 25
@@ -1750,14 +1751,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 53.684,
-                "bottom": 42.632
+                "left": 88.421,
+                "right": 1.579,
+                "top": 69.298,
+                "bottom": 27.018
               },
               "config": {
                 "text": {
-                  "fixed": "Vorlauf BT12",
+                  "fixed": "Gütegrad Anlage",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -1790,416 +1791,10 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 57.193,
-                "bottom": 36.667
-              },
-              "config": {
-                "text": {
-                  "field": "Vorlauf BT12",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E25",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 74.386,
-                "bottom": 21.93
-              },
-              "config": {
-                "text": {
-                  "fixed": "Rücklauf BT3",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E26",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 70.789,
-                "right": 16.053,
-                "top": 77.895,
-                "bottom": 15.965
-              },
-              "config": {
-                "text": {
-                  "field": "Rücklauf BT3",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E27",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 12.281,
-                "bottom": 84.035
-              },
-              "config": {
-                "text": {
-                  "fixed": "Carnot-COP Kältemittel",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E28",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 15.789,
-                "bottom": 78.07
-              },
-              "config": {
-                "text": {
-                  "field": "Carnot-COP",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E29",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 32.982,
-                "bottom": 63.333
-              },
-              "config": {
-                "text": {
-                  "fixed": "Gütegrad Kältemittel",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E30",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 36.491,
-                "bottom": 57.368
-              },
-              "config": {
-                "text": {
-                  "field": "Gütegrad",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "field": "Gütegrad",
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E31",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 53.684,
-                "bottom": 42.632
-              },
-              "config": {
-                "text": {
-                  "fixed": "Carnot-COP Anlage",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E32",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 57.193,
-                "bottom": 36.667
-              },
-              "config": {
-                "text": {
-                  "field": "Carnot-COP Anlage",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "text"
-                },
-                "size": 25
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "text",
-              "name": "E33",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 74.386,
-                "bottom": 21.93
-              },
-              "config": {
-                "text": {
-                  "fixed": "Gütegrad Anlage",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
-              "name": "E34",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 85.0,
-                "right": 1.842,
-                "top": 77.895,
-                "bottom": 15.965
+                "left": 88.421,
+                "right": 1.579,
+                "top": 72.807,
+                "bottom": 21.053
               },
               "config": {
                 "text": {
@@ -2232,14 +1827,14 @@
             },
             {
               "type": "rectangle",
-              "name": "E35",
+              "name": "E25",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 33.684,
-                "right": 60.0,
+                "left": 33.421,
+                "right": 59.737,
                 "top": 26.316,
                 "bottom": 22.807
               },
@@ -2272,20 +1867,20 @@
             },
             {
               "type": "rectangle",
-              "name": "E36",
+              "name": "E26",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 60.0,
-                "right": 33.684,
+                "left": 59.737,
+                "right": 33.421,
                 "top": 26.316,
                 "bottom": 22.807
               },
               "config": {
                 "text": {
-                  "fixed": "Konden-\nsator",
+                  "fixed": "Kondensator",
                   "mode": "fixed"
                 },
                 "align": "center",
@@ -2312,7 +1907,7 @@
             },
             {
               "type": "ellipse",
-              "name": "E37",
+              "name": "E27",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2352,7 +1947,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E38",
+              "name": "E28",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2392,7 +1987,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E39",
+              "name": "E29",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2421,7 +2016,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E40",
+              "name": "E30",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2450,14 +2045,14 @@
             },
             {
               "type": "text",
-              "name": "E41",
+              "name": "E31",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 41.789,
-                "right": 56.526,
+                "left": 42.316,
+                "right": 56.0,
                 "top": 13.86,
                 "bottom": 80.526
               },
@@ -2490,7 +2085,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E42",
+              "name": "E32",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2519,7 +2114,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E43",
+              "name": "E33",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2548,14 +2143,14 @@
             },
             {
               "type": "text",
-              "name": "E44",
+              "name": "E34",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 56.526,
-                "right": 41.789,
+                "left": 56.0,
+                "right": 42.316,
                 "top": 13.86,
                 "bottom": 80.526
               },
@@ -2588,7 +2183,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E45",
+              "name": "E35",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2617,7 +2212,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E46",
+              "name": "E36",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2646,14 +2241,14 @@
             },
             {
               "type": "text",
-              "name": "E47",
+              "name": "E37",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 56.526,
-                "right": 41.789,
+                "left": 56.0,
+                "right": 42.316,
                 "top": 84.035,
                 "bottom": 10.351
               },
@@ -2686,7 +2281,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E48",
+              "name": "E38",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2715,7 +2310,7 @@
             },
             {
               "type": "rectangle",
-              "name": "E49",
+              "name": "E39",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
@@ -2744,14 +2339,14 @@
             },
             {
               "type": "text",
-              "name": "E50",
+              "name": "E40",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 41.789,
-                "right": 56.526,
+                "left": 42.316,
+                "right": 56.0,
                 "top": 84.035,
                 "bottom": 10.351
               },
@@ -2783,6 +2378,365 @@
               }
             },
             {
+              "type": "rectangle",
+              "name": "E41",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 36.658,
+                "right": 62.974,
+                "top": 16.053,
+                "bottom": 82.719
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#5794F2"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E42",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 62.974,
+                "right": 36.658,
+                "top": 16.053,
+                "bottom": 82.719
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#E02F44"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E43",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 62.974,
+                "right": 36.658,
+                "top": 86.228,
+                "bottom": 12.544
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#FF9830"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E44",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 36.658,
+                "right": 62.974,
+                "top": 86.228,
+                "bottom": 12.544
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#8AB8FF"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E45",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 36.579,
+                "right": 55.526,
+                "top": 3.509,
+                "bottom": 92.807
+              },
+              "config": {
+                "text": {
+                  "fixed": "Sauggas BT17",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E46",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 36.579,
+                "right": 55.526,
+                "top": 7.018,
+                "bottom": 87.895
+              },
+              "config": {
+                "text": {
+                  "field": "Sauggas BT17",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E47",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 55.526,
+                "right": 36.579,
+                "top": 3.509,
+                "bottom": 92.807
+              },
+              "config": {
+                "text": {
+                  "fixed": "Heißgas BT14",
+                  "mode": "fixed"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E48",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 55.526,
+                "right": 36.579,
+                "top": 7.018,
+                "bottom": 87.895
+              },
+              "config": {
+                "text": {
+                  "field": "Heißgas BT14",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E49",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 55.526,
+                "right": 36.579,
+                "top": 89.298,
+                "bottom": 7.018
+              },
+              "config": {
+                "text": {
+                  "fixed": "Flüssigkeit BT15",
+                  "mode": "fixed"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E50",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 55.526,
+                "right": 36.579,
+                "top": 92.807,
+                "bottom": 2.105
+              },
+              "config": {
+                "text": {
+                  "field": "Flüssigkeit BT15",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "right",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
               "type": "text",
               "name": "E51",
               "constraint": {
@@ -2790,14 +2744,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 37.632,
-                "right": 54.474,
-                "top": 4.035,
-                "bottom": 92.281
+                "left": 36.579,
+                "right": 55.526,
+                "top": 89.298,
+                "bottom": 7.018
               },
               "config": {
                 "text": {
-                  "fixed": "Sauggas BT17",
+                  "fixed": "Verdampfung BP8",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -2830,14 +2784,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 37.632,
-                "right": 54.474,
-                "top": 7.544,
-                "bottom": 87.368
+                "left": 36.579,
+                "right": 55.526,
+                "top": 92.807,
+                "bottom": 2.105
               },
               "config": {
                 "text": {
-                  "field": "Sauggas BT17",
+                  "field": "Verdampfung BP8",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -2871,10 +2825,10 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 40.789,
-                "right": 50.263,
-                "top": 19.825,
-                "bottom": 76.491
+                "left": 40.526,
+                "right": 50.526,
+                "top": 22.807,
+                "bottom": 73.509
               },
               "config": {
                 "text": {
@@ -2911,10 +2865,10 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 40.789,
-                "right": 50.263,
-                "top": 23.333,
-                "bottom": 71.579
+                "left": 40.526,
+                "right": 50.526,
+                "top": 26.316,
+                "bottom": 68.596
               },
               "config": {
                 "text": {
@@ -2953,10 +2907,10 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 45.263,
-                "right": 50.526,
-                "top": 23.333,
-                "bottom": 71.579
+                "left": 45.0,
+                "right": 50.789,
+                "top": 26.316,
+                "bottom": 68.596
               },
               "config": {
                 "text": {
@@ -2994,17 +2948,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 54.211,
-                "right": 37.895,
-                "top": 4.035,
-                "bottom": 92.281
+                "left": 50.526,
+                "right": 40.526,
+                "top": 22.807,
+                "bottom": 73.509
               },
               "config": {
                 "text": {
-                  "fixed": "Heißgas BT14",
+                  "fixed": "Heißgas-Überh.",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "right",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3034,18 +2988,18 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 54.211,
-                "right": 37.895,
-                "top": 7.544,
-                "bottom": 87.368
+                "left": 50.526,
+                "right": 40.526,
+                "top": 26.316,
+                "bottom": 68.596
               },
               "config": {
                 "text": {
-                  "field": "Heißgas BT14",
+                  "field": "Heißgas-Überhitzung",
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "right",
                 "valign": "middle",
                 "color": {
                   "fixed": "text"
@@ -3075,17 +3029,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 54.737,
-                "right": 37.368,
-                "top": 19.825,
-                "bottom": 76.491
+                "left": 50.263,
+                "right": 40.789,
+                "top": 73.684,
+                "bottom": 22.632
               },
               "config": {
                 "text": {
-                  "fixed": "Heißgas-Überh.",
+                  "fixed": "Unterkühlung",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "right",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3115,20 +3069,21 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 54.737,
-                "right": 37.368,
-                "top": 23.333,
-                "bottom": 71.579
+                "left": 50.263,
+                "right": 40.789,
+                "top": 77.193,
+                "bottom": 17.719
               },
               "config": {
                 "text": {
-                  "field": "Heißgas-Überhitzung",
+                  "field": "Unterkühlung",
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "right",
                 "valign": "middle",
                 "color": {
+                  "field": "Unterkühlung",
                   "fixed": "text"
                 },
                 "size": 20
@@ -3156,8 +3111,8 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 46.842,
-                "right": 46.842,
+                "left": 46.053,
+                "right": 46.053,
                 "top": 27.193,
                 "bottom": 69.123
               },
@@ -3166,7 +3121,7 @@
                   "fixed": "Frequenz",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3196,10 +3151,10 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 46.842,
-                "right": 46.842,
+                "left": 46.053,
+                "right": 46.053,
                 "top": 30.702,
-                "bottom": 64.211
+                "bottom": 63.509
               },
               "config": {
                 "text": {
@@ -3207,12 +3162,12 @@
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "text"
                 },
-                "size": 21
+                "size": 23
               },
               "connections": [],
               "links": [],
@@ -3237,17 +3192,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 40.789,
-                "right": 53.421,
-                "top": 74.561,
-                "bottom": 21.754
+                "left": 46.053,
+                "right": 46.053,
+                "top": 70.702,
+                "bottom": 25.614
               },
               "config": {
                 "text": {
                   "fixed": "EEV-Öffnung",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3277,10 +3232,10 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 40.789,
-                "right": 53.421,
-                "top": 78.07,
-                "bottom": 16.842
+                "left": 46.053,
+                "right": 46.053,
+                "top": 74.211,
+                "bottom": 20.0
               },
               "config": {
                 "text": {
@@ -3288,12 +3243,12 @@
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "text"
                 },
-                "size": 20
+                "size": 23
               },
               "connections": [],
               "links": [],
@@ -3318,17 +3273,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 53.684,
-                "right": 38.947,
-                "top": 88.947,
-                "bottom": 7.368
+                "left": 41.579,
+                "right": 50.526,
+                "top": 37.719,
+                "bottom": 58.596
               },
               "config": {
                 "text": {
-                  "fixed": "Flüssigkeit BT15",
+                  "fixed": "Wärme",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3358,23 +3313,23 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 53.684,
-                "right": 38.947,
-                "top": 92.456,
-                "bottom": 2.456
+                "left": 41.579,
+                "right": 50.526,
+                "top": 41.228,
+                "bottom": 52.456
               },
               "config": {
                 "text": {
-                  "field": "Flüssigkeit BT15",
+                  "field": "Wärmeleistung",
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "text"
                 },
-                "size": 20
+                "size": 26
               },
               "connections": [],
               "links": [],
@@ -3399,17 +3354,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 53.684,
-                "right": 38.947,
-                "top": 74.561,
-                "bottom": 21.754
+                "left": 50.526,
+                "right": 41.579,
+                "top": 37.719,
+                "bottom": 58.596
               },
               "config": {
                 "text": {
-                  "fixed": "Unterkühlung",
+                  "fixed": "Strom",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3439,24 +3394,23 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 53.684,
-                "right": 38.947,
-                "top": 78.07,
-                "bottom": 16.842
+                "left": 50.526,
+                "right": 41.579,
+                "top": 41.228,
+                "bottom": 52.456
               },
               "config": {
                 "text": {
-                  "field": "Unterkühlung",
+                  "field": "Stromaufnahme",
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
-                  "field": "Unterkühlung",
                   "fixed": "text"
                 },
-                "size": 20
+                "size": 26
               },
               "connections": [],
               "links": [],
@@ -3481,17 +3435,17 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 42.105,
+                "left": 41.579,
                 "right": 50.526,
-                "top": 42.105,
-                "bottom": 54.211
+                "top": 52.632,
+                "bottom": 43.684
               },
               "config": {
                 "text": {
-                  "fixed": "Wärme",
+                  "fixed": "COP aktuell",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3521,23 +3475,23 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 42.105,
+                "left": 41.579,
                 "right": 50.526,
-                "top": 45.614,
-                "bottom": 47.368
+                "top": 56.14,
+                "bottom": 36.14
               },
               "config": {
                 "text": {
-                  "field": "Wärmeleistung",
+                  "field": "COP",
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "text"
                 },
-                "size": 29
+                "size": 31
               },
               "connections": [],
               "links": [],
@@ -3563,16 +3517,16 @@
               },
               "placement": {
                 "left": 50.526,
-                "right": 42.105,
-                "top": 42.105,
-                "bottom": 54.211
+                "right": 41.579,
+                "top": 52.632,
+                "bottom": 43.684
               },
               "config": {
                 "text": {
-                  "fixed": "Strom",
+                  "fixed": "Inverter",
                   "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "#A0A0A0"
@@ -3603,28 +3557,57 @@
               },
               "placement": {
                 "left": 50.526,
-                "right": 42.105,
-                "top": 45.614,
-                "bottom": 47.368
+                "right": 41.579,
+                "top": 56.14,
+                "bottom": 38.772
               },
               "config": {
                 "text": {
-                  "field": "Stromaufnahme",
+                  "field": "Inverter-Temp.",
                   "fixed": "",
                   "mode": "field"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
                   "fixed": "text"
                 },
-                "size": 29
+                "size": 21
               },
               "connections": [],
               "links": [],
               "background": {
                 "color": {
                   "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E72",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.0,
+                "right": 66.316,
+                "top": 37.719,
+                "bottom": 60.526
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#73BF69"
                 }
               },
               "border": {
@@ -3637,69 +3620,28 @@
             },
             {
               "type": "text",
-              "name": "E72",
-              "constraint": {
-                "horizontal": "scale",
-                "vertical": "scale"
-              },
-              "placement": {
-                "left": 42.105,
-                "right": 50.526,
-                "top": 56.14,
-                "bottom": 40.175
-              },
-              "config": {
-                "text": {
-                  "fixed": "COP aktuell",
-                  "mode": "fixed"
-                },
-                "align": "left",
-                "valign": "middle",
-                "color": {
-                  "fixed": "#A0A0A0"
-                },
-                "size": 14
-              },
-              "connections": [],
-              "links": [],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                },
-                "width": 0,
-                "radius": 0
-              }
-            },
-            {
-              "type": "metric-value",
               "name": "E73",
               "constraint": {
                 "horizontal": "scale",
                 "vertical": "scale"
               },
               "placement": {
-                "left": 42.105,
-                "right": 50.526,
-                "top": 59.649,
-                "bottom": 32.105
+                "left": 31.684,
+                "right": 66.211,
+                "top": 35.088,
+                "bottom": 57.895
               },
               "config": {
                 "text": {
-                  "field": "COP",
-                  "fixed": "",
-                  "mode": "field"
+                  "fixed": "▶",
+                  "mode": "fixed"
                 },
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "color": {
-                  "fixed": "text"
+                  "fixed": "#73BF69"
                 },
-                "size": 34
+                "size": 26
               },
               "connections": [],
               "links": [],
@@ -3724,14 +3666,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 42.105,
-                "top": 56.14,
-                "bottom": 40.175
+                "left": 24.737,
+                "right": 66.842,
+                "top": 26.316,
+                "bottom": 70.0
               },
               "config": {
                 "text": {
-                  "fixed": "Inverter",
+                  "fixed": "Außenluft BT28",
                   "mode": "fixed"
                 },
                 "align": "left",
@@ -3764,14 +3706,14 @@
                 "vertical": "scale"
               },
               "placement": {
-                "left": 50.526,
-                "right": 42.105,
-                "top": 59.649,
-                "bottom": 35.263
+                "left": 24.737,
+                "right": 66.842,
+                "top": 29.825,
+                "bottom": 65.088
               },
               "config": {
                 "text": {
-                  "field": "Inverter-Temp.",
+                  "field": "Außenluft BT28",
                   "fixed": "",
                   "mode": "field"
                 },
@@ -3780,7 +3722,457 @@
                 "color": {
                   "fixed": "text"
                 },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "ellipse",
+              "name": "E76",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 26.316,
+                "right": 70.0,
+                "top": 56.14,
+                "bottom": 31.579
+              },
+              "config": {
+                "text": {
+                  "fixed": "✣",
+                  "mode": "fixed"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 29
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "rgba(115,191,105,0.15)"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#8F8F8F"
+                },
+                "width": 1,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E77",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 29.947,
+                "right": 66.526,
+                "top": 62.105,
+                "bottom": 37.544
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#5A5A5A"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E78",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.263,
+                "right": 67.368,
+                "top": 69.298,
+                "bottom": 27.018
+              },
+              "config": {
+                "text": {
+                  "fixed": "Lüfter",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E79",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 25.263,
+                "right": 67.368,
+                "top": 72.807,
+                "bottom": 22.105
+              },
+              "config": {
+                "text": {
+                  "field": "Lüfter",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E80",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 66.421,
+                "right": 24.579,
+                "top": 34.561,
+                "bottom": 64.386
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#F2495C"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E81",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 72.842,
+                "right": 25.474,
+                "top": 32.281,
+                "bottom": 62.105
+              },
+              "config": {
+                "text": {
+                  "fixed": "▶",
+                  "mode": "fixed"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#F2495C"
+                },
                 "size": 21
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E82",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 67.105,
+                "right": 24.474,
+                "top": 22.807,
+                "bottom": 73.509
+              },
+              "config": {
+                "text": {
+                  "fixed": "Vorlauf BT12",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E83",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 67.105,
+                "right": 24.474,
+                "top": 26.316,
+                "bottom": 68.596
+              },
+              "config": {
+                "text": {
+                  "field": "Vorlauf BT12",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "rectangle",
+              "name": "E84",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 66.421,
+                "right": 24.579,
+                "top": 67.895,
+                "bottom": 31.053
+              },
+              "config": {},
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "#3274D9"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E85",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 67.316,
+                "right": 31.0,
+                "top": 65.614,
+                "bottom": 28.772
+              },
+              "config": {
+                "text": {
+                  "fixed": "◀",
+                  "mode": "fixed"
+                },
+                "align": "center",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#3274D9"
+                },
+                "size": 21
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "text",
+              "name": "E86",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 67.105,
+                "right": 24.474,
+                "top": 71.053,
+                "bottom": 25.263
+              },
+              "config": {
+                "text": {
+                  "fixed": "Rücklauf BT3",
+                  "mode": "fixed"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "#A0A0A0"
+                },
+                "size": 14
+              },
+              "connections": [],
+              "links": [],
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0,
+                "radius": 0
+              }
+            },
+            {
+              "type": "metric-value",
+              "name": "E87",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 67.105,
+                "right": 24.474,
+                "top": 74.561,
+                "bottom": 20.351
+              },
+              "config": {
+                "text": {
+                  "field": "Rücklauf BT3",
+                  "fixed": "",
+                  "mode": "field"
+                },
+                "align": "left",
+                "valign": "middle",
+                "color": {
+                  "fixed": "text"
+                },
+                "size": 20
               },
               "connections": [],
               "links": [],

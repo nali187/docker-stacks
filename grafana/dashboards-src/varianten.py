@@ -747,10 +747,14 @@ class Canvas:
             "text": {"field": field, "fixed": "", "mode": "field"}, "align": align, "valign": "middle",
             "color": {"field": field, "fixed": "text"} if colored else {"fixed": "text"}, "size": round(size * self.fs)})
 
-    def kv(self, x, y, txt, field, w=130, colored=False, size=15):
+    def kv(self, x, y, txt, field, w=130, colored=False, size=15, align="left"):
         """Beschriftung + Wert darunter."""
-        self.label(x, y, txt, w=w)
-        self.value(x, y + round(15 * self.fs), field, w=w, size=size, colored=colored)
+        self.label(x, y, txt, w=w, align=align)
+        self.value(x, y + round(15 * self.fs), field, w=w, size=size, colored=colored, align=align)
+
+    def ecke(self, x, y, color, t=5):
+        """Quadrat auf einem Leitungsknick, damit die Ecke sicher geschlossen aussieht."""
+        self._add("rectangle", x - t / 2 - 0.5, y - t / 2 - 0.5, t + 1, t + 1, bg=color)
 
     def skalieren(self, W, H):
         """Alle Elemente auf Prozent-Platzierung (Constraint "scale") umstellen: das Schema fuellt dann
@@ -911,56 +915,70 @@ def schema_canvas(hydraulik=True):
 
 def schema_kk():
     """Kaeltekreis allein (Test 2): Kreis in der Mitte, Werte dort, wo sie gemessen werden.
-    Links Verdampferseite (Niederdruck), rechts Kondensatorseite + Effizienz, in der Mitte Leistung.
-    Verdichter und EEV liegen exakt uebereinander (Mittelachse MX)."""
+    Die vier Zustaende (Sauggas, Heissgas, Fluessigkeit, Verdampfung) stehen immer an derselben Stelle
+    aussen an den vier Ecken. Verdichter, Frequenz, EEV-Oeffnung und EEV liegen auf der Mittelachse MX.
+    Links Luft/Luefter am Verdampfer, rechts Vorlauf/Ruecklauf am Kondensator."""
     c = Canvas(fs=1.3)
     W, H, MX = 1900, 570, 950
     T, U = 95, 495                                  # obere / untere Leitung
     VX, KX = 700, 1200                              # Mitte Verdampfer / Kondensator
+    BT, BB = 150, 440                               # Ober-/Unterkante Waermetauscher
     PT = 6                                          # Leitungsstaerke
-    # Zonen
-    c.box(20, 20, 560, 530, "Verdampferseite (Niederdruck)", "rgba(87,148,242,0.06)", border="#3A4A66", size=12)
-    c.box(1320, 20, 560, 530, "Kondensatorseite & Effizienz", "rgba(242,73,92,0.06)", border="#663A42", size=12)
-    for i, (lab, f, col) in enumerate([("Außenluft BT28", "Außenluft BT28", False),
-                                       ("Verdampfer BT16", "Verdampfer BT16", False),
-                                       ("Verdampfung BP8 (Taupunkt)", "Verdampfung BP8", False),
-                                       ("Verdampfer-ΔT (BT28 − BP8)", "Verdampfer-ΔT", False),
-                                       ("Niederdruck BP8", "Niederdruck BP8", False), ("Lüfter", "Lüfter", False),
-                                       ("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)]):
-        c.kv(45 + (i // 4) * 270, 70 + (i % 4) * 118, lab, f, w=250, size=19, colored=col)
-    for i, (lab, f, col) in enumerate([("Kondensation BP9 (Taupunkt)", "Kondensation BP9", False),
-                                       ("Temperaturhub BP9 − BP8", "Temperaturhub", False),
-                                       ("Vorlauf BT12", "Vorlauf BT12", False), ("Rücklauf BT3", "Rücklauf BT3", False),
-                                       ("Carnot-COP Kältemittel", "Carnot-COP", False),
-                                       ("Gütegrad Kältemittel", "Gütegrad", True),
-                                       ("Carnot-COP Anlage", "Carnot-COP Anlage", False),
-                                       ("Gütegrad Anlage", "Gütegrad Anlage", True)]):
-        c.kv(1345 + (i // 4) * 270, 70 + (i % 4) * 118, lab, f, w=250, size=19, colored=col)
+    LUFT = "#73BF69"
+    # Textfelder links/rechts (schmal)
+    c.box(20, 20, 420, 530, "Verdampferseite", "rgba(87,148,242,0.06)", border="#3A4A66", size=12)
+    c.box(1460, 20, 420, 530, "Kondensatorseite & Effizienz", "rgba(242,73,92,0.06)", border="#663A42", size=12)
+    links = [[("Verdampfer BT16", "Verdampfer BT16", False), ("Verdampfer-ΔT", "Verdampfer-ΔT", False),
+              ("Niederdruck BP8", "Niederdruck BP8", False)],
+             [("Enteisungs-Index", "Enteisungs-Index", False), ("Enteisung", "Enteisung", True)]]
+    rechts = [[("Kondensation BP9", "Kondensation BP9", False), ("Carnot Kältemittel", "Carnot-COP", False),
+               ("Carnot Anlage", "Carnot-COP Anlage", False)],
+              [("Hub BP9 − BP8", "Temperaturhub", False), ("Gütegrad Kältem.", "Gütegrad", True),
+               ("Gütegrad Anlage", "Gütegrad Anlage", True)]]
+    for x0, spalten in ((40, links), (1480, rechts)):
+        for sp, eintraege in enumerate(spalten):
+            for zl, (lab, f, col) in enumerate(eintraege):
+                c.kv(x0 + sp * 200, 75 + zl * 160, lab, f, w=190, size=19, colored=col)
     # Waermetauscher, Verdichter, EEV
-    c.box(VX - 60, 150, 120, 290, "Verdampfer", "rgba(87,148,242,0.18)", valign="middle")
-    c.box(KX - 60, 150, 120, 290, "Konden-\nsator", "rgba(242,73,92,0.18)", valign="middle")
+    c.box(VX - 65, BT, 130, BB - BT, "Verdampfer", "rgba(87,148,242,0.18)", valign="middle")
+    c.box(KX - 65, BT, 130, BB - BT, "Kondensator", "rgba(242,73,92,0.18)", valign="middle")
     c.oval(MX - 70, T - 50, 140, 100, "Verdichter", "rgba(184,119,217,0.3)")
     c.box(MX - 50, U - 28, 100, 56, "EEV", "rgba(255,152,48,0.3)", valign="middle")
-    # Leitungen
-    c.vpipe(VX, T, 150, SAUG, PT); c.hpipe(VX, MX - 70, T, SAUG, PT); c.arrow(810, T, "r", SAUG, 16)
-    c.hpipe(MX + 70, KX, T, HEISS, PT); c.vpipe(KX, T, 150, HEISS, PT); c.arrow(1090, T, "r", HEISS, 16)
-    c.vpipe(KX, 440, U, FLUESSIG, PT); c.hpipe(MX + 50, KX, U, FLUESSIG, PT); c.arrow(1090, U, "l", FLUESSIG, 16)
-    c.hpipe(VX, MX - 50, U, ZWEIPH, PT); c.vpipe(VX, 440, U, ZWEIPH, PT); c.arrow(810, U, "l", ZWEIPH, 16)
-    # Werte an den Leitungen
-    c.kv(VX + 15, T - 72, "Sauggas BT17", "Sauggas BT17", w=150)
-    c.kv(VX + 75, T + 18, "Überhitzung (Soll)", "Überhitzung", w=170, colored=True)
-    c.value(VX + 160, T + 18 + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
-    c.kv(MX + 80, T - 72, "Heißgas BT14", "Heißgas BT14", w=150)
-    c.kv(MX + 90, T + 18, "Heißgas-Überh.", "Heißgas-Überhitzung", w=150)
-    c.kv(MX - 60, T + 60, "Frequenz", "Frequenz Ist", w=120, size=16)
-    c.kv(VX + 75, U - 70, "EEV-Öffnung", "EEV-Öffnung", w=110)
-    c.kv(MX + 70, U + 12, "Flüssigkeit BT15", "Flüssigkeit BT15", w=140)
-    c.kv(MX + 70, U - 70, "Unterkühlung", "Unterkühlung", w=140, colored=True)
+    # Kaeltekreis
+    c.vpipe(VX, T, BT, SAUG, PT); c.hpipe(VX, MX - 70, T, SAUG, PT); c.arrow(820, T, "r", SAUG, 16)
+    c.hpipe(MX + 70, KX, T, HEISS, PT); c.vpipe(KX, T, BT, HEISS, PT); c.arrow(1080, T, "r", HEISS, 16)
+    c.vpipe(KX, BB, U, FLUESSIG, PT); c.hpipe(MX + 50, KX, U, FLUESSIG, PT); c.arrow(1080, U, "l", FLUESSIG, 16)
+    c.hpipe(VX, MX - 50, U, ZWEIPH, PT); c.vpipe(VX, BB, U, ZWEIPH, PT); c.arrow(820, U, "l", ZWEIPH, 16)
+    c.ecke(VX, T, SAUG, PT); c.ecke(KX, T, HEISS, PT); c.ecke(KX, U, FLUESSIG, PT); c.ecke(VX, U, ZWEIPH, PT)
+    # Die vier Zustaende: immer aussen an der Ecke (oben ueber, unten unter der Leitung)
+    c.kv(VX - 5, T - 75, "Sauggas BT17", "Sauggas BT17", w=150)
+    c.kv(KX - 145, T - 75, "Heißgas BT14", "Heißgas BT14", w=150, align="right")
+    c.kv(KX - 145, U + 14, "Flüssigkeit BT15", "Flüssigkeit BT15", w=150, align="right")
+    c.kv(VX - 5, U + 14, "Verdampfung BP8", "Verdampfung BP8", w=150)
+    # Differenzen innen an den Ecken
+    c.kv(VX + 70, T + 35, "Überhitzung (Soll)", "Überhitzung", w=170, colored=True)
+    c.value(VX + 155, T + 35 + round(15 * c.fs), "Überhitzung Soll", w=80, size=13)
+    c.kv(KX - 240, T + 35, "Heißgas-Überh.", "Heißgas-Überhitzung", w=170, align="right")
+    c.kv(KX - 245, U - 75, "Unterkühlung", "Unterkühlung", w=170, colored=True, align="right")
+    # Mittelachse: Frequenz unter dem Verdichter, EEV-Oeffnung ueber dem EEV
+    c.kv(MX - 75, T + 60, "Frequenz", "Frequenz Ist", w=150, size=18, align="center")
+    c.kv(MX - 75, U - 92, "EEV-Öffnung", "EEV-Öffnung", w=150, size=18, align="center")
     # Mitte: Leistung
-    c.kv(MX - 150, 240, "Wärme", "Wärmeleistung", w=140, size=22)
-    c.kv(MX + 10, 240, "Strom", "Stromaufnahme", w=140, size=22)
-    c.kv(MX - 150, 320, "COP aktuell", "COP", w=140, size=26)
-    c.kv(MX + 10, 320, "Inverter", "Inverter-Temp.", w=140, size=16)
+    c.kv(MX - 160, 215, "Wärme", "Wärmeleistung", w=150, size=20, align="center")
+    c.kv(MX + 10, 215, "Strom", "Stromaufnahme", w=150, size=20, align="center")
+    c.kv(MX - 160, 300, "COP aktuell", "COP", w=150, size=24, align="center")
+    c.kv(MX + 10, 300, "Inverter", "Inverter-Temp.", w=150, size=16, align="center")
+    # Luftseite: Aussenluft als gruener Pfeil in den Verdampfer, Luefter darunter
+    c.hpipe(480, VX - 65, 220, LUFT, 10); c.arrow(VX - 78, 220, "r", LUFT, 20)
+    c.kv(470, 150, "Außenluft BT28", "Außenluft BT28", w=160)
+    c.oval(500, 320, 70, 70, "✣", "rgba(115,191,105,0.15)", size=22)
+    c.hpipe(570, VX - 65, 355, "#5A5A5A", 2)
+    c.kv(480, 395, "Lüfter", "Lüfter", w=140)
+    # Wasserseite: Vorlauf (oben, raus) und Ruecklauf (unten, rein) am Kondensator
+    c.hpipe(KX + 65, 1430, 200, VL, PT); c.arrow(1400, 200, "r", VL, 16)
+    c.kv(KX + 75, 130, "Vorlauf BT12", "Vorlauf BT12", w=160)
+    c.hpipe(KX + 65, 1430, 390, RL, PT); c.arrow(KX + 95, 390, "l", RL, 16)
+    c.kv(KX + 75, 405, "Rücklauf BT3", "Rücklauf BT3", w=160)
     c.skalieren(W, H)
     return c
 
