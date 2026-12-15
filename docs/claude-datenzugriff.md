@@ -1,14 +1,14 @@
 # Lesezugriff für Claude über die Grafana-API
 
 Ziel: Claude-Sitzungen in der Cloud können TimescaleDB-Daten **lesend** abfragen, ohne
-neuen Port am Pi. Weg: Cloud-Sitzung → Cloudflare Access (Service-Token) → Tunnel →
+neuen Port am Pi. Weg: Cloud-Sitzung → Cloudflare-Tunnel →
 Grafana-API (Service-Konto) → Datenquelle mit eigener DB-Rolle `claude_ro`.
 
 ## Aufbau und Sicherheitsgrenzen
 
 | Ebene | Was | Grenze |
 |---|---|---|
-| Cloudflare Access | Service-Token `claude-grafana`, eigene Policy „Service Auth“ in der Grafana-Anwendung | Nur wer Client-ID + Secret hat, kommt durch. Die bestehende E-Mail-Policy bleibt unverändert. |
+| Cloudflare | grafana.newfarmer.cc liegt **nicht** hinter Cloudflare Access (Befund 2026-12-15). Paul hat entschieden, das so zu lassen. | Schutz nur durch das Grafana-Login bzw. den Token. |
 | Grafana | Eigene Organisation **„Claude“** (orgId 2), darin Service-Konto `claude-api` mit Rolle Viewer | Grafana OSS hat keine Rechte pro Datenquelle: Ein Viewer in der Haupt-Org könnte *jede* Datenquelle abfragen (auch InfluxDB2 und die Datenquelle mit User `grafana`). Die eigene Org ist deshalb die eigentliche Grenze: Dort gibt es nur eine Datenquelle. |
 | Grafana-Datenquelle | `TimescaleDB (Claude)`, uid `timescaledb-claude`, aus `timescaledb-claude.yaml` (bis Etappe 1b in `grafana/spaeter/`, danach in `grafana/provisioning/datasources/`) | Verbindet als `claude_ro`. |
 | TimescaleDB | Rolle `claude_ro` aus `timescaledb/sql/30_rolle_claude.sql` | Liest alles in `calc` und `raw.wp`, sonst nichts. Jede Transaktion read-only, 30 s Zeitlimit, max. 3 Verbindungen. |
@@ -78,16 +78,12 @@ Erwartet am Ende eine Tabellenzeile `t | t | f | f`
 5. **Add service account token** → Ablauf z. B. 1 Jahr → Token (`glsa_…`) kopieren
    und sofort in Bitwarden speichern („Grafana claude-api Token“). Er wird nur einmal angezeigt.
 
-### Etappe 5 – Cloudflare-Service-Token (Cloudflare Zero Trust)
+### Etappe 5 – entfällt
 
-1. **Access → Service credentials → Service Tokens → Create Service Token**:
-   Name `claude-grafana`, Dauer 1 Jahr. Client-ID und Client-Secret in Bitwarden speichern
-   (das Secret wird nur einmal angezeigt).
-2. **Access → Applications** → die Anwendung für den Grafana-Hostnamen → **Policies** →
-   neue Policy: Name `Claude API`, Action **Service Auth**,
-   Include **Service Token** = `claude-grafana`. Speichern.
-   (Eine „Allow“-Policy funktioniert mit Service-Tokens nicht, es muss „Service Auth“ sein.)
-3. Die bestehende Login-Policy nicht ändern.
+Kein Cloudflare-Service-Token nötig, weil Grafana nicht hinter Access liegt (Entscheidung 2026-12-15).
+Wird Access später davorgesetzt: Service-Token anlegen, in der Access-Anwendung eine Policy mit
+Action **Service Auth** dafür ergänzen und die Header `CF-Access-Client-Id`/`CF-Access-Client-Secret`
+als zusätzliche Network secrets eintragen.
 
 ### Etappe 6 – Zugangsdaten in der Claude-Cloud-Umgebung (claude.ai)
 
@@ -98,9 +94,7 @@ Project settings → Environment → Zahnrad der Umgebung:
 
   | Header | Wert |
   |---|---|
-  | `CF-Access-Client-Id` | Client-ID aus Etappe 5 |
-  | `CF-Access-Client-Secret` | Client-Secret aus Etappe 5 |
-  | `Authorization` | `Bearer glsa_…` (Token aus Etappe 4, mit dem Wort `Bearer` und Leerzeichen davor) |
+    | `Authorization` | `Bearer glsa_…` (Token aus Etappe 4, mit dem Wort `Bearer` und Leerzeichen davor) |
 
 Die Werte nie in einen Chat kopieren. Eine **neue** Sitzung übernimmt sie.
 
@@ -131,7 +125,5 @@ in `results.A.error`. Hinweise:
 
 ## Erneuerung und Abschalten
 
-- Service-Token (Cloudflare) und Grafana-Token laufen nach 1 Jahr ab. Dann neu erzeugen
-  und die Network secrets ersetzen.
-- Sofort sperren: In Cloudflare den Service-Token widerrufen **oder** in Grafana den
-  Token des Service-Kontos löschen. Beides wirkt unabhängig.
+- Der Grafana-Token läuft nach 1 Jahr ab. Dann neu erzeugen und das Network secret ersetzen.
+- Sofort sperren: In Grafana (Org Claude) den Token des Service-Kontos löschen.
