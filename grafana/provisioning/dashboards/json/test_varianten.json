@@ -1136,7 +1136,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) AS time,\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung BP9 − BT15\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT BT28 − BP8\",\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung BT14 − BP9\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub BP9 − BP8\"\nFROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"
+              "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) AS time,\n  avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Unterkühlung BP9 − BT15\",\n  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Verdampfer-ΔT BT28 − BP8\",\n\n  avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0)     AS \"Heißgas-Überhitzung BT14 − BP9\",\n  avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0) AS \"Temperaturhub BP9 − BP8\"\nFROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"
             }
           ],
           "fieldConfig": {
@@ -1279,7 +1279,7 @@
         {
           "type": "timeseries",
           "title": "C: Gütegrad = COP ÷ Carnot-COP",
-          "description": "Carnot-COP = T_Kond / (T_Kond − T_Verd) aus den Taupunkten BP9/BP8 (Kelvin). Der COP hängt stark von Außen- und Vorlauftemperatur ab, der Gütegrad kaum: Er zeigt, wie gut die Maschine selbst arbeitet. Fällt er über Monate bei vergleichbaren Bedingungen, ist das ein Verschleiß-/Füllmengen-Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung. „Anlage“ rechnet mit Vorlauf BT12 und Außenluft BT28 statt mit den Kältemittel-Taupunkten und enthält damit auch die Verluste der Wärmetauscher (vereister/verschmutzter Verdampfer, Kondensator).",
+          "description": "Carnot-COP = T_Kond / (T_Kond − T_Verd) aus den Taupunkten BP9/BP8 (Kelvin). Der COP hängt stark von Außen- und Vorlauftemperatur ab, der Gütegrad kaum: Er zeigt, wie gut die Maschine selbst arbeitet. Fällt er über Monate bei vergleichbaren Bedingungen, ist das ein Verschleiß-/Füllmengen-Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung, ohne die ersten 10 min nach Start, Enteisung und Wechsel Warmwasser/Heizen. „Anlage“ rechnet mit Vorlauf BT12 und Außenluft BT28 statt mit den Kältemittel-Taupunkten und enthält damit auch die Verluste der Wärmetauscher (vereister/verschmutzter Verdampfer, Kondensator).",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -1294,7 +1294,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) AS time,\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)\n    / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))\n             FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)                  AS \"Gütegrad Kältemittel\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)\n    / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))\n    FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)                               AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)\n    / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))\n             FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)                  AS \"Gütegrad Anlage\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))\n    FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)                               AS \"Carnot-COP Anlage\"\nFROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1"
+              "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) AS time,\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)\n    / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)\n    / nullif(avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))\n             FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)                  AS \"Gütegrad Kältemittel\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)\n    / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0) AS \"COP\",\n  avg((hochdruck_bp9_dew + 273.15) / nullif(hochdruck_bp9_dew - niederdruck_bp8_dew, 0))\n    FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)                               AS \"Carnot-COP\",\n  sum((volumenstrom_bf1 / 60.0 * 4.18 * (vorlauf_bt12 - ruecklauf_bt3))) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)\n    / nullif(sum(stromaufnahme) FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)\n    / nullif(avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))\n             FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1), 0)                  AS \"Gütegrad Anlage\",\n  avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))\n    FILTER (WHERE verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 AND stromaufnahme > 0.1)                               AS \"Carnot-COP Anlage\"\nFROM (\n  -- Spitzen > 100 % ausblenden: 10 min nach Verdichterstart und nach Enteisung ist die Waerme (Delta T Wasser)\n  -- traege, der Strom nicht. Fenster beginnt 10 min vor dem Zeitraum, damit der Anfang richtig bewertet wird.\n  -- Auch 10 min nach dem Wechsel Warmwasser <-> Heizen (prio aendert sich): Wasser im Kondensator hat noch\n  -- die Temperatur der anderen Betriebsart.\n  SELECT *, (max(CASE WHEN verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 THEN 0 ELSE 1 END) OVER fe\n             + CASE WHEN max(coalesce(prio, 0)) OVER fe <> min(coalesce(prio, 0)) OVER fe THEN 1 ELSE 0 END) AS stoerung\n  FROM raw.wp\n  WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '10 minutes' AND $__timeTo()::timestamptz\n  WINDOW fe AS (ORDER BY time RANGE BETWEEN INTERVAL '10 minutes' PRECEDING AND CURRENT ROW)\n) w WHERE $__timeFilter(time) AND stoerung = 0 GROUP BY 1 ORDER BY 1"
             }
           ],
           "fieldConfig": {
@@ -1740,7 +1740,7 @@
         {
           "type": "timeseries",
           "title": "A: Enteisungs-Index mit Schwelle 10 000 + Enteisungsphasen",
-          "description": "Normal steigt der Index bei laufendem Verdichter langsam bis 10 000 (rote Linie), dann folgt die Enteisung (hellblaue Fläche) und der Index fällt auf 0. Eine Notenteisung erkennt man am senkrechten Sprung auf 11000. Zusätzlich markiert die Annotation „Notenteisung“ (rot) automatisch jeden Start, bei dem der Index auf 11000 springt.",
+          "description": "Normal steigt der Index bei laufendem Verdichter langsam bis 10 000 (rote Linie), dann folgt die Enteisung (hellblaue Fläche) und der Index fällt auf 0. Eine Notenteisung erkennt man am senkrechten Sprung auf 11000. Zusätzlich markiert die Annotation „Notenteisung“ (rot) automatisch jeden Start, bei dem der Index auf 11000 springt. Verdampfer-ΔT (Außenluft − Verdampfung, rechte Achse): kriecht es zwischen zwei Enteisungen bei gleicher Frequenz nach oben, setzt der Verdampfer Eis an.",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -1935,6 +1935,51 @@
                   {
                     "id": "max",
                     "value": 25
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Verdampfer-ΔT BT28 − BP8"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "kelvin"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.thresholdsStyle",
+                    "value": {
+                      "mode": "off"
+                    }
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 15
                   }
                 ]
               }

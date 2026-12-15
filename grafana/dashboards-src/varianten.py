@@ -344,11 +344,13 @@ FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
              "weit offenem Ventil = Hinweis auf Kältemittelmangel.")
 
 
-def kk_kennzahlen():
-    return ts("B: Unterkühlung, Verdampfer-ΔT, Temperaturhub", [target(f"""
+def kk_kennzahlen(dt=True):
+    dtz = (f'  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Verdampfer-ΔT BT28 − BP8",\n'
+           if dt else "")
+    return ts("B: Unterkühlung, " + ("Verdampfer-ΔT, " if dt else "Heißgas-Überhitzung, ") + "Temperaturhub", [target(f"""
 SELECT time_bucket({IV}, time) AS time,
   avg(hochdruck_bp9_dew - fluessigkeit_bt15) FILTER (WHERE {LAEUFT}) AS "Unterkühlung BP9 − BT15",
-  avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Verdampfer-ΔT BT28 − BP8",
+{dtz}
   avg(heissgas_bt14 - hochdruck_bp9_dew) FILTER (WHERE {LAEUFT})     AS "Heißgas-Überhitzung BT14 − BP9",
   avg(hochdruck_bp9_dew - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Temperaturhub BP9 − BP8"
 FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
@@ -379,7 +381,17 @@ SELECT time_bucket({IV}, time) AS time,
              FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1), 0)                  AS "Gütegrad Anlage",
   avg((vorlauf_bt12 + 273.15) / nullif(vorlauf_bt12 - aussenluft_bt28, 0))
     FILTER (WHERE {LAEUFT} AND stromaufnahme > 0.1)                               AS "Carnot-COP Anlage"
-FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
+FROM (
+  -- Spitzen > 100 % ausblenden: 10 min nach Verdichterstart und nach Enteisung ist die Waerme (Delta T Wasser)
+  -- traege, der Strom nicht. Fenster beginnt 10 min vor dem Zeitraum, damit der Anfang richtig bewertet wird.
+  -- Auch 10 min nach dem Wechsel Warmwasser <-> Heizen (prio aendert sich): Wasser im Kondensator hat noch
+  -- die Temperatur der anderen Betriebsart.
+  SELECT *, (max(CASE WHEN verdichterfrequenz > 0 AND coalesce(enteisung, 0) = 0 THEN 0 ELSE 1 END) OVER fe
+             + CASE WHEN max(coalesce(prio, 0)) OVER fe <> min(coalesce(prio, 0)) OVER fe THEN 1 ELSE 0 END) AS stoerung
+  FROM raw.wp
+  WHERE time BETWEEN $__timeFrom()::timestamptz - INTERVAL '10 minutes' AND $__timeTo()::timestamptz
+  WINDOW fe AS (ORDER BY time RANGE BETWEEN INTERVAL '10 minutes' PRECEDING AND CURRENT ROW)
+) w WHERE $__timeFilter(time) AND stoerung = 0 GROUP BY 1 ORDER BY 1""")],
         unit="percentunit", decimals=2, interval="1m", min_=0, max_=1,
         overrides=[ov("Gütegrad Kältemittel", color="green", width=2, fill=15),
                    ov("Gütegrad Anlage", color="blue", width=2),
@@ -389,7 +401,7 @@ FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
         desc="Carnot-COP = T_Kond / (T_Kond − T_Verd) aus den Taupunkten BP9/BP8 (Kelvin). Der COP hängt stark "
              "von Außen- und Vorlauftemperatur ab, der Gütegrad kaum: Er zeigt, wie gut die Maschine selbst "
              "arbeitet. Fällt er über Monate bei vergleichbaren Bedingungen, ist das ein Verschleiß-/Füllmengen-"
-             "Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung. „Anlage“ rechnet mit Vorlauf BT12 und Außenluft BT28 "
+             "Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung, ohne die ersten 10 min nach Start, Enteisung und Wechsel Warmwasser/Heizen. „Anlage“ rechnet mit Vorlauf BT12 und Außenluft BT28 "
              "statt mit den Kältemittel-Taupunkten und enthält damit auch die Verluste der Wärmetauscher "
              "(vereister/verschmutzter Verdampfer, Kondensator).")
 
@@ -413,13 +425,18 @@ FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
 # =========================================================================
 # Panels: Enteisung
 # =========================================================================
-def ent_index():
-    return ts("A: Enteisungs-Index mit Schwelle 10 000 + Enteisungsphasen", [target(f"""
+def ent_index(dt=False):
+    """dt=True: Verdampfer-ΔT (BT28 − BP8) statt Verdampfer BT16 – Vereisung direkt neben dem Index."""
+    zusatz = (f'avg(aussenluft_bt28 - niederdruck_bp8_dew) FILTER (WHERE {LAEUFT}) AS "Verdampfer-ΔT BT28 − BP8"'
+              if dt else 'avg(verdampfer_bt16)        AS "Verdampfer BT16"')
+    titel = ("Enteisungs-Index, Enteisungsphasen und Verdampfer-ΔT" if dt
+             else "A: Enteisungs-Index mit Schwelle 10 000 + Enteisungsphasen")
+    return ts(titel, [target(f"""
 SELECT time_bucket({IV}, time) AS time,
   max(enteisung_index)        AS "Enteisungs-Index",
   max(enteisung) * 12000      AS "Enteisung aktiv",
   avg(aussenluft_bt28)        AS "Außenluft BT28",
-  avg(verdampfer_bt16)        AS "Verdampfer BT16"
+  {zusatz}
 FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
         unit="none", decimals=0, interval="30s", min_=0, max_=12000, tstyle="dashed",
         thresholds=steps("transparent", None, "red", 10000),
@@ -429,11 +446,14 @@ FROM raw.wp WHERE $__timeFilter(time) GROUP BY 1 ORDER BY 1""")],
                    ov("Außenluft BT28", unit="celsius", axis="right", color=C["at"], tstyle="off", decimals=1,
                       min=-25, max=25),
                    ov("Verdampfer BT16", unit="celsius", axis="right", color="light-purple", tstyle="off",
-                      decimals=1, min=-25, max=25)],
+                      decimals=1, min=-25, max=25),
+                   ov("Verdampfer-ΔT BT28 − BP8", unit="kelvin", axis="right", color="blue", width=2, tstyle="off",
+                      decimals=1, min=0, max=15)],
         desc="Normal steigt der Index bei laufendem Verdichter langsam bis 10 000 (rote Linie), dann folgt die "
              "Enteisung (hellblaue Fläche) und der Index fällt auf 0. Eine Notenteisung erkennt man am senkrechten "
              f"Sprung auf {NOT_INDEX}. Zusätzlich markiert die Annotation „Notenteisung“ (rot) automatisch jeden Start, "
-             f"bei dem der Index auf {NOT_INDEX} springt.")
+             f"bei dem der Index auf {NOT_INDEX} springt. Verdampfer-ΔT (Außenluft − Verdampfung, rechte Achse): "
+             "kriecht es zwischen zwei Enteisungen bei gleicher Frequenz nach oben, setzt der Verdampfer Eis an.")
 
 
 def ent_liste():
@@ -1465,12 +1485,15 @@ def split():
     d.annotations = annotations(True)
     d.add(schema_panel(False), w=24, h=17)
     # Zeitreihen volle Breite (Zeitachsen untereinander), Legende rechts = immer vollstaendig sichtbar
-    for q in (kk_guetegrad(), kk_verdichter(), kk_ueberhitzung(), kk_kennzahlen(), ent_index()):
+    # Reihenfolge (Paul 2026-12-15): Enteisung oben, Liste darunter, Verdichter ganz unten
+    def rechts(q):
         q["options"]["legend"]["placement"] = "right"
         q["options"]["legend"]["width"] = 420     # gleiche Breite -> Zeitachsen exakt untereinander
-        d.add(q, w=24, h=8)
-    d.add(ent_liste(), w=12, h=9)
-    d.add(ent_tage("14d"), w=12, h=9)
+        return q
+    d.add(rechts(ent_index(dt=True)), w=24, h=8)
+    d.add(ent_liste(), w=24, h=8)
+    for q in (kk_guetegrad(), kk_ueberhitzung(), kk_kennzahlen(dt=False), kk_verdichter()):
+        d.add(rechts(q), w=24, h=8)
     out.append((d, "test_2_kaeltekreis.json"))
 
     d = Dash("test-hydraulik", "Test – 3 Hydraulik & Solar", "now/d",
