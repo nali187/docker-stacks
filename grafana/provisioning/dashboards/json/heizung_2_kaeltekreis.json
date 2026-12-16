@@ -1,5 +1,5 @@
 {
-  "uid": "test-kaeltekreis",
+  "uid": "heizung-kaeltekreis",
   "title": "Heizung – 2 Kältekreis & Enteisung",
   "description": "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana.",
   "tags": [

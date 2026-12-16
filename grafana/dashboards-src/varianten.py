@@ -1653,7 +1653,7 @@ def split():
     out = []
     tags = ("timescaledb", "test", "test-aufteilung")
 
-    d = Dash("test-uebersicht", "Test – 1 Übersicht", "now/d",
+    d = Dash("heizung-uebersicht", "Test – 1 Übersicht", "now/d",
              "Probe-Aufteilung: Übersicht. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
     for k in kacheln_heute():
@@ -1663,9 +1663,9 @@ def split():
     d.add(strom_a("Stromleistung WP nach Betriebsart", legend_calcs=("mean", "max"), legend_placement="right"),
           w=24, h=9)
     d.add(tage_tabelle(), w=24, h=11)   # 7 Zeilen + Kopf ohne Scrollen
-    out.append((d, "test_1_uebersicht.json"))
+    out.append((d, "heizung_1_uebersicht.json"))
 
-    d = Dash("test-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
+    d = Dash("heizung-kaeltekreis", "Test – 2 Kältekreis & Enteisung", "now-6h",
              "Probe-Aufteilung: Kältekreis. Generiert von varianten.py.", tags=tags)
     d.links = SPLIT_LINKS
     d.annotations = annotations(True)
@@ -1680,9 +1680,9 @@ def split():
     d.add(ent_liste(), w=24, h=8)
     for q in (kk_guetegrad(), kk_ueberhitzung(), kk_kennzahlen(dt=False), kk_verdichter()):
         d.add(rechts(q), w=24, h=8)
-    out.append((d, "test_2_kaeltekreis.json"))
+    out.append((d, "heizung_2_kaeltekreis.json"))
 
-    d = Dash("test-hydraulik", "Test – 3 Hydraulik & Solar", "now/d",
+    d = Dash("heizung-hydraulik", "Test – 3 Hydraulik & Solar", "now/d",
              "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
     d.add(schema_panel("hy"), w=24, h=17)
@@ -1696,9 +1696,9 @@ def split():
     d.add(pumpen(), w=12, h=10)
     d.add(puffer_flex(), w=12, h=9)
     d.add(heizkurve(), w=12, h=9)
-    out.append((d, "test_3_hydraulik.json"))
+    out.append((d, "heizung_3_hydraulik.json"))
 
-    d = Dash("test-langzeit", "Test – 4 Langzeit", "now-30d",
+    d = Dash("heizung-langzeit", "Test – 4 Langzeit", "now-30d",
              "Probe-Aufteilung: Langzeit. Generiert von varianten.py.", tags=tags, refresh="")
     d.links = SPLIT_LINKS
     # Jedes Panel hat seinen festen Zeitraum (Paul 2026-12-16): der Zeitraum oben (per Link meist „Heute“) wirkt hier nicht.
@@ -1717,7 +1717,7 @@ def split():
     d.add(ent_tage("30d"), w=12, h=10)
     d.add(original(40, " (Matrix, 1y)"), w=12, h=14)
     d.add(original(39, " (Matrix, 1y)"), w=12, h=14)
-    out.append((d, "test_4_langzeit.json"))
+    out.append((d, "heizung_4_langzeit.json"))
     return out
 
 
@@ -1728,9 +1728,9 @@ def fix_titles(d):
 
 
 # Endfassung der vier Heizungs-Dashboards (Paul 2026-12-16): keine Varianten-Buchstaben, keine Verweise auf
-# Original/InfluxDB2/alte Tasks/Berechnungsstufen. UIDs und Dateinamen bleiben, damit Lesezeichen weiter gehen.
-FINAL_TITEL = {"test-uebersicht": "Heizung – 1 Übersicht", "test-kaeltekreis": "Heizung – 2 Kältekreis & Enteisung",
-               "test-hydraulik": "Heizung – 3 Hydraulik & Solar", "test-langzeit": "Heizung – 4 Langzeit"}
+# Original/InfluxDB2/alte Tasks/Berechnungsstufen. UIDs heizung-*, Dateien heizung_*.json (vorher test-*).
+FINAL_TITEL = {"heizung-uebersicht": "Heizung – 1 Übersicht", "heizung-kaeltekreis": "Heizung – 2 Kältekreis & Enteisung",
+               "heizung-hydraulik": "Heizung – 3 Hydraulik & Solar", "heizung-langzeit": "Heizung – 4 Langzeit"}
 FINAL_TEXT = [(", Stufe B)", ")"), (" (WP Stufe B, Solar wie alter Task)", ""), (" (wie im alten Task 1.2)", ""),
               ("Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4)", "Farbverlauf rot bis 3, gelb 3–4, grün ab 4"),
               ("mit Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4)", "mit Farbverlauf rot bis 3, gelb 3–4, grün ab 4")]

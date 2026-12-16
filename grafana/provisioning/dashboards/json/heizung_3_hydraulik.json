@@ -1,5 +1,5 @@
 {
-  "uid": "test-hydraulik",
+  "uid": "heizung-hydraulik",
   "title": "Heizung – 3 Hydraulik & Solar",
   "description": "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana.",
   "tags": [
