@@ -684,13 +684,16 @@ COP_OV_BINS = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN
 def cop_tage(time_from="30d"):
     inner = (f"  SELECT time_bucket(INTERVAL '1 day', bucket, '{TZ}') AS p, avg(at_bt1) AS at,{COP_SUMMEN}\n"
              f"  FROM calc.wp_1m WHERE $__timeFilter(bucket) GROUP BY 1")
-    return ts(f"A: COP je Tag ohne/mit Enteisung ({time_from})", [target(tage(inner,
+    p = ts(f"A: COP je Tag ohne/mit Enteisung ({time_from})", [target(tage(inner,
         'w_mit / nullif(s_mit, 0) AS "mit Enteisung", w_ohne / nullif(s_ohne, 0) AS "ohne Enteisung", '
         'at AS "Außentemp. Ø"'))],
         unit="none", decimals=2, bars=True, fill=85, legend_calcs=(), legend="list", time_from=time_from,
-        min_=0, overrides=COP_OV_TAGE + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
+        overrides=COP_OV_TAGE + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
                                          color=C["at"], width=2, points="always", decimals=1)],
         desc=COP_DESC + " Balken = mit Enteisung (echter Wert), Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).")
+    # weiche Untergrenze 0: COP-Achse beginnt bei 0, die Temperatur-Achse rechts geht bei Frost dynamisch darunter
+    p["fieldConfig"]["defaults"]["custom"]["axisSoftMin"] = 0
+    return p
 
 
 def cop_streu(time_from="1y"):
