@@ -403,12 +403,13 @@
       "options": {
         "legend": {
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "showLegend": true,
           "calcs": [
             "sum",
             "mean"
-          ]
+          ],
+          "width": 360
         },
         "tooltip": {
           "mode": "multi",
@@ -662,12 +663,13 @@
       "options": {
         "legend": {
           "displayMode": "table",
-          "placement": "bottom",
+          "placement": "right",
           "showLegend": true,
           "calcs": [
             "sum",
             "mean"
-          ]
+          ],
+          "width": 360
         },
         "tooltip": {
           "mode": "multi",
@@ -1330,266 +1332,7 @@
       }
     },
     {
-      "type": "timeseries",
-      "title": "Wärme je Monat nach Quelle (1y)",
-      "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "timescaledb-home"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "timescaledb-home"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT g.p AS time, coalesce(heizen, 0) AS \"WP Heizen\", coalesce(ww, 0) AS \"WP Warmwasser\", coalesce(k1h, 0) AS \"Solar K1 Heizen\", coalesce(k1w, 0) AS \"Solar K1 WW\", coalesce(k2, 0) AS \"Solar K2\", coalesce(ent, 0) AS \"WP Enteisung\", strom AS \"Strom WP\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 month', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 month', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT coalesce(w.p, s.p) AS p, w.heizen, w.ww, w.ent, w.strom, w.at, s.k1h, s.k1w, s.k2\n  FROM (\n    SELECT time_bucket(INTERVAL '1 month', bucket, 'Europe/Vienna') AS p,\n           sum(b_heizen_kwh) AS heizen, sum(b_ww_kwh) AS ww, sum(b_enteisung_kwh) AS ent,\n           sum(strom_kwh) AS strom, avg(at_bt1) AS at\n    FROM calc.wp_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) w\n  FULL JOIN (\n    SELECT time_bucket(INTERVAL '1 month', bucket, 'Europe/Vienna') AS p,\n           sum(a_k1_heizen_kwh) AS k1h, sum(a_k1_ww_kwh) AS k1w, sum(a_k2_kwh) AS k2\n    FROM calc.solar_1h WHERE $__timeFilter(bucket) GROUP BY 1\n  ) s USING (p)\n) d ON d.p = g.p\nORDER BY 1"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "kwatth",
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 80,
-            "showPoints": "never",
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "barAlignment": 1,
-            "barWidthFactor": 0.8,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
-            "axisPlacement": "auto",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "decimals": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "WP Heizen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-orange"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "WP Warmwasser"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Solar K1 Heizen"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "super-light-green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Solar K1 WW"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Solar K2"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "semi-dark-green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "WP Enteisung"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Strom WP"
-            },
-            "properties": [
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8F8F8F"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "custom.showPoints",
-                "value": "always"
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    10,
-                    6
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Außentemp. Ø"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "celsius"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "custom.drawStyle",
-                "value": "line"
-              },
-              {
-                "id": "custom.stacking",
-                "value": {
-                  "mode": "none",
-                  "group": "A"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "sum",
-            "mean"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "timeFrom": "1y",
       "id": 8,
-      "gridPos": {
-        "h": 11,
-        "w": 24,
-        "x": 0,
-        "y": 46
-      }
-    },
-    {
-      "id": 9,
       "type": "table",
       "title": "Original: Betriebsstunden WP / Tag (Matrix, 1y)",
       "description": "",
@@ -1734,11 +1477,11 @@
         "h": 14,
         "w": 12,
         "x": 0,
-        "y": 57
+        "y": 46
       }
     },
     {
-      "id": 10,
+      "id": 9,
       "type": "table",
       "title": "Original: Verdichterstarts / Tag (Matrix, 1y)",
       "description": "",
@@ -1883,7 +1626,7 @@
         "h": 14,
         "w": 12,
         "x": 12,
-        "y": 57
+        "y": 46
       }
     }
   ]

@@ -1676,13 +1676,14 @@ def split():
     d.links = SPLIT_LINKS
     # Jedes Panel hat seinen festen Zeitraum (Paul 2026-12-16): der Zeitraum oben (per Link meist „Heute“) wirkt hier nicht.
     d.add(az_perioden(), w=24, h=4)
-    d.add(leistung_perioden("day", "30d", "Wärme je Tag nach Quelle (30d)"), w=24, h=11)
-    d.add(leistung_perioden("day", "1y", "Wärme je Tag nach Quelle (1y)"), w=24, h=11)
+    for zr in ("30d", "1y"):          # Legende rechts: alle 8 Reihen ohne Scrollen (Paul 2026-12-16)
+        q = leistung_perioden("day", zr, f"Wärme je Tag nach Quelle ({zr})")
+        q["options"]["legend"].update(placement="right", width=360)
+        d.add(q, w=24, h=11)
     d.add(cop_tage("30d"), w=12, h=10)
     d.add(cop_bins("1y", " (1y)"), w=12, h=10)
     d.add(cop_streu("1y"), w=12, h=10)
     d.add(ent_tage("30d"), w=12, h=10)
-    d.add(leistung_perioden("month", "1y", "Wärme je Monat nach Quelle (1y)"), w=24, h=11)
     d.add(original(40, " (Matrix, 1y)"), w=12, h=14)
     d.add(original(39, " (Matrix, 1y)"), w=12, h=14)
     out.append((d, "test_4_langzeit.json"))
