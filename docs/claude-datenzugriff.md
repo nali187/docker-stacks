@@ -4,8 +4,9 @@ Ziel: Claude-Sitzungen in der Cloud können TimescaleDB-Daten **lesend** abfrage
 neuen Port am Pi. Weg: Cloud-Sitzung → Cloudflare-Tunnel →
 Grafana-API (Service-Konto) → Datenquelle mit eigener DB-Rolle `claude_ro`.
 
-**Stand 2026-12-15: eingerichtet und getestet.** `raw.wp` und `calc` lesbar, `raw.uvr1611` abgelehnt,
+**Stand 2026-12-15: eingerichtet und getestet.** `calc` und `raw.wp` lesbar, Schreiben abgelehnt,
 Datenquelle `timescaledb-home` aus Org 1 für das Service-Konto unsichtbar (`Data source not found`).
+Seit 2026-12-15 nachmittags darf `claude_ro` das ganze Schema `raw` lesen (Entscheidung Paul).
 
 ## Aufbau und Sicherheitsgrenzen
 
@@ -14,11 +15,11 @@ Datenquelle `timescaledb-home` aus Org 1 für das Service-Konto unsichtbar (`Dat
 | Cloudflare | grafana.newfarmer.cc liegt **nicht** hinter Cloudflare Access (Befund 2026-12-15). Paul hat entschieden, das so zu lassen. | Schutz nur durch das Grafana-Login bzw. den Token. |
 | Grafana | Eigene Organisation **„Claude“** (orgId 2), darin Service-Konto `claude-api` mit Rolle Viewer | Grafana OSS hat keine Rechte pro Datenquelle: Ein Viewer in der Haupt-Org könnte *jede* Datenquelle abfragen (auch InfluxDB2 und die Datenquelle mit User `grafana`). Die eigene Org ist deshalb die eigentliche Grenze: Dort gibt es nur eine Datenquelle. |
 | Grafana-Datenquelle | `TimescaleDB (Claude)`, uid `timescaledb-claude`, aus `timescaledb-claude.yaml` (bis Etappe 1b in `grafana/spaeter/`, danach in `grafana/provisioning/datasources/`) | Verbindet als `claude_ro`. |
-| TimescaleDB | Rolle `claude_ro` aus `timescaledb/sql/30_rolle_claude.sql` | Liest alles in `calc` und `raw.wp`, sonst nichts. Jede Transaktion read-only, 30 s Zeitlimit, max. 3 Verbindungen. |
+| TimescaleDB | Rolle `claude_ro` aus `timescaledb/sql/30_rolle_claude.sql` | Liest alles in `calc` und `raw` (auch künftige Tabellen), sonst nichts. Jede Transaktion read-only, 30 s Zeitlimit, max. 3 Verbindungen. |
 
-Die Views in `calc` lesen teils andere `raw`-Tabellen (z. B. `calc.solar_1m` aus
-`raw.uvr1611`). Das ist gewollt: Abgeleitete Werte aus `calc` sind freigegeben,
-die Rohtabellen außer `raw.wp` nicht.
+Ursprünglich war nur `raw.wp` freigegeben. Am 2026-12-15 hat Paul das auf ganz `raw`
+erweitert: Der Zugang ist ohnehin read-only mit Zeitlimit, `calc` enthielt schon abgeleitete
+Werte aus den anderen Tabellen, und die Grenze hätte nur Auswertungen blockiert.
 
 ## Einrichtung (Etappen)
 
@@ -67,15 +68,15 @@ docker exec -i timescaledb psql -U postgres -d home -v ON_ERROR_STOP=1 \
   < timescaledb/sql/30_rolle_claude.sql
 ```
 
-Erwartet am Ende eine Tabellenzeile `t | t | f | f`
-(calc lesbar, raw.wp lesbar, raw.uvr1611 nicht, kein Schreibrecht).
+Erwartet am Ende eine Tabellenzeile `t | t | t | f`
+(calc lesbar, raw.wp lesbar, raw.uvr1611 lesbar, kein Schreibrecht).
 
 ### Etappe 4 – Datenquelle testen und Service-Konto anlegen (Grafana-UI)
 
 1. Oben links die Organisation auf **Claude** umschalten.
 2. **Explore** → Datenquelle `TimescaleDB (Claude)` → Code-Modus:
    `SELECT max(time) FROM raw.wp` → erwartet: ein Zeitstempel von vor wenigen Sekunden.
-3. Gegenprobe: `SELECT 1 FROM raw.uvr1611 LIMIT 1` → erwartet: `permission denied`.
+3. Gegenprobe: `CREATE TABLE calc.x (i int)` → erwartet: `cannot execute CREATE TABLE in a read-only transaction`.
 4. **Administration → Users and access → Service accounts → Add service account**:
    Name `claude-api`, Rolle **Viewer**, **Create**.
 5. **Add service account token** → Ablauf z. B. 1 Jahr → Token (`glsa_…`) kopieren
