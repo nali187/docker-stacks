@@ -71,6 +71,7 @@ def ov(name, **props):
          "draw": lambda v: ("custom.drawStyle", v),
          "stack": lambda v: ("custom.stacking", {"mode": v, "group": "A"}),
          "hidden": lambda v: ("custom.hideFrom", {"legend": False, "tooltip": False, "viz": v}),
+         "nolegend": lambda v: ("custom.hideFrom", {"legend": v, "tooltip": False, "viz": False}),
          "fillto": lambda v: ("custom.fillBelowTo", v),
          "points": lambda v: ("custom.showPoints", v),
          "decimals": lambda v: ("decimals", v),
@@ -649,15 +650,33 @@ COP_DESC = ("COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (o
 COP_OV = [ov("ohne Enteisung", color="green"), ov("mit Enteisung", color="semi-dark-green")]
 # Farbe nach Wert wie die Original-Balken (rot < 3, gelb 3–4, gruen >= 4); ohne Enteisung kraeftig, mit Enteisung blass
 COP_STUFEN_ORIG = steps("red", None, "yellow", 3, "green", 4)
+
+
+def _verlauf_stufen():
+    """Feine Schwellen fuer einen weichen Verlauf (Paul 2026-12-16): bis 3 rot, ab 4 gruen, dazwischen ueber Gelb.
+    Grafana kann keinen Verlauf mit festen Ankerpunkten, daher 0,1er-Stufen mit gemischten Farben."""
+    rot, gelb, gruen = (0xF2, 0x49, 0x5C), (0xFA, 0xDE, 0x2A), (0x73, 0xBF, 0x69)
+    def mix(a, b, t):
+        return "#" + "".join(f"{round(a[i] + (b[i] - a[i]) * t):02X}" for i in range(3))
+    out = [{"color": mix(rot, rot, 0), "value": None}]
+    for i in range(1, 11):              # 3,0 .. 4,0
+        v = 3 + i / 10
+        t = i / 10
+        col = mix(rot, gelb, t * 2) if t <= 0.5 else mix(gelb, gruen, (t - 0.5) * 2)
+        out.append({"color": col, "value": round(v - 0.05, 2)})
+    return out
+
+
+COP_VERLAUF = _verlauf_stufen()
 # Paul 2026-12-16: Verlauf auf beiden Serien unuebersichtlich. Jetzt: „mit Enteisung“ = Hauptwert,
 # „ohne Enteisung“ = graue Referenz. Zeitreihe: Balken + Linie; Balkendiagramm: nur „mit“ nach Wert gefaerbt.
 # Verlauf wie die Original-Balken: Balken von unten nach oben rot -> gelb (ab 3) -> gruen (ab 4)
 # Original = Balkenanzeige „gradient“ 0–6: weicher Uebergang rot -> gelb -> gruen. In der Zeitreihe nachgebaut mit
 # stufenloser Farbskala Rot-Gelb-Gruen ueber 0–6 und Verlauf in der Hoehe (gradientMode scheme).
-COP_OV_TAGE = [ov("mit Enteisung", colormode="continuous-RdYlGr", min=0, max=6, fill=90, gradient="scheme"),
+COP_OV_TAGE = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_VERLAUF, fill=90, gradient="scheme"),
                ov("ohne Enteisung", draw="line", fill=0, color="#B0B0B0", width=2, points="always", dash=True)]
 # Balkendiagramm kann keinen Hoehenverlauf: jeder Balken einfarbig nach Wert, gleiche Skala 0–6
-COP_OV_BINS = [ov("mit Enteisung", colormode="continuous-RdYlGr", min=0, max=6, fill=90),
+COP_OV_BINS = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_VERLAUF, fill=90),
                ov("ohne Enteisung", color="#9A9A9A", fill=35)]
 
 
@@ -667,7 +686,7 @@ def cop_tage(time_from="30d"):
     return ts(f"A: COP je Tag ohne/mit Enteisung ({time_from})", [target(tage(inner,
         'w_mit / nullif(s_mit, 0) AS "mit Enteisung", w_ohne / nullif(s_ohne, 0) AS "ohne Enteisung", '
         'at AS "Außentemp. Ø"'))],
-        unit="none", decimals=2, bars=True, fill=85, legend_calcs=("mean", "min", "max"), time_from=time_from,
+        unit="none", decimals=2, bars=True, fill=85, legend_calcs=(), legend="list", time_from=time_from,
         min_=0, overrides=COP_OV_TAGE + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
                                          color=C["at"], width=2, points="always", decimals=1)],
         desc=COP_DESC + " Balken = mit Enteisung (echter Wert), Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).")
@@ -1684,6 +1703,9 @@ def split():
         q = leistung_perioden("day", zr, f"Wärme je Tag nach Quelle ({zr})")
         q["options"]["legend"].update(placement="right", width=360, calcs=["sum"])
         q["fieldConfig"]["defaults"].update(unit="suffix: kWh", decimals=0)   # Summe immer in kWh, nie MWh
+        for o in q["fieldConfig"]["overrides"]:          # Summe der Aussentemperatur ist sinnlos -> nicht in Legende
+            if o["matcher"]["options"] == "Außentemp. Ø":
+                o["properties"].append(ov("x", nolegend=True)["properties"][0])
         d.add(q, w=24, h=11)
     d.add(cop_tage("30d"), w=12, h=10)
     d.add(cop_bins("1y", " (1y)"), w=12, h=10)
