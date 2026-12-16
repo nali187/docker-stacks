@@ -5470,36 +5470,20 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "thresholds"
+                      "mode": "continuous-RdYlGr"
                     }
                   },
                   {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "red",
-                          "value": null
-                        },
-                        {
-                          "color": "yellow",
-                          "value": 3
-                        },
-                        {
-                          "color": "green",
-                          "value": 4
-                        }
-                      ]
-                    }
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 6
                   },
                   {
                     "id": "custom.fillOpacity",
-                    "value": 85
-                  },
-                  {
-                    "id": "custom.gradientMode",
-                    "value": "scheme"
+                    "value": 90
                   }
                 ]
               },
@@ -5653,32 +5637,20 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "thresholds"
+                      "mode": "continuous-RdYlGr"
                     }
                   },
                   {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "red",
-                          "value": null
-                        },
-                        {
-                          "color": "yellow",
-                          "value": 3
-                        },
-                        {
-                          "color": "green",
-                          "value": 4
-                        }
-                      ]
-                    }
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 6
                   },
                   {
                     "id": "custom.fillOpacity",
-                    "value": 85
+                    "value": 90
                   },
                   {
                     "id": "custom.gradientMode",

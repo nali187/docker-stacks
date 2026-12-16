@@ -652,9 +652,12 @@ COP_STUFEN_ORIG = steps("red", None, "yellow", 3, "green", 4)
 # Paul 2026-12-16: Verlauf auf beiden Serien unuebersichtlich. Jetzt: „mit Enteisung“ = Hauptwert,
 # „ohne Enteisung“ = graue Referenz. Zeitreihe: Balken + Linie; Balkendiagramm: nur „mit“ nach Wert gefaerbt.
 # Verlauf wie die Original-Balken: Balken von unten nach oben rot -> gelb (ab 3) -> gruen (ab 4)
-COP_OV_TAGE = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=85, gradient="scheme"),
+# Original = Balkenanzeige „gradient“ 0–6: weicher Uebergang rot -> gelb -> gruen. In der Zeitreihe nachgebaut mit
+# stufenloser Farbskala Rot-Gelb-Gruen ueber 0–6 und Verlauf in der Hoehe (gradientMode scheme).
+COP_OV_TAGE = [ov("mit Enteisung", colormode="continuous-RdYlGr", min=0, max=6, fill=90, gradient="scheme"),
                ov("ohne Enteisung", draw="line", fill=0, color="#B0B0B0", width=2, points="always", dash=True)]
-COP_OV_BINS = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=85, gradient="scheme"),
+# Balkendiagramm kann keinen Hoehenverlauf: jeder Balken einfarbig nach Wert, gleiche Skala 0–6
+COP_OV_BINS = [ov("mit Enteisung", colormode="continuous-RdYlGr", min=0, max=6, fill=90),
                ov("ohne Enteisung", color="#9A9A9A", fill=35)]
 
 
@@ -1679,7 +1682,8 @@ def split():
     d.add(az_perioden(), w=24, h=4)
     for zr in ("30d", "1y"):          # Legende rechts: alle 8 Reihen ohne Scrollen (Paul 2026-12-16)
         q = leistung_perioden("day", zr, f"Wärme je Tag nach Quelle ({zr})")
-        q["options"]["legend"].update(placement="right", width=360)
+        q["options"]["legend"].update(placement="right", width=360, calcs=["sum"])
+        q["fieldConfig"]["defaults"].update(unit="suffix: kWh", decimals=0)   # Summe immer in kWh, nie MWh
         d.add(q, w=24, h=11)
     d.add(cop_tage("30d"), w=12, h=10)
     d.add(cop_bins("1y", " (1y)"), w=12, h=10)
