@@ -771,39 +771,99 @@
                       "value": null
                     },
                     {
+                      "color": "#F35359",
+                      "value": 1.55
+                    },
+                    {
+                      "color": "#F35D55",
+                      "value": 1.65
+                    },
+                    {
                       "color": "#F46752",
-                      "value": 3.05
+                      "value": 1.75
+                    },
+                    {
+                      "color": "#F4714F",
+                      "value": 1.85
+                    },
+                    {
+                      "color": "#F57B4B",
+                      "value": 1.95
                     },
                     {
                       "color": "#F58548",
-                      "value": 3.15
+                      "value": 2.05
+                    },
+                    {
+                      "color": "#F68F45",
+                      "value": 2.15
+                    },
+                    {
+                      "color": "#F69841",
+                      "value": 2.25
                     },
                     {
                       "color": "#F7A23E",
-                      "value": 3.25
+                      "value": 2.35
+                    },
+                    {
+                      "color": "#F7AC3B",
+                      "value": 2.45
+                    },
+                    {
+                      "color": "#F8B637",
+                      "value": 2.55
                     },
                     {
                       "color": "#F8C034",
-                      "value": 3.35
+                      "value": 2.65
+                    },
+                    {
+                      "color": "#F9CA31",
+                      "value": 2.75
+                    },
+                    {
+                      "color": "#F9D42D",
+                      "value": 2.85
                     },
                     {
                       "color": "#FADE2A",
-                      "value": 3.45
+                      "value": 2.95
+                    },
+                    {
+                      "color": "#ECDB30",
+                      "value": 3.05
                     },
                     {
                       "color": "#DFD837",
-                      "value": 3.55
+                      "value": 3.15
+                    },
+                    {
+                      "color": "#D2D53D",
+                      "value": 3.25
                     },
                     {
                       "color": "#C4D243",
-                      "value": 3.65
+                      "value": 3.35
+                    },
+                    {
+                      "color": "#B6CE4A",
+                      "value": 3.45
                     },
                     {
                       "color": "#A9CB50",
-                      "value": 3.75
+                      "value": 3.55
+                    },
+                    {
+                      "color": "#9BC856",
+                      "value": 3.65
                     },
                     {
                       "color": "#8EC55C",
+                      "value": 3.75
+                    },
+                    {
+                      "color": "#80C263",
                       "value": 3.85
                     },
                     {
@@ -985,48 +1045,16 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "#F2495C",
+                      "color": "red",
                       "value": null
                     },
                     {
-                      "color": "#F46752",
-                      "value": 3.05
+                      "color": "yellow",
+                      "value": 3
                     },
                     {
-                      "color": "#F58548",
-                      "value": 3.15
-                    },
-                    {
-                      "color": "#F7A23E",
-                      "value": 3.25
-                    },
-                    {
-                      "color": "#F8C034",
-                      "value": 3.35
-                    },
-                    {
-                      "color": "#FADE2A",
-                      "value": 3.45
-                    },
-                    {
-                      "color": "#DFD837",
-                      "value": 3.55
-                    },
-                    {
-                      "color": "#C4D243",
-                      "value": 3.65
-                    },
-                    {
-                      "color": "#A9CB50",
-                      "value": 3.75
-                    },
-                    {
-                      "color": "#8EC55C",
-                      "value": 3.85
-                    },
-                    {
-                      "color": "#73BF69",
-                      "value": 3.95
+                      "color": "green",
+                      "value": 4
                     }
                   ]
                 }

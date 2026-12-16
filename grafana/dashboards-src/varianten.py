@@ -653,16 +653,16 @@ COP_STUFEN_ORIG = steps("red", None, "yellow", 3, "green", 4)
 
 
 def _verlauf_stufen():
-    """Feine Schwellen fuer einen weichen Verlauf (Paul 2026-12-16): bis 3 rot, ab 4 gruen, dazwischen ueber Gelb.
-    Grafana kann keinen Verlauf mit festen Ankerpunkten, daher 0,1er-Stufen mit gemischten Farben."""
+    """Annaeherung an Pauls Original (Balkenanzeige „Verlauf“, Schwellen rot / 3 gelb / 4 gruen, 0–6):
+    unten rot, ab 1,5 weich nach Gelb (bei 3), dann weich nach Gruen (bei 4). Grafana-Zeitreihen koennen nur
+    Schwellen, daher 0,1er-Stufen mit gemischten Farben."""
     rot, gelb, gruen = (0xF2, 0x49, 0x5C), (0xFA, 0xDE, 0x2A), (0x73, 0xBF, 0x69)
     def mix(a, b, t):
         return "#" + "".join(f"{round(a[i] + (b[i] - a[i]) * t):02X}" for i in range(3))
     out = [{"color": mix(rot, rot, 0), "value": None}]
-    for i in range(1, 11):              # 3,0 .. 4,0
-        v = 3 + i / 10
-        t = i / 10
-        col = mix(rot, gelb, t * 2) if t <= 0.5 else mix(gelb, gruen, (t - 0.5) * 2)
+    for i in range(1, 26):              # 1,6 .. 4,0
+        v = round(1.5 + i / 10, 2)
+        col = mix(rot, gelb, (v - 1.5) / 1.5) if v <= 3 else mix(gelb, gruen, min(1, v - 3))
         out.append({"color": col, "value": round(v - 0.05, 2)})
     return out
 
@@ -676,7 +676,8 @@ COP_VERLAUF = _verlauf_stufen()
 COP_OV_TAGE = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_VERLAUF, fill=90, gradient="scheme"),
                ov("ohne Enteisung", draw="line", fill=0, color="#B0B0B0", width=2, points="always", dash=True)]
 # Balkendiagramm kann keinen Hoehenverlauf: jeder Balken einfarbig nach Wert, gleiche Skala 0–6
-COP_OV_BINS = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_VERLAUF, fill=90),
+# Balkendiagramm: einfarbig in der Farbe des Werts wie die Zahl im Original (rot < 3, gelb 3–4, gruen >= 4)
+COP_OV_BINS = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=90),
                ov("ohne Enteisung", color="#9A9A9A", fill=35)]
 
 
