@@ -649,20 +649,24 @@ COP_DESC = ("COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (o
 COP_OV = [ov("ohne Enteisung", color="green"), ov("mit Enteisung", color="semi-dark-green")]
 # Farbe nach Wert wie die Original-Balken (rot < 3, gelb 3–4, gruen >= 4); ohne Enteisung kraeftig, mit Enteisung blass
 COP_STUFEN_ORIG = steps("red", None, "yellow", 3, "green", 4)
-COP_OV_VERLAUF = [ov("ohne Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=85, gradient="scheme"),
-                  ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=30, gradient="scheme")]
+# Paul 2026-12-16: Verlauf auf beiden Serien unuebersichtlich. Jetzt: „mit Enteisung“ = Hauptwert,
+# „ohne Enteisung“ = graue Referenz. Zeitreihe: Balken + Linie; Balkendiagramm: nur „mit“ nach Wert gefaerbt.
+COP_OV_TAGE = [ov("mit Enteisung", color="green", fill=80),
+               ov("ohne Enteisung", draw="line", fill=0, color="#B0B0B0", width=2, points="always", dash=True)]
+COP_OV_BINS = [ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=85),
+               ov("ohne Enteisung", color="#9A9A9A", fill=35)]
 
 
 def cop_tage(time_from="30d"):
     inner = (f"  SELECT time_bucket(INTERVAL '1 day', bucket, '{TZ}') AS p, avg(at_bt1) AS at,{COP_SUMMEN}\n"
              f"  FROM calc.wp_1m WHERE $__timeFilter(bucket) GROUP BY 1")
     return ts(f"A: COP je Tag ohne/mit Enteisung ({time_from})", [target(tage(inner,
-        'w_ohne / nullif(s_ohne, 0) AS "ohne Enteisung", w_mit / nullif(s_mit, 0) AS "mit Enteisung", '
+        'w_mit / nullif(s_mit, 0) AS "mit Enteisung", w_ohne / nullif(s_ohne, 0) AS "ohne Enteisung", '
         'at AS "Außentemp. Ø"'))],
         unit="none", decimals=2, bars=True, fill=85, legend_calcs=("mean", "min", "max"), time_from=time_from,
-        min_=0, overrides=COP_OV_VERLAUF + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
+        min_=0, overrides=COP_OV_TAGE + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
                                          color=C["at"], width=2, points="always", decimals=1)],
-        desc=COP_DESC + " Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Lila = Tagesmittel Außentemperatur (rechte Achse).")
+        desc=COP_DESC + " Grüne Balken = mit Enteisung (echter Wert), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).")
 
 
 def cop_streu(time_from="1y"):
@@ -693,8 +697,8 @@ WHERE $__timeFilter(bucket) AND at_bt1 IS NOT NULL
 GROUP BY floor(at_bt1)
 HAVING sum(anteil_verdichter) >= 30
 ORDER BY floor(at_bt1)""", "Außentemperatur", unit="none", decimals=2, time_from=time_from,
-        overrides=COP_OV_VERLAUF + [ov("Laufzeit", unit="h", axis="right", color="#8F8F8F", fill=20, decimals=1)],
-        desc=COP_DESC + " Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar "
+        overrides=COP_OV_BINS + [ov("Laufzeit", unit="h", axis="right", color="#5794F2", fill=25, decimals=1)],
+        desc=COP_DESC + " Farbiger Balken = mit Enteisung, nach Wert gefärbt (rot < 3, gelb 3–4, grün ≥ 4); grauer Balken = ohne Enteisung. Blau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar "
              "der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.")
 
 
@@ -1673,6 +1677,7 @@ def split():
     # Jedes Panel hat seinen festen Zeitraum (Paul 2026-12-16): der Zeitraum oben (per Link meist „Heute“) wirkt hier nicht.
     d.add(az_perioden(), w=24, h=4)
     d.add(leistung_perioden("day", "30d", "Wärme je Tag nach Quelle (30d)"), w=24, h=11)
+    d.add(leistung_perioden("day", "1y", "Wärme je Tag nach Quelle (1y)"), w=24, h=11)
     d.add(cop_tage("30d"), w=12, h=10)
     d.add(cop_bins("1y", " (1y)"), w=12, h=10)
     d.add(cop_streu("1y"), w=12, h=10)

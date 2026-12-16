@@ -5428,7 +5428,7 @@
         {
           "type": "barchart",
           "title": "C: COP je Außentemperatur, ohne/mit Enteisung",
-          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
+          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbiger Balken = mit Enteisung, nach Wert gefärbt (rot < 3, gelb 3–4, grün ≥ 4); grauer Balken = ohne Enteisung. Blau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -5464,48 +5464,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "ohne Enteisung"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "thresholds"
-                    }
-                  },
-                  {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "red",
-                          "value": null
-                        },
-                        {
-                          "color": "yellow",
-                          "value": 3
-                        },
-                        {
-                          "color": "green",
-                          "value": 4
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 85
-                  },
-                  {
-                    "id": "custom.gradientMode",
-                    "value": "scheme"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "mit Enteisung"
                 },
                 "properties": [
@@ -5537,11 +5495,26 @@
                   },
                   {
                     "id": "custom.fillOpacity",
-                    "value": 30
+                    "value": 85
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ohne Enteisung"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#9A9A9A"
+                    }
                   },
                   {
-                    "id": "custom.gradientMode",
-                    "value": "scheme"
+                    "id": "custom.fillOpacity",
+                    "value": 35
                   }
                 ]
               },
@@ -5563,12 +5536,12 @@
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "#8F8F8F"
+                      "fixedColor": "#5794F2"
                     }
                   },
                   {
                     "id": "custom.fillOpacity",
-                    "value": 20
+                    "value": 25
                   },
                   {
                     "id": "decimals",
@@ -5609,7 +5582,7 @@
         {
           "type": "timeseries",
           "title": "A: COP je Tag ohne/mit Enteisung (30d)",
-          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Lila = Tagesmittel Außentemperatur (rechte Achse).",
+          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Grüne Balken = mit Enteisung (echter Wert), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -5624,7 +5597,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT g.p AS time, w_ohne / nullif(s_ohne, 0) AS \"ohne Enteisung\", w_mit / nullif(s_mit, 0) AS \"mit Enteisung\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 day', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 day', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p, avg(at_bt1) AS at,\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE $__timeFilter(bucket) GROUP BY 1\n) d ON d.p = g.p\nORDER BY 1"
+              "rawSql": "SELECT g.p AS time, w_mit / nullif(s_mit, 0) AS \"mit Enteisung\", w_ohne / nullif(s_ohne, 0) AS \"ohne Enteisung\", at AS \"Außentemp. Ø\"\nFROM generate_series(time_bucket(INTERVAL '1 day', $__timeFrom()::timestamptz, 'Europe/Vienna'),\n                     $__timeTo()::timestamptz, INTERVAL '1 day', 'Europe/Vienna') AS g(p)\nLEFT JOIN (\n  SELECT time_bucket(INTERVAL '1 day', bucket, 'Europe/Vienna') AS p, avg(at_bt1) AS at,\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE $__timeFilter(bucket) GROUP BY 1\n) d ON d.p = g.p\nORDER BY 1"
             }
           ],
           "fieldConfig": {
@@ -5658,84 +5631,60 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "ohne Enteisung"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "thresholds"
-                    }
-                  },
-                  {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "red",
-                          "value": null
-                        },
-                        {
-                          "color": "yellow",
-                          "value": 3
-                        },
-                        {
-                          "color": "green",
-                          "value": 4
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 85
-                  },
-                  {
-                    "id": "custom.gradientMode",
-                    "value": "scheme"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "mit Enteisung"
                 },
                 "properties": [
                   {
                     "id": "color",
                     "value": {
-                      "mode": "thresholds"
-                    }
-                  },
-                  {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "red",
-                          "value": null
-                        },
-                        {
-                          "color": "yellow",
-                          "value": 3
-                        },
-                        {
-                          "color": "green",
-                          "value": 4
-                        }
-                      ]
+                      "mode": "fixed",
+                      "fixedColor": "green"
                     }
                   },
                   {
                     "id": "custom.fillOpacity",
-                    "value": 30
+                    "value": 80
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ohne Enteisung"
+                },
+                "properties": [
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "line"
                   },
                   {
-                    "id": "custom.gradientMode",
-                    "value": "scheme"
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#B0B0B0"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "always"
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        6
+                      ]
+                    }
                   }
                 ]
               },
