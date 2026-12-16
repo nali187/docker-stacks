@@ -96,8 +96,8 @@
   "panels": [
     {
       "type": "stat",
-      "title": "Arbeitszahlen im gewählten Zeitraum",
-      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
+      "title": "Arbeitszahl WP (inkl. Enteisung und Standby)",
+      "description": "Wärme (Heizen + WW − Enteisung) ÷ gesamter WP-Strom inkl. Standby, aus calc.wp_1h. Feste Zeiträume bis jetzt, unabhängig vom Zeitraum oben. Heizsaison ab 1. Oktober.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -112,7 +112,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT w_ohne / nullif(s_ohne, 0) AS \"COP ohne Enteisung\", w_mit / nullif(s_mit, 0) AS \"COP mit Enteisung\",\n       w_mit / nullif(s_alles, 0) AS \"Arbeitszahl WP inkl. Standby\"\nFROM (SELECT\n    sum(b_heizen_kw + b_ww_kw) / 60.0                                       AS w_ohne,\n    sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0) / 60.0 AS s_ohne,\n    sum(b_heizen_kw + b_ww_kw + b_enteisung_kw) / 60.0                      AS w_mit,\n    sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0) / 60.0 AS s_mit,\n    sum(strom_kw) / 60.0                                                    AS s_alles\n  FROM calc.wp_1m WHERE $__timeFilter(bucket)) s"
+          "rawSql": "SELECT sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) FILTER (WHERE bucket > now() - INTERVAL '7 days')\n         / nullif(sum(strom_kwh) FILTER (WHERE bucket > now() - INTERVAL '7 days'), 0) AS \"7 Tage\",\n       sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) FILTER (WHERE bucket > now() - INTERVAL '30 days')\n         / nullif(sum(strom_kwh) FILTER (WHERE bucket > now() - INTERVAL '30 days'), 0) AS \"30 Tage\",\n       sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) FILTER (WHERE bucket >= make_timestamptz(extract(year FROM now() - INTERVAL '9 months')::int, 10, 1, 0, 0, 0, 'Europe/Vienna'))\n         / nullif(sum(strom_kwh) FILTER (WHERE bucket >= make_timestamptz(extract(year FROM now() - INTERVAL '9 months')::int, 10, 1, 0, 0, 0, 'Europe/Vienna')), 0) AS \"Heizsaison (ab 1.10.)\",\n       sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) FILTER (WHERE bucket > now() - INTERVAL '365 days')\n         / nullif(sum(strom_kwh) FILTER (WHERE bucket > now() - INTERVAL '365 days'), 0) AS \"12 Monate\"\nFROM calc.wp_1h WHERE bucket > now() - INTERVAL '366 days'"
         }
       ],
       "fieldConfig": {
@@ -168,7 +168,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Wärme je Tag nach Quelle",
+      "title": "Wärme je Tag nach Quelle (30d)",
       "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -416,6 +416,7 @@
           "hideZeros": false
         }
       },
+      "timeFrom": "30d",
       "id": 2,
       "gridPos": {
         "h": 11,
@@ -426,8 +427,8 @@
     },
     {
       "type": "timeseries",
-      "title": "A: COP je Tag ohne/mit Enteisung",
-      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Lila = Tagesmittel Außentemperatur (rechte Achse).",
+      "title": "A: COP je Tag ohne/mit Enteisung (30d)",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Lila = Tagesmittel Außentemperatur (rechte Achse).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -482,9 +483,36 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
+                  "mode": "thresholds"
                 }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3
+                    },
+                    {
+                      "color": "green",
+                      "value": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 85
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "scheme"
               }
             ]
           },
@@ -497,9 +525,36 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "semi-dark-green"
+                  "mode": "thresholds"
                 }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3
+                    },
+                    {
+                      "color": "green",
+                      "value": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 30
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "scheme"
               }
             ]
           },
@@ -565,6 +620,7 @@
           "hideZeros": false
         }
       },
+      "timeFrom": "30d",
       "id": 3,
       "gridPos": {
         "h": 10,
@@ -575,8 +631,8 @@
     },
     {
       "type": "barchart",
-      "title": "C: COP je Außentemperatur, ohne/mit Enteisung",
-      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
+      "title": "C: COP je Außentemperatur, ohne/mit Enteisung (1y)",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -618,9 +674,36 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
+                  "mode": "thresholds"
                 }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3
+                    },
+                    {
+                      "color": "green",
+                      "value": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 85
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "scheme"
               }
             ]
           },
@@ -633,9 +716,36 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "semi-dark-green"
+                  "mode": "thresholds"
                 }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3
+                    },
+                    {
+                      "color": "green",
+                      "value": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 30
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "scheme"
               }
             ]
           },
@@ -692,6 +802,7 @@
           "sort": "none"
         }
       },
+      "timeFrom": "1y",
       "id": 4,
       "gridPos": {
         "h": 10,
@@ -820,7 +931,7 @@
     },
     {
       "type": "timeseries",
-      "title": "C: Enteisungen je Tag",
+      "title": "C: Enteisungen je Tag (30d)",
       "description": "",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -1001,6 +1112,7 @@
           "hideZeros": false
         }
       },
+      "timeFrom": "30d",
       "id": 6,
       "gridPos": {
         "h": 10,

@@ -6561,9 +6561,13 @@
       }
     },
     {
+      "id": 2,
       "type": "timeseries",
-      "title": "A: Heizkreis FBH – Soll/Ist, Spreizung, Mischer",
-      "description": "Rote Fläche zwischen Ist und Soll = Regelabweichung. Spreizung (rechts) = Vorlauf − Rücklauf; klein bei hohem Durchfluss. Mischer-Stellsignal ist ausgeblendet (Klick in der Legende zeigt es).",
+      "title": "Heizkreis FBH",
+      "description": "",
+      "transparent": true,
+      "links": [],
+      "pluginVersion": "12.2.1",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -6578,194 +6582,194 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) AS time,\n  avg(ber_vorlauf)          AS \"Vorlauf Soll\",\n  avg(vorlauf)              AS \"Vorlauf Ist\",\n  avg(ruecklauf)            AS \"Rücklauf\",\n  avg(vorlauf - ruecklauf)  AS \"Spreizung\",\n  avg(mischer_signal)       AS \"Mischer\"\nFROM raw.heizkreis WHERE $__timeFilter(time) AND kreis = '2' GROUP BY 1 ORDER BY 1"
+          "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) + ($__interval_ms * INTERVAL '1 millisecond') AS time,\n  avg(ber_vorlauf) AS \"Berechneter Vorlauf Klimatisierungssystem 2\",\n  avg(ruecklauf) AS \"Rücklauf (EP21-BT2)\",\n  avg(vorlauf) AS \"Vorlauf (EP21-BT2)\",\n  avg(mischer_signal) AS \"id:7122 - Regelsignal Mischer\"\nFROM raw.heizkreis\nWHERE $__timeFilter(time) AND kreis = '2'\nGROUP BY 1\nORDER BY 1",
+          "hide": false
         }
       ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "celsius",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 0,
-            "showPoints": "never",
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "barAlignment": 0,
-            "barWidthFactor": 0.8,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "axisPlacement": "auto",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+          "min": 23,
+          "max": 47,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
           },
           "color": {
             "mode": "palette-classic"
           },
-          "decimals": 1
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "series",
+            "axisLabel": "°C",
+            "axisPlacement": "auto",
+            "axisWidth": 20,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Vorlauf Soll"
+              "options": "Berechneter Vorlauf Klimatisierungssystem 2"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-yellow"
+                  "fixedColor": "light-yellow",
+                  "mode": "fixed"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "ber. Vorlauf"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Vorlauf (EP21-BT2)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 20
+              },
+              {
+                "id": "custom.fillBelowTo",
+                "value": "Rücklauf (EP21-BT2)"
+              },
+              {
+                "id": "displayName",
+                "value": "Vorlauf"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rücklauf (EP21-BT2)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Rücklauf"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id:7122 - Regelsignal Mischer"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Mischer %"
+              },
+              {
+                "id": "custom.axisWidth",
+                "value": 20
               },
               {
                 "id": "custom.lineStyle",
                 "value": {
-                  "fill": "dash",
                   "dash": [
                     10,
-                    6
-                  ]
+                    10
+                  ],
+                  "fill": "dash"
                 }
               },
               {
-                "id": "custom.lineWidth",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Vorlauf Ist"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "custom.fillBelowTo",
-                "value": "Vorlauf Soll"
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 25
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Rücklauf"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Spreizung"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "kelvin"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 10
+                "id": "displayName",
+                "value": "Mischer"
               },
               {
                 "id": "min",
                 "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Mischer"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
               },
               {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8F8F8F"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              },
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": true
-                }
+                "id": "max",
+                "value": 100
               }
             ]
           }
         ]
       },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "mean",
-            "min",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "interval": "1m",
-      "id": 2,
+      "transformations": [],
       "gridPos": {
         "h": 9,
         "w": 12,
@@ -6774,9 +6778,13 @@
       }
     },
     {
+      "id": 3,
       "type": "timeseries",
-      "title": "A: Heizkreis Radiatoren – Soll/Ist, Spreizung, Mischer",
-      "description": "Rote Fläche zwischen Ist und Soll = Regelabweichung. Spreizung (rechts) = Vorlauf − Rücklauf; klein bei hohem Durchfluss. Mischer-Stellsignal ist ausgeblendet (Klick in der Legende zeigt es).",
+      "title": "Heizkreis Radiatoren",
+      "description": "",
+      "transparent": true,
+      "links": [],
+      "pluginVersion": "12.2.1",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -6791,194 +6799,194 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) AS time,\n  avg(ber_vorlauf)          AS \"Vorlauf Soll\",\n  avg(vorlauf)              AS \"Vorlauf Ist\",\n  avg(ruecklauf)            AS \"Rücklauf\",\n  avg(vorlauf - ruecklauf)  AS \"Spreizung\",\n  avg(mischer_signal)       AS \"Mischer\"\nFROM raw.heizkreis WHERE $__timeFilter(time) AND kreis = '3' GROUP BY 1 ORDER BY 1"
+          "rawSql": "SELECT time_bucket(($__interval_ms * INTERVAL '1 millisecond'), time) + ($__interval_ms * INTERVAL '1 millisecond') AS time,\n  avg(ber_vorlauf) AS \"Berechneter Vorlauf Klimatisierungssystem 3\",\n  avg(ruecklauf) AS \"Rücklauf (EP22-BT2)\",\n  avg(vorlauf) AS \"Vorlauf (EP22-BT2)\",\n  avg(mischer_signal) AS \"id:7123 - Regelsignal Mischer\"\nFROM raw.heizkreis\nWHERE $__timeFilter(time) AND kreis = '3'\nGROUP BY 1\nORDER BY 1",
+          "hide": false
         }
       ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
       "fieldConfig": {
         "defaults": {
-          "unit": "celsius",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 0,
-            "showPoints": "never",
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "barAlignment": 0,
-            "barWidthFactor": 0.8,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "axisPlacement": "auto",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+          "min": 23,
+          "max": 47,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": 0,
+                "color": "green"
+              },
+              {
+                "value": 80,
+                "color": "red"
+              }
+            ]
           },
           "color": {
             "mode": "palette-classic"
           },
-          "decimals": 1
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "series",
+            "axisLabel": "°C",
+            "axisPlacement": "auto",
+            "axisWidth": 20,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Vorlauf Soll"
+              "options": "Berechneter Vorlauf Klimatisierungssystem 3"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-yellow"
+                  "fixedColor": "light-yellow",
+                  "mode": "fixed"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "ber. Vorlauf"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Vorlauf (EP22-BT2)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 20
+              },
+              {
+                "id": "custom.fillBelowTo",
+                "value": "Rücklauf (EP22-BT2)"
+              },
+              {
+                "id": "displayName",
+                "value": "Vorlauf"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rücklauf (EP22-BT2)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Rücklauf"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id:7123 - Regelsignal Mischer"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Mischer %"
+              },
+              {
+                "id": "custom.axisWidth",
+                "value": 20
               },
               {
                 "id": "custom.lineStyle",
                 "value": {
-                  "fill": "dash",
                   "dash": [
                     10,
-                    6
-                  ]
+                    10
+                  ],
+                  "fill": "dash"
                 }
               },
               {
-                "id": "custom.lineWidth",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Vorlauf Ist"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "custom.fillBelowTo",
-                "value": "Vorlauf Soll"
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 25
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Rücklauf"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Spreizung"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "kelvin"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 10
+                "id": "displayName",
+                "value": "Mischer"
               },
               {
                 "id": "min",
                 "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Mischer"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
               },
               {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8F8F8F"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
-              },
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": true
-                }
+                "id": "max",
+                "value": 100
               }
             ]
           }
         ]
       },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": [
-            "mean",
-            "min",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none",
-          "hideZeros": false
-        }
-      },
-      "interval": "1m",
-      "id": 3,
+      "transformations": [],
       "gridPos": {
         "h": 9,
         "w": 12,

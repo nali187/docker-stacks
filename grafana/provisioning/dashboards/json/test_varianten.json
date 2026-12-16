@@ -5428,7 +5428,7 @@
         {
           "type": "barchart",
           "title": "C: COP je Außentemperatur, ohne/mit Enteisung",
-          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
+          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -5470,9 +5470,36 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "green"
+                      "mode": "thresholds"
                     }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 3
+                        },
+                        {
+                          "color": "green",
+                          "value": 4
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 85
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "scheme"
                   }
                 ]
               },
@@ -5485,9 +5512,36 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "semi-dark-green"
+                      "mode": "thresholds"
                     }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 3
+                        },
+                        {
+                          "color": "green",
+                          "value": 4
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 30
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "scheme"
                   }
                 ]
               },
@@ -5555,7 +5609,7 @@
         {
           "type": "timeseries",
           "title": "A: COP je Tag ohne/mit Enteisung (30d)",
-          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Lila = Tagesmittel Außentemperatur (rechte Achse).",
+          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Lila = Tagesmittel Außentemperatur (rechte Achse).",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -5610,9 +5664,36 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "green"
+                      "mode": "thresholds"
                     }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 3
+                        },
+                        {
+                          "color": "green",
+                          "value": 4
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 85
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "scheme"
                   }
                 ]
               },
@@ -5625,9 +5706,36 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "semi-dark-green"
+                      "mode": "thresholds"
                     }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 3
+                        },
+                        {
+                          "color": "green",
+                          "value": 4
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 30
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "scheme"
                   }
                 ]
               },

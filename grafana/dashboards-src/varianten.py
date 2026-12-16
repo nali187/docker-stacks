@@ -79,6 +79,7 @@ def ov(name, **props):
          "thresholds": lambda v: ("thresholds", {"mode": "absolute", "steps": v}),
          "colormode": lambda v: ("color", {"mode": v}),
          "interp": lambda v: ("custom.lineInterpolation", v),
+         "gradient": lambda v: ("custom.gradientMode", v),
          "tstyle": lambda v: ("custom.thresholdsStyle", {"mode": v})}
     return {"matcher": {"id": "byName", "options": name},
             "properties": [dict(zip(("id", "value"), m[k](v))) for k, v in props.items()]}
@@ -646,6 +647,10 @@ COP_DESC = ("COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (o
             "COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet "
             "(Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.")
 COP_OV = [ov("ohne Enteisung", color="green"), ov("mit Enteisung", color="semi-dark-green")]
+# Farbe nach Wert wie die Original-Balken (rot < 3, gelb 3–4, gruen >= 4); ohne Enteisung kraeftig, mit Enteisung blass
+COP_STUFEN_ORIG = steps("red", None, "yellow", 3, "green", 4)
+COP_OV_VERLAUF = [ov("ohne Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=85, gradient="scheme"),
+                  ov("mit Enteisung", colormode="thresholds", thresholds=COP_STUFEN_ORIG, fill=30, gradient="scheme")]
 
 
 def cop_tage(time_from="30d"):
@@ -655,9 +660,9 @@ def cop_tage(time_from="30d"):
         'w_ohne / nullif(s_ohne, 0) AS "ohne Enteisung", w_mit / nullif(s_mit, 0) AS "mit Enteisung", '
         'at AS "Außentemp. Ø"'))],
         unit="none", decimals=2, bars=True, fill=85, legend_calcs=("mean", "min", "max"), time_from=time_from,
-        min_=0, overrides=COP_OV + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
+        min_=0, overrides=COP_OV_VERLAUF + [ov("Außentemp. Ø", unit="celsius", axis="right", draw="line", fill=0,
                                          color=C["at"], width=2, points="always", decimals=1)],
-        desc=COP_DESC + " Lila = Tagesmittel Außentemperatur (rechte Achse).")
+        desc=COP_DESC + " Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Lila = Tagesmittel Außentemperatur (rechte Achse).")
 
 
 def cop_streu(time_from="1y"):
@@ -688,9 +693,27 @@ WHERE $__timeFilter(bucket) AND at_bt1 IS NOT NULL
 GROUP BY floor(at_bt1)
 HAVING sum(anteil_verdichter) >= 30
 ORDER BY floor(at_bt1)""", "Außentemperatur", unit="none", decimals=2, time_from=time_from,
-        overrides=COP_OV + [ov("Laufzeit", unit="h", axis="right", color="#8F8F8F", fill=20, decimals=1)],
-        desc=COP_DESC + " Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar "
+        overrides=COP_OV_VERLAUF + [ov("Laufzeit", unit="h", axis="right", color="#8F8F8F", fill=20, decimals=1)],
+        desc=COP_DESC + " Farbe nach Wert (rot < 3, gelb 3–4, grün ≥ 4), kräftig = ohne, blass = mit Enteisung. Grau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar "
              "der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.")
+
+
+def az_perioden():
+    """Arbeitszahl (Waerme inkl. Enteisung / gesamter WP-Strom inkl. Standby) fuer feste Zeitraeume,
+    unabhaengig vom Zeitraum oben (Paul 2026-12-16: Langzeit soll ohne Umstellen funktionieren)."""
+    def az(cond):
+        return (f"sum(b_heizen_kwh + b_ww_kwh + b_enteisung_kwh) FILTER (WHERE {cond})\n"
+                f"         / nullif(sum(strom_kwh) FILTER (WHERE {cond}), 0)")
+    saison = ("bucket >= make_timestamptz(extract(year FROM now() - INTERVAL '9 months')::int, 10, 1, 0, 0, 0, "
+              f"'{TZ}')")
+    spalten = [("bucket > now() - INTERVAL '7 days'", "7 Tage"), ("bucket > now() - INTERVAL '30 days'", "30 Tage"),
+               (saison, "Heizsaison (ab 1.10.)"), ("bucket > now() - INTERVAL '365 days'", "12 Monate")]
+    sql = ("SELECT " + ",\n       ".join(f'{az(c)} AS "{n}"' for c, n in spalten)
+           + "\nFROM calc.wp_1h WHERE bucket > now() - INTERVAL '366 days'")
+    return stat("Arbeitszahl WP (inkl. Enteisung und Standby)", sql, decimals=2,
+                thresholds=steps("red", None, "orange", 2.5, "green", 3.5),
+                desc="Wärme (Heizen + WW − Enteisung) ÷ gesamter WP-Strom inkl. Standby, aus calc.wp_1h. "
+                     "Feste Zeiträume bis jetzt, unabhängig vom Zeitraum oben. Heizsaison ab 1. Oktober.")
 
 
 def cop_stats():
@@ -1632,8 +1655,11 @@ def split():
              "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.", tags=tags, time_to="now/d")
     d.links = SPLIT_LINKS
     d.add(schema_panel("hy"), w=24, h=17)
-    d.add(hk("2", "FBH"), w=12, h=9)
-    d.add(hk("3", "Radiatoren"), w=12, h=9)
+    # Heizkreise: Original-Panels unveraendert (Paul 2026-12-16)
+    for pid in (10, 11):
+        q = original(pid)
+        q["title"] = ORIG[pid]["title"]
+        d.add(q, w=12, h=9)
     d.add(schichtung(), w=24, h=8)
     d.add(solar_kombi(), w=12, h=10)
     d.add(pumpen(), w=12, h=10)
@@ -1644,12 +1670,13 @@ def split():
     d = Dash("test-langzeit", "Test – 4 Langzeit", "now-30d",
              "Probe-Aufteilung: Langzeit. Generiert von varianten.py.", tags=tags, refresh="")
     d.links = SPLIT_LINKS
-    d.add(cop_stats(), w=24, h=4)
-    d.add(leistung_perioden("day", None, "Wärme je Tag nach Quelle"), w=24, h=11)
-    d.add(cop_tage(None), w=12, h=10)
-    d.add(cop_bins(), w=12, h=10)
+    # Jedes Panel hat seinen festen Zeitraum (Paul 2026-12-16): der Zeitraum oben (per Link meist „Heute“) wirkt hier nicht.
+    d.add(az_perioden(), w=24, h=4)
+    d.add(leistung_perioden("day", "30d", "Wärme je Tag nach Quelle (30d)"), w=24, h=11)
+    d.add(cop_tage("30d"), w=12, h=10)
+    d.add(cop_bins("1y", " (1y)"), w=12, h=10)
     d.add(cop_streu("1y"), w=12, h=10)
-    d.add(ent_tage(None), w=12, h=10)
+    d.add(ent_tage("30d"), w=12, h=10)
     d.add(leistung_perioden("month", "1y", "Wärme je Monat nach Quelle (1y)"), w=24, h=11)
     d.add(original(40, " (Matrix, 1y)"), w=12, h=14)
     d.add(original(39, " (Matrix, 1y)"), w=12, h=14)
