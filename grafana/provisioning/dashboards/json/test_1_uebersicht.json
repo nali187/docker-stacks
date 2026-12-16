@@ -1,11 +1,10 @@
 {
   "uid": "test-uebersicht",
-  "title": "Test – 1 Übersicht",
-  "description": "Probe-Aufteilung: Übersicht. Generiert von varianten.py.",
+  "title": "Heizung – 1 Übersicht",
+  "description": "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana.",
   "tags": [
     "timescaledb",
-    "test",
-    "test-aufteilung"
+    "heizung"
   ],
   "editable": true,
   "graphTooltip": 1,
@@ -23,10 +22,10 @@
   },
   "links": [
     {
-      "title": "Test-Aufteilung",
+      "title": "Heizung",
       "type": "dashboards",
       "tags": [
-        "test-aufteilung"
+        "heizung"
       ],
       "asDropdown": false,
       "includeVars": false,
@@ -229,7 +228,7 @@
     {
       "type": "stat",
       "title": "COP",
-      "description": "Mit Enteisung. COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
+      "description": "Mit Enteisung. COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -668,7 +667,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Original: thermische Leistung (unverändert)",
+      "title": "thermische Leistung",
       "description": "",
       "transparent": true,
       "links": [],
@@ -1113,7 +1112,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Original: Betrieb WP (unverändert)",
+      "title": "Betrieb WP",
       "description": "",
       "transparent": true,
       "links": [],
@@ -1937,7 +1936,7 @@
     {
       "type": "table",
       "title": "Letzte 7 Tage",
-      "description": "Eine Zeile je Tag, endet mit dem oben gewählten Tag. * = Tag noch nicht vollständig. Gleiche Kennzahlen wie die Kacheln. COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
+      "description": "Eine Zeile je Tag, endet mit dem oben gewählten Tag. * = Tag noch nicht vollständig. Gleiche Kennzahlen wie die Kacheln. COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"

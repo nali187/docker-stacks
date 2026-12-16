@@ -1727,10 +1727,35 @@ def fix_titles(d):
         p["title"] = p.get("title", "").replace(" (None)", "")
 
 
+# Endfassung der vier Heizungs-Dashboards (Paul 2026-12-16): keine Varianten-Buchstaben, keine Verweise auf
+# Original/InfluxDB2/alte Tasks/Berechnungsstufen. UIDs und Dateinamen bleiben, damit Lesezeichen weiter gehen.
+FINAL_TITEL = {"test-uebersicht": "Heizung – 1 Übersicht", "test-kaeltekreis": "Heizung – 2 Kältekreis & Enteisung",
+               "test-hydraulik": "Heizung – 3 Hydraulik & Solar", "test-langzeit": "Heizung – 4 Langzeit"}
+FINAL_TEXT = [(", Stufe B)", ")"), (" (WP Stufe B, Solar wie alter Task)", ""), (" (wie im alten Task 1.2)", ""),
+              ("Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4)", "Farbverlauf rot bis 3, gelb 3–4, grün ab 4"),
+              ("mit Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4)", "mit Farbverlauf rot bis 3, gelb 3–4, grün ab 4")]
+
+
+def final(d):
+    d.title = FINAL_TITEL[d.uid]
+    d.tags = ["timescaledb", "heizung"]
+    d.desc = "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana."
+    d.links = [{"title": "Heizung", "type": "dashboards", "tags": ["heizung"], "asDropdown": False,
+                "includeVars": False, "keepTime": True}]
+    for p in d.panels + [q for r in d.panels if r["type"] == "row" for q in r["panels"]]:
+        t = re.sub(r"^[A-Z]: ", "", p.get("title", ""))
+        t = t.replace("Original: ", "").replace(" (unverändert)", "").replace(" (Matrix, 1y)", " (1y)")
+        p["title"] = t
+        if p.get("description"):
+            for a, b in FINAL_TEXT:
+                p["description"] = p["description"].replace(a, b)
+
+
 if __name__ == "__main__":
     v = varianten()
     fix_titles(v)
     write(v, "test_varianten.json")
     for dash, fname in split():
         fix_titles(dash)
+        final(dash)
         write(dash, fname)

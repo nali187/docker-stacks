@@ -1,11 +1,10 @@
 {
   "uid": "test-hydraulik",
-  "title": "Test – 3 Hydraulik & Solar",
-  "description": "Probe-Aufteilung: Hydraulik. Generiert von varianten.py.",
+  "title": "Heizung – 3 Hydraulik & Solar",
+  "description": "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana.",
   "tags": [
     "timescaledb",
-    "test",
-    "test-aufteilung"
+    "heizung"
   ],
   "editable": true,
   "graphTooltip": 1,
@@ -23,10 +22,10 @@
   },
   "links": [
     {
-      "title": "Test-Aufteilung",
+      "title": "Heizung",
       "type": "dashboards",
       "tags": [
-        "test-aufteilung"
+        "heizung"
       ],
       "asDropdown": false,
       "includeVars": false,
@@ -6996,7 +6995,7 @@
     },
     {
       "type": "state-timeline",
-      "title": "A: Schichtung Puffer & FlexMaster (Farbe = Temperatur)",
+      "title": "Schichtung Puffer & FlexMaster (Farbe = Temperatur)",
       "description": "Jede Zeile ein Fühler, Farbe von blau (20 °C) bis rot (65 °C), 10-min-Mittel auf 1 °C gerundet. Man sieht, wann sich die Schichtung auflöst und wo Solar bzw. WP einspeisen.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -7075,8 +7074,8 @@
     },
     {
       "type": "timeseries",
-      "title": "A: Solarfelder 1 + 2 gegen ihren Speicher",
-      "description": "Volle Linie = Kollektor, gestrichelt = Speicherfühler, gegen den die Regelung vergleicht. Abstand Kollektor − Speicher = Antrieb für die Solarpumpe. Achtung: Für Feld 1 gibt es keinen eigenen Volumenstrom; die Leistung K1 ist die Ladung Puffer → FlexMaster (wie im alten Task 1.2).",
+      "title": "Solarfelder 1 + 2 gegen ihren Speicher",
+      "description": "Volle Linie = Kollektor, gestrichelt = Speicherfühler, gegen den die Regelung vergleicht. Abstand Kollektor − Speicher = Antrieb für die Solarpumpe. Achtung: Für Feld 1 gibt es keinen eigenen Volumenstrom; die Leistung K1 ist die Ladung Puffer → FlexMaster.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -7327,7 +7326,7 @@
     },
     {
       "type": "state-timeline",
-      "title": "B: Pumpen & Ventile",
+      "title": "Pumpen & Ventile",
       "description": "Grün = an. Unten zum Vergleich der Verdichter der Wärmepumpe.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -7462,7 +7461,7 @@
     },
     {
       "type": "timeseries",
-      "title": "B: Ladung Puffer → FlexMaster",
+      "title": "Ladung Puffer → FlexMaster",
       "description": "",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -7730,7 +7729,7 @@
     },
     {
       "type": "xychart",
-      "title": "B: Tatsächliche Heizkurve (7d, 15-min-Mittel)",
+      "title": "Tatsächliche Heizkurve (7d, 15-min-Mittel)",
       "description": "Jeder Punkt = 15 Minuten. x = Außentemperatur, y = Vorlauf. Liegt die Ist-Wolke über/unter der Soll-Linie, weicht der Kreis systematisch von der Heizkurve ab.",
       "datasource": {
         "type": "grafana-postgresql-datasource",

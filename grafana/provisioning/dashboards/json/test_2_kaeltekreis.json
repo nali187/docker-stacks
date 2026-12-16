@@ -1,11 +1,10 @@
 {
   "uid": "test-kaeltekreis",
-  "title": "Test – 2 Kältekreis & Enteisung",
-  "description": "Probe-Aufteilung: Kältekreis. Generiert von varianten.py.",
+  "title": "Heizung – 2 Kältekreis & Enteisung",
+  "description": "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana.",
   "tags": [
     "timescaledb",
-    "test",
-    "test-aufteilung"
+    "heizung"
   ],
   "editable": true,
   "graphTooltip": 1,
@@ -23,10 +22,10 @@
   },
   "links": [
     {
-      "title": "Test-Aufteilung",
+      "title": "Heizung",
       "type": "dashboards",
       "tags": [
-        "test-aufteilung"
+        "heizung"
       ],
       "asDropdown": false,
       "includeVars": false,
@@ -4619,7 +4618,7 @@
     },
     {
       "type": "table",
-      "title": "B: Enteisungen als Liste",
+      "title": "Enteisungen als Liste",
       "description": "Typ „Notenteisung“ = Index springt beim Start auf 11000 (normal: langsam bis 10 000). „Index vor Start“ zeigt, wie weit er normal schon gezählt hatte. Wärme entzogen = negative Wärme aus dem Heizkreis während der Enteisung.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -4788,7 +4787,7 @@
     },
     {
       "type": "timeseries",
-      "title": "C: Gütegrad = COP ÷ Carnot-COP",
+      "title": "Gütegrad = COP ÷ Carnot-COP",
       "description": "Carnot-COP = T_Kond / (T_Kond − T_Verd) aus den Taupunkten BP9/BP8 (Kelvin). Der COP hängt stark von Außen- und Vorlauftemperatur ab, der Gütegrad kaum: Er zeigt, wie gut die Maschine selbst arbeitet. Fällt er über Monate bei vergleichbaren Bedingungen, ist das ein Verschleiß-/Füllmengen-Signal. Typisch 0,4–0,6. Nur Betrieb ohne Enteisung, ohne die ersten 10 min nach Start, Enteisung und Wechsel Warmwasser/Heizen. „Anlage“ rechnet mit Vorlauf BT12 und Außenluft BT28 statt mit den Kältemittel-Taupunkten und enthält damit auch die Verluste der Wärmetauscher (vereister/verschmutzter Verdampfer, Kondensator).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -5022,7 +5021,7 @@
     },
     {
       "type": "timeseries",
-      "title": "A: Überhitzung & Expansionsventil",
+      "title": "Überhitzung & Expansionsventil",
       "description": "Nur bei laufendem Verdichter, ohne Enteisung. Überhitzung = Sauggas BT17 − Verdampfungstemperatur (BP8 Taupunkt). Gute Regelung: Ist pendelt eng um den Sollwert. Dauerhaft zu hohe Überhitzung bei weit offenem Ventil = Hinweis auf Kältemittelmangel.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -5197,7 +5196,7 @@
     },
     {
       "type": "timeseries",
-      "title": "B: Unterkühlung, Heißgas-Überhitzung, Temperaturhub",
+      "title": "Unterkühlung, Heißgas-Überhitzung, Temperaturhub",
       "description": "Unterkühlung (Kondensationstemp. − Flüssigkeitsleitung): zweiter Indikator für die Füllmenge, über Monate stabil = gut. Verdampfer-ΔT (Außenluft − Verdampfung): steigt bei gleicher Frequenz, wenn der Verdampfer vereist. Temperaturhub (rechts): bestimmt den theoretisch möglichen COP.",
       "datasource": {
         "type": "grafana-postgresql-datasource",

@@ -1,11 +1,10 @@
 {
   "uid": "test-langzeit",
-  "title": "Test – 4 Langzeit",
-  "description": "Probe-Aufteilung: Langzeit. Generiert von varianten.py.",
+  "title": "Heizung – 4 Langzeit",
+  "description": "Generiert von grafana/dashboards-src/varianten.py – Änderungen dort, nicht in Grafana.",
   "tags": [
     "timescaledb",
-    "test",
-    "test-aufteilung"
+    "heizung"
   ],
   "editable": true,
   "graphTooltip": 1,
@@ -23,10 +22,10 @@
   },
   "links": [
     {
-      "title": "Test-Aufteilung",
+      "title": "Heizung",
       "type": "dashboards",
       "tags": [
-        "test-aufteilung"
+        "heizung"
       ],
       "asDropdown": false,
       "includeVars": false,
@@ -169,7 +168,7 @@
     {
       "type": "timeseries",
       "title": "Wärme je Tag nach Quelle (30d)",
-      "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
+      "description": "Gestapelte Wärme nach Quelle. Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -436,7 +435,7 @@
     {
       "type": "timeseries",
       "title": "Wärme je Tag nach Quelle (1y)",
-      "description": "Gestapelte Wärme nach Quelle (WP Stufe B, Solar wie alter Task). Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
+      "description": "Gestapelte Wärme nach Quelle. Die Enteisung ist negativ und hängt unter der Nulllinie. Graue Linie = Strom WP, damit der Abstand zur Wärme den COP sichtbar macht. Lila = mittlere Außentemperatur (rechts).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -702,8 +701,8 @@
     },
     {
       "type": "timeseries",
-      "title": "A: COP je Tag ohne/mit Enteisung (30d)",
-      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Balken = mit Enteisung (echter Wert), Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).",
+      "title": "COP je Tag ohne/mit Enteisung (30d)",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Balken = mit Enteisung (echter Wert), Farbverlauf rot bis 3, gelb 3–4, grün ab 4, graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -993,8 +992,8 @@
     },
     {
       "type": "barchart",
-      "title": "C: COP je Außentemperatur, ohne/mit Enteisung (1y)",
-      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbiger Balken = mit Enteisung, mit Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4); grauer Balken = ohne Enteisung. Blau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
+      "title": "COP je Außentemperatur, ohne/mit Enteisung (1y)",
+      "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbiger Balken = mit Enteisung, mit Farbverlauf rot bis 3, gelb 3–4, grün ab 4; grauer Balken = ohne Enteisung. Blau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "timescaledb-home"
@@ -1160,7 +1159,7 @@
     },
     {
       "type": "xychart",
-      "title": "B: Tages-COP über Außentemperatur (1y, 1 Punkt = 1 Tag)",
+      "title": "Tages-COP über Außentemperatur (1y, 1 Punkt = 1 Tag)",
       "description": "Die Wolke ist die Leistungskurve der Anlage. Über die Jahre verglichen zeigt sie, ob die WP bei gleicher Außentemperatur schlechter wird. Nur Tage mit ≥ 1 h Verdichterlaufzeit.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -1278,7 +1277,7 @@
     },
     {
       "type": "timeseries",
-      "title": "C: Enteisungen je Tag (30d)",
+      "title": "Enteisungen je Tag (30d)",
       "description": "",
       "datasource": {
         "type": "grafana-postgresql-datasource",
@@ -1471,7 +1470,7 @@
     {
       "id": 8,
       "type": "table",
-      "title": "Original: Betriebsstunden WP / Tag (Matrix, 1y)",
+      "title": "Betriebsstunden WP / Tag (1y)",
       "description": "",
       "transparent": true,
       "links": [],
@@ -1620,7 +1619,7 @@
     {
       "id": 9,
       "type": "table",
-      "title": "Original: Verdichterstarts / Tag (Matrix, 1y)",
+      "title": "Verdichterstarts / Tag (1y)",
       "description": "",
       "transparent": true,
       "links": [],
