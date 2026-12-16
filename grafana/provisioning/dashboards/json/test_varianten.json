@@ -5428,7 +5428,7 @@
         {
           "type": "barchart",
           "title": "C: COP je Außentemperatur, ohne/mit Enteisung",
-          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbiger Balken = mit Enteisung, nach Wert gefärbt (rot < 3, gelb 3–4, grün ≥ 4); grauer Balken = ohne Enteisung. Blau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
+          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Farbiger Balken = mit Enteisung, mit Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4); grauer Balken = ohne Enteisung. Blau = Verdichter-Laufzeit im Temperaturbereich (rechte Achse): zeigt, wie belastbar der Balken ist. Bins mit < 30 min Laufzeit werden weggelassen.",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -5443,7 +5443,7 @@
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT floor(at_bt1)::int::text || ' °C' AS \"Außentemperatur\",\n       sum(b_heizen_kw + b_ww_kw) / nullif(sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0), 0)\n         AS \"ohne Enteisung\",\n       sum(b_heizen_kw + b_ww_kw + b_enteisung_kw)\n         / nullif(sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0), 0) AS \"mit Enteisung\",\n       sum(anteil_verdichter) / 60.0 AS \"Laufzeit\"\nFROM calc.wp_1m\nWHERE $__timeFilter(bucket) AND at_bt1 IS NOT NULL\nGROUP BY floor(at_bt1)\nHAVING sum(anteil_verdichter) >= 30\nORDER BY floor(at_bt1)"
+              "rawSql": "SELECT floor(at_bt1)::int::text AS \"Außentemperatur\",\n       sum(b_heizen_kw + b_ww_kw) / nullif(sum(strom_kw * (1 - anteil_enteisung)) FILTER (WHERE anteil_verdichter > 0), 0)\n         AS \"ohne Enteisung\",\n       sum(b_heizen_kw + b_ww_kw + b_enteisung_kw)\n         / nullif(sum(strom_kw) FILTER (WHERE anteil_verdichter > 0 OR anteil_enteisung > 0), 0) AS \"mit Enteisung\",\n       sum(anteil_verdichter) / 60.0 AS \"Laufzeit\"\nFROM calc.wp_1m\nWHERE $__timeFilter(bucket) AND at_bt1 IS NOT NULL\nGROUP BY floor(at_bt1)\nHAVING sum(anteil_verdichter) >= 30\nORDER BY floor(at_bt1)"
             }
           ],
           "fieldConfig": {
@@ -5496,6 +5496,10 @@
                   {
                     "id": "custom.fillOpacity",
                     "value": 85
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "scheme"
                   }
                 ]
               },
@@ -5521,12 +5525,24 @@
               {
                 "matcher": {
                   "id": "byName",
+                  "options": "Außentemperatur"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisLabel",
+                    "value": "Außentemperatur °C"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
                   "options": "Laufzeit"
                 },
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "h"
+                    "value": "suffix: h"
                   },
                   {
                     "id": "custom.axisPlacement",
@@ -5545,7 +5561,7 @@
                   },
                   {
                     "id": "decimals",
-                    "value": 1
+                    "value": 0
                   }
                 ]
               }
@@ -5582,7 +5598,7 @@
         {
           "type": "timeseries",
           "title": "A: COP je Tag ohne/mit Enteisung (30d)",
-          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Grüne Balken = mit Enteisung (echter Wert), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).",
+          "description": "COP ohne Enteisung = Wärme Heizen+WW ÷ Strom in diesen Minuten (ohne Abtau-Anteil). COP mit Enteisung = inkl. der entzogenen Abtauwärme und des Abtaustroms. Beide energiegewichtet (Σ Wärme ÷ Σ Strom, Stufe B), nicht als Mittel von Minuten-COPs. Standby-Strom zählt nicht. Balken = mit Enteisung (echter Wert), Farbverlauf wie im Original (rot bis 3, gelb 3–4, grün ab 4), graue Linie = ohne Enteisung; der Abstand ist der Enteisungsverlust. Lila = Tagesmittel Außentemperatur (rechte Achse).",
           "datasource": {
             "type": "grafana-postgresql-datasource",
             "uid": "timescaledb-home"
@@ -5637,13 +5653,36 @@
                   {
                     "id": "color",
                     "value": {
-                      "mode": "fixed",
-                      "fixedColor": "green"
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "red",
+                          "value": null
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 3
+                        },
+                        {
+                          "color": "green",
+                          "value": 4
+                        }
+                      ]
                     }
                   },
                   {
                     "id": "custom.fillOpacity",
-                    "value": 80
+                    "value": 85
+                  },
+                  {
+                    "id": "custom.gradientMode",
+                    "value": "scheme"
                   }
                 ]
               },
